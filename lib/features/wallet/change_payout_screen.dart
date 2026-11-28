@@ -194,11 +194,10 @@ class _ChangePayoutScreenState extends State<ChangePayoutScreen> {
                       keyboardType: TextInputType.number,
                       maxLength: 10,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      // Name check switched off (2026-11-27): any account is accepted.
-                      // helper:
-                      //     'It has to be in your own name. We check the name '
-                      //     'with your bank and refuse the change if it does not '
-                      //     'match.',
+                      helper:
+                          'It has to be in your own name. We check the name '
+                          'with your bank and refuse the change if it does not '
+                          'match.',
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: AppSpacing.xl),

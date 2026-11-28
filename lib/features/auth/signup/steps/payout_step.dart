@@ -5,7 +5,7 @@ import '../../../../widgets/bank_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../widgets/inputs.dart';
-// import '../../../../widgets/primitives.dart'; // name check switched off
+import '../../../../widgets/primitives.dart';
 import '../signup_draft.dart';
 import 'step_scaffold.dart';
 
@@ -88,47 +88,46 @@ class _PayoutStepState extends State<PayoutStep> {
         onChanged: (v) =>
             setState(() => widget.draft.payoutAccountNumber = v.trim()),
       ),
-      // Name check switched off (2026-11-27): any account is accepted.
-      // const SizedBox(height: AppSpacing.lg),
-      // KCard(
-      //   child: Row(
-      //     crossAxisAlignment: CrossAxisAlignment.start,
-      //     children: [
-      //       Icon(
-      //         Icons.person_outline_rounded,
-      //         size: 17,
-      //         color: AppColors.gold,
-      //       ),
-      //       const SizedBox(width: AppSpacing.md),
-      //       Expanded(
-      //         child: Column(
-      //           crossAxisAlignment: CrossAxisAlignment.start,
-      //           children: [
-      //             const Text(
-      //               'The account must be in your own name',
-      //               style: TextStyle(
-      //                 fontSize: 12.5,
-      //                 fontWeight: FontWeight.w700,
-      //               ),
-      //             ),
-      //             const SizedBox(height: 3),
-      //             Text(
-      //               'We only pay out to '
-      //               '${widget.draft.fullName.trim().isEmpty ? 'the name on your Kudi9ja account' : widget.draft.fullName.trim()}. '
-      //               'A payout to somebody else is refused, and the money stays '
-      //               'in your wallet.',
-      //               style: TextStyle(
-      //                 fontSize: 12,
-      //                 height: 1.5,
-      //                 color: AppColors.textSecondary,
-      //               ),
-      //             ),
-      //           ],
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ),
+      const SizedBox(height: AppSpacing.lg),
+      KCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.person_outline_rounded,
+              size: 17,
+              color: AppColors.gold,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'The account must be in your own name',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'We only pay out to '
+                    '${widget.draft.fullName.trim().isEmpty ? 'the name on your Kudi9ja account' : widget.draft.fullName.trim()}. '
+                    'A payout to somebody else is refused, and the money stays '
+                    'in your wallet.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
       const SizedBox(height: AppSpacing.md),
       Text(
         'You can change this later, and you can send a withdrawal to a '

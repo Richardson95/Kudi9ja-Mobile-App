@@ -319,10 +319,8 @@ class _PayoutDestination extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          // Name check switched off (2026-11-27):
-          // 'This is the account you registered, in your own name. We only pay '
-          // 'into it.',
-          'This is the account you registered. We only pay into it.',
+          'This is the account you registered, in your own name. We only pay '
+          'into it.',
           style: TextStyle(
             fontSize: 11.5,
             height: 1.4,
