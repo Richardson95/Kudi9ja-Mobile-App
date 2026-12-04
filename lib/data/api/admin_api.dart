@@ -218,6 +218,7 @@ class AdminApi {
   /// Rates go as percentages, as an admin types them: 30 for 30%.
   Future<LoanApplication> offerLoanApplicationTerms(
     String id, {
+    required double amount,
     required int months,
     required double interestRatePct,
     required double managementFee,
@@ -227,6 +228,7 @@ class AdminApi {
       loanApplicationFromApi(_obj(await _client.post(
         '/admin/loan-applications/$id/offer',
         body: {
+          'amount': amount,
           'months': months,
           'interestRatePct': interestRatePct,
           'managementFee': managementFee,

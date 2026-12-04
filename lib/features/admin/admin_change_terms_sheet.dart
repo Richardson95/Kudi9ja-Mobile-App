@@ -24,13 +24,14 @@ Future<LoanApplication?> showChangeTermsSheet(
       builder: (_) => ChangeTermsSheet(application: application, terms: terms),
     );
 
-/// Change the rate, the management fee, the transaction fee or the months,
+/// Change the amount, the rate, the management fee, the transaction fee or the months,
 /// and send them to the customer to agree to or turn down — the web panel's
 /// "Change the terms".
 ///
 /// Starts from what the application is priced on now: an earlier offer, or
 /// [terms] as the rate card has them. Until the rate is typed, it follows the
-/// rate card for whatever length is chosen.
+/// rate card for whatever length is chosen; until the management fee is typed,
+/// it follows the settings for whatever amount is chosen.
 class ChangeTermsSheet extends StatefulWidget {
   const ChangeTermsSheet({
     super.key,
@@ -51,17 +52,20 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
   late final LoanApplication _a = widget.application;
   late final LendingTerms _t = widget.terms;
 
+  late final double _startAmount = _a.offer?.amount ?? _a.amount;
   late final int _startMonths = _a.offer?.months ?? _a.tenureMonths;
   late final double _startRate = _a.offer?.flatRate ?? _t.rateFor(_a.tenureMonths);
   late final double _startFee =
-      _a.offer?.managementFee ?? _t.processingFeeFor(_a.amount);
+      _a.offer?.managementFee ?? _t.processingFeeFor(_startAmount);
   late final double _startTxFee = _a.offer?.repaymentFeeRate ?? _t.repaymentFeeRate;
 
+  late double _amount = _startAmount;
   late int _months = _startMonths;
   late double _rate = _startRate;
   late double _fee = _startFee;
   late double _txFee = _startTxFee;
   bool _rateTyped = false;
+  bool _feeTyped = false;
   late final _note = TextEditingController(text: _a.offer?.note ?? '');
   bool _busy = false;
 
@@ -72,17 +76,20 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
   }
 
   bool get _monthsOk => _months >= 1 && _months <= _t.maxTenureMonths;
+  bool get _amountOk => _amount >= _t.minAmount && _amount <= _t.maxAmount;
   bool get _valid =>
+      _amountOk &&
       _monthsOk &&
       _rate >= 0 &&
       _rate <= 1 &&
       _fee >= 0 &&
-      _fee < _a.amount &&
+      _fee < _amount &&
       _txFee >= 0 &&
       _txFee <= 0.2;
 
   /// The server refuses an offer that changes nothing: that is an approval.
   bool get _changed =>
+      !_same(_amount, _startAmount) ||
       _months != _startMonths ||
       !_same(_rate, _startRate) ||
       !_same(_fee, _startFee) ||
@@ -91,15 +98,19 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
   static bool _same(double a, double b) => (a - b).abs() < 1e-9;
 
   String? get _problem {
+    if (!_amountOk) {
+      return 'The amount has to be between ${_t.minAmount.asNaira} and '
+          '${_t.maxAmount.asNaira}.';
+    }
     if (!_monthsOk) return 'Loans run from 1 to ${_t.maxTenureMonths} months.';
     if (_rate > 1) return 'The interest rate has to be between 0% and 100%.';
-    if (_fee >= _a.amount) {
+    if (_fee >= _amount) {
       return 'The management fee has to be less than the amount lent.';
     }
     if (_txFee > 0.2) {
       return 'The transaction fee has to be between 0% and 20% of each repayment.';
     }
-    if (!_changed) return 'Change at least one of the four to send an offer.';
+    if (!_changed) return 'Change at least one of the five to send an offer.';
     return null;
   }
 
@@ -109,6 +120,7 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
     final app = context.read<AppState>();
     final updated = await app.offerLoanApplicationTerms(
       _a.id,
+      amount: _amount,
       months: _months,
       flatRate: _rate,
       managementFee: _fee,
@@ -130,7 +142,7 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
   Widget build(BuildContext context) {
     final p = _valid
         ? Finance.loanPreview(
-            _a.amount,
+            _amount,
             _months,
             frequency: _a.repaymentFrequency,
             terms: _t,
@@ -174,6 +186,23 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              _Field(
+                label: 'Amount',
+                hint: '${_t.minAmount.asNaira} to ${_t.maxAmount.asNaira}',
+                child: AdminNumberField(
+                  value: _amount,
+                  kind: AdminNumberKind.money,
+                  onChanged: (n) => setState(() {
+                    _amount = n;
+                    // The settings' management fee for the new amount until
+                    // a fee of its own is typed.
+                    if (!_feeTyped && _amountOk) {
+                      _fee = _t.processingFeeFor(_amount);
+                    }
+                  }),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -220,7 +249,10 @@ class _ChangeTermsSheetState extends State<ChangeTermsSheet> {
                       child: AdminNumberField(
                         value: _fee,
                         kind: AdminNumberKind.money,
-                        onChanged: (n) => setState(() => _fee = n),
+                        onChanged: (n) => setState(() {
+                          _fee = n;
+                          _feeTyped = true;
+                        }),
                       ),
                     ),
                   ),

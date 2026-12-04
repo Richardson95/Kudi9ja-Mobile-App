@@ -136,6 +136,7 @@ void main() {
           ? json({
               ...application('a-1', status: 'OFFERED'),
               'offer': {
+                'amount': 150000,
                 'months': 6,
                 'flatRate': 0.175,
                 'managementFee': 7500,
@@ -149,6 +150,7 @@ void main() {
 
       final updated = await app.offerLoanApplicationTerms(
         'a-1',
+        amount: 150000,
         months: 6,
         flatRate: 0.175,
         managementFee: 7500,
@@ -159,6 +161,7 @@ void main() {
       final offer = sent.lastWhere((r) => r.url.path.endsWith('/offer'));
       expect(offer.url.path, endsWith('/admin/loan-applications/a-1/offer'));
       expect(bodyOf(offer), {
+        'amount': 150000,
         'months': 6,
         'interestRatePct': 17.5,
         'managementFee': 7500,
@@ -167,6 +170,8 @@ void main() {
       });
       expect(updated!.isOffered, isTrue);
       expect(updated.offer!.offeredBy, 'Owner');
+      expect(updated.offer!.amount, 150000);
+      expect(updated.pricedAmount, 150000);
     });
 
     test('an offer that changes nothing is refused with the reason', () async {
@@ -181,7 +186,7 @@ void main() {
       await app.refreshAdminPanel();
 
       final updated = await app.offerLoanApplicationTerms('a-1',
-          months: 3, flatRate: 0.25, managementFee: 5000, repaymentFeeRate: 0.02);
+          amount: 200000, months: 3, flatRate: 0.25, managementFee: 5000, repaymentFeeRate: 0.02);
 
       expect(updated, isNull);
       expect(app.lastError, contains('Nothing has changed'));

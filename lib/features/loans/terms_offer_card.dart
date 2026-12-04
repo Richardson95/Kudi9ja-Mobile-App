@@ -109,8 +109,9 @@ class _TermsOfferCardState extends State<TermsOfferCard> {
       frequency: freq,
       terms: terms,
     );
+    final offered = offer.amount ?? _a.amount;
     final after = Finance.loanPreview(
-      _a.amount,
+      offered,
       offer.months,
       frequency: freq,
       terms: terms,
@@ -119,6 +120,7 @@ class _TermsOfferCardState extends State<TermsOfferCard> {
       repaymentFeeRate: offer.repaymentFeeRate,
     );
     final rows = <(String, String, String)>[
+      ('Amount', _a.amount.asNaira, offered.asNaira),
       ('Length', freq.paymentsPhrase(_a.tenureMonths),
           freq.paymentsPhrase(offer.months)),
       ('Interest (flat)', fractionPct(before.rate), fractionPct(after.rate)),

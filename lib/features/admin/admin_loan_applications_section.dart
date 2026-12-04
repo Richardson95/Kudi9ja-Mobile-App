@@ -190,7 +190,7 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
   LoanPreview get _preview {
     final offer = _a.offer;
     return Finance.loanPreview(
-      _a.amount,
+      _a.pricedAmount,
       _a.pricedMonths,
       frequency: _a.repaymentFrequency,
       terms: _terms,
@@ -215,7 +215,7 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: Text('Approve ${_a.amount.asNaira} for ${_a.customerName}?'),
+        title: Text('Approve ${_a.pricedAmount.asNaira} for ${_a.customerName}?'),
         content: Text(
           '${_a.hasAgreedTerms ? 'On the changed terms they agreed to. ' : ''}'
           '${p.net.asNaira} goes into their Kudi9ja wallet now, after the '
@@ -246,7 +246,7 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
     setState(() => _busy = false);
     if (ok) {
       Navigator.of(context).pop();
-      showToast(context, '${_a.amount.asNaira} credited to ${_a.customerName}');
+      showToast(context, '${_a.pricedAmount.asNaira} credited to ${_a.customerName}');
     } else {
       showToast(context, app.lastError ?? 'That could not be approved.',
           error: true);
@@ -356,6 +356,9 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _Row('Amount', _a.pricedAmount.asNaira),
+              if (offer != null && _a.pricedAmount != _a.amount)
+                _Row('Amount asked for', _a.amount.asNaira),
               _Row('Term', freq.length(_a.pricedMonths)),
               if (offer != null && offer.months != _a.tenureMonths)
                 _Row('Asked for', freq.length(_a.tenureMonths)),

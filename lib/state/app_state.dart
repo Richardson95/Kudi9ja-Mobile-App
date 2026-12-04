@@ -2504,7 +2504,7 @@ class AppState extends ChangeNotifier {
       orElse: () => throw StateError('No application $id'),
     );
     final loan = await _disburseLocally(
-      principal: approved.amount,
+      principal: approved.hasAgreedTerms ? approved.pricedAmount : approved.amount,
       months: approved.pricedMonths,
       frequency: approved.repaymentFrequency,
       purpose: approved.purpose,
@@ -2621,13 +2621,14 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  /// Changes the rate, fees or months and sends them to the customer.
+  /// Changes the amount, rate, fees or months and sends them to the customer.
   ///
   /// Rates are fractions here, as everywhere in the app: 0.3 for 30%. Returns
   /// the application as it now stands, or null with [lastError] set when the
   /// server refused — terms identical to what it is priced on, say.
   Future<LoanApplication?> offerLoanApplicationTerms(
     String id, {
+    required double amount,
     required int months,
     required double flatRate,
     required double managementFee,
@@ -2639,6 +2640,7 @@ class AppState extends ChangeNotifier {
       try {
         final updated = await admin.offerLoanApplicationTerms(
           id,
+          amount: amount,
           months: months,
           // Percentages on the wire, as an admin types them.
           interestRatePct: _pct(flatRate),
@@ -2657,6 +2659,7 @@ class AppState extends ChangeNotifier {
     }
 
     final offer = TermsOffer(
+      amount: amount,
       months: months,
       flatRate: flatRate,
       managementFee: managementFee,

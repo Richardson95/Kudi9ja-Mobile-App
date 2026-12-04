@@ -754,6 +754,7 @@ LoanApplication loanApplicationFromApi(Map<String, dynamic> j) => LoanApplicatio
 
 /// Changed terms on an application. Rates arrive as fractions: 0.3 for 30%.
 TermsOffer termsOfferFromApi(Map<String, dynamic> j) => TermsOffer(
+      amount: j['amount'] == null ? null : _money(j['amount']),
       months: _int(j['months']),
       flatRate: _money(j['flatRate']),
       managementFee: _money(j['managementFee']),

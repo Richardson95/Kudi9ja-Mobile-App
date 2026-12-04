@@ -66,6 +66,7 @@ String fractionPct(double fraction) {
 /// agrees.
 class TermsOffer {
   const TermsOffer({
+    this.amount,
     required this.months,
     required this.flatRate,
     required this.managementFee,
@@ -75,6 +76,10 @@ class TermsOffer {
     this.offeredBy = '',
     this.agreedAt,
   });
+
+  /// In naira, the amount lent. Null on offers from before the amount could
+  /// change: the amount applied for.
+  final double? amount;
 
   final int months;
 
@@ -101,6 +106,7 @@ class TermsOffer {
   bool get agreed => agreedAt != null;
 
   TermsOffer agree(DateTime at) => TermsOffer(
+        amount: amount,
         months: months,
         flatRate: flatRate,
         managementFee: managementFee,
@@ -112,6 +118,7 @@ class TermsOffer {
       );
 
   Map<String, dynamic> toJson() => {
+        'amount': amount,
         'months': months,
         'flatRate': flatRate,
         'managementFee': managementFee,
@@ -126,6 +133,7 @@ class TermsOffer {
     if (value is! Map) return null;
     final j = value.cast<String, dynamic>();
     return TermsOffer(
+      amount: (j['amount'] as num?)?.toDouble(),
       months: (j['months'] as num?)?.toInt() ?? 0,
       flatRate: (j['flatRate'] as num?)?.toDouble() ?? 0,
       managementFee: (j['managementFee'] as num?)?.toDouble() ?? 0,
@@ -343,6 +351,9 @@ class LoanApplication {
 
   /// The months it is priced on: the changed terms once sent, else as asked.
   int get pricedMonths => offer?.months ?? tenureMonths;
+
+  /// The amount it is priced on: the changed amount once sent, else as asked.
+  double get pricedAmount => offer?.amount ?? amount;
 
   /// Every document on it, the statement first. Empty on a customer's view.
   List<ApplicationDocument> get documents => [
