@@ -449,6 +449,24 @@ LegalDocument lendingAgreement() {
         ),
       ]),
 
+      LegalSection('Collateral', [
+        const LegalText(
+          'This section applies only if you pledged collateral for a loan.',
+        ),
+        const LegalText(
+          'If you have not repaid 30 days after a missed instalment, we will '
+          'give you written notice. If you still have not paid, **the '
+          "collateral becomes the company's property**: we may take "
+          'possession of it and keep it at a fair value, or sell it, to '
+          'recover what you owe.',
+        ),
+        const LegalList([
+          'If the collateral is worth more than what you owe, we return the '
+              'difference to you.',
+          'If it is worth less, you still owe the rest.',
+        ]),
+      ]),
+
       LegalSection('Death and incapacity', [
         const LegalText(
           'If you die or become permanently incapacitated while a loan is '
