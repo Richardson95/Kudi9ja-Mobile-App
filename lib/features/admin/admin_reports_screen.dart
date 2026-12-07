@@ -42,7 +42,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       await file.writeAsString(toCsv(report), encoding: utf8, flush: true);
       if (!mounted) return;
       setState(() => _busy = null);
-      showToast(context, '${report.rows.length} rows — ${report.period.isEmpty ? 'all time' : report.period}');
+      showToast(context, '${report.rows.length} rows, ${report.period.isEmpty ? 'all time' : report.period}');
       final result = await OpenFilex.open(file.path, type: 'text/csv');
       if (result.type != ResultType.done && mounted) {
         showToast(

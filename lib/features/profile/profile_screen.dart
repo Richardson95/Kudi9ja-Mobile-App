@@ -149,7 +149,7 @@ class ProfileScreen extends StatelessWidget {
                 label: 'Payout account',
                 sublabel: user.hasPayoutAccount
                     ? '${user.payoutBank} • ${user.payoutAccountNumber}'
-                    : 'Not set — add one to withdraw',
+                    : 'Not set, add one to withdraw',
                 onTap: () => _showDetails(context, user),
               ),
             ],
@@ -410,7 +410,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Funding your wallet or repaying a loan — it '
+                'Funding your wallet or repaying a loan, it '
                 'all goes to this account, always by bank transfer.',
                 style: TextStyle(
                   fontSize: 12.5,
@@ -461,41 +461,6 @@ class ProfileScreen extends StatelessWidget {
               KCard(
                 child: Column(
                   children: [
-                    // Savings and Ajo circles are switched off for now.
-                    // _Detail(
-                    //   'Fixed Savings',
-                    //   '${settings.savingsRatePct.toStringAsFixed(0)}% per annum, paid upfront',
-                    // ),
-                    // _Detail('Fixed lock period', '1 month to 5 years'),
-                    // _Detail('Fixed plans', 'Cannot be broken before maturity'),
-                    // _Detail(
-                    //   'Target Savings',
-                    //   'Bonus paid on the final day',
-                    // ),
-                    // _Detail(
-                    //   '  3 - 5 months',
-                    //   '${settings.targetShortPct.toStringAsFixed(1)}%',
-                    // ),
-                    // _Detail(
-                    //   '  6 - 11 months',
-                    //   '${settings.targetMediumPct.toStringAsFixed(1)}%',
-                    // ),
-                    // _Detail(
-                    //   '  1 year and above',
-                    //   '${settings.targetLongPct.toStringAsFixed(1)}%',
-                    // ),
-                    // _Detail(
-                    //   'Target minimum term',
-                    //   '${settings.minTargetMonths} months',
-                    // ),
-                    // _Detail(
-                    //   'Breaking Target Savings',
-                    //   'Principal returned in full, bonus forfeited',
-                    // ),
-                    // _Detail(
-                    //   'Minimum savings',
-                    //   settings.minSavingsAmount.asNairaFlat,
-                    // ),
                     _Detail(
                       'Maximum loan',
                       settings.maxLoanAmount.asNairaFlat,
@@ -504,7 +469,7 @@ class ProfileScreen extends StatelessWidget {
                       'Loan rate',
                       'Flat, and set by the tenure you choose',
                     ),
-                    // Anchors only — every month in between is priced too,
+                    // Anchors only, every month in between is priced too,
                     // and the request screen shows the exact rate.
                     for (final months in const [1, 3, 6, 12, 24])
                       if (months <= settings.maxLoanTenureMonths)

@@ -8,7 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/legal/legal_documents.dart';
 import '../../widgets/primitives.dart';
 
-/// Renders one [LegalDocument] — the same screen serves the Terms, the
+/// Renders one [LegalDocument], the same screen serves the Terms, the
 /// Privacy Policy and the Lending Agreement.
 ///
 /// Legal text is only useful if it is actually read, so sections are
@@ -203,7 +203,7 @@ class _Contents extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Contents — ${doc.sections.length} sections',
+                    'Contents, ${doc.sections.length} sections',
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

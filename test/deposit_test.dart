@@ -81,7 +81,7 @@ void main() {
         for (var i = 0; i < 200; i++) app.newPaymentReference(),
       };
 
-      // K9-A1B2C3-7F4K — the customer, then this one payment.
+      // K9-A1B2C3-7F4K, the customer, then this one payment.
       for (final ref in refs) {
         expect(ref, matches(RegExp(r'^K9-[0-9A-F]{6}-[A-Z2-9]{4}$')));
         expect(
@@ -116,7 +116,7 @@ void main() {
   });
 
   group('The only way money gets in', () {
-    test('nothing is credited on the phone — the server confirms every naira', () {
+    test('nothing is credited on the phone, the server confirms every naira', () {
       // The old method chooser offered Card and USSD, and Card credited the
       // wallet on the spot with no claim and no admin. It stays gone.
       expect(
@@ -155,7 +155,7 @@ void main() {
       expect(payIn.contains('_receipt.isNotEmpty'), isTrue);
     });
 
-    test('a new account starts at zero — nothing is given away', () async {
+    test('a new account starts at zero, nothing is given away', () async {
       final app = await _account();
 
       // There was a N2,000 welcome bonus credited on sign-up. It is gone:
@@ -442,8 +442,8 @@ void main() {
 
 /// A disbursed loan on a device with no server: apply, then approve.
 ///
-/// Borrowing is two steps now — an application with evidence, and a person
-/// deciding it — so a test that merely needs a loan on the books has to walk
+/// Borrowing is two steps now, an application with evidence, and a person
+/// deciding it, so a test that merely needs a loan on the books has to walk
 /// both. The paths are not read in this mode; nothing uploads.
 Future<Loan> _borrowLocally(
   AppState app, {

@@ -14,14 +14,13 @@ import '../models/loan_application.dart';
 import '../models/models.dart';
 import '../models/paystack.dart';
 import '../models/support.dart';
-import '../models/thrift.dart';
 import '../models/withdrawal.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
 import 'mappers.dart';
 
 /// Reads one event off a help-and-complaints stream. Null for anything this
-/// build does not know — the opening hello, a heartbeat, a future event.
+/// build does not know, the opening hello, a heartbeat, a future event.
 SupportEvent? supportEventFrom(ServerEvent e) {
   Object? data;
   try {
@@ -61,7 +60,7 @@ SupportEvent? supportEventFrom(ServerEvent e) {
 /// A thin layer on purpose. It knows paths, request shapes and which calls move
 /// money; it holds no state and makes no decisions. `AppState` above it decides
 /// what to do with an answer, and [ApiClient] below it deals with tokens and
-/// transport — so the interesting logic stays in one place at each level rather
+/// transport, so the interesting logic stays in one place at each level rather
 /// than smeared across all three.
 ///
 /// **Idempotency.** Every call that moves money carries a freshly minted key.
@@ -69,7 +68,7 @@ SupportEvent? supportEventFrom(ServerEvent e) {
 /// before the answer arrives, and they tap again. Without a key the server sees
 /// two withdrawals; with one it recognises the second as the same request and
 /// returns the original result. This matters most in exactly the conditions
-/// where it is hardest to test — a bad connection — so the key is minted here,
+/// where it is hardest to test, a bad connection, so the key is minted here,
 /// once per logical operation, rather than left to call sites to remember.
 class Kudi9jaApi {
   Kudi9jaApi(this._client);
@@ -183,7 +182,7 @@ class Kudi9jaApi {
 
   /// Where this sign-up has got to.
   ///
-  /// Read-only. It reports the draft's progress and accepts nothing — the
+  /// Read-only. It reports the draft's progress and accepts nothing, the
   /// agreements are recorded by [completeSignup], which is the call that
   /// creates the account they bind.
   Future<Map<String, dynamic>> signupProgress(String draftId) async =>
@@ -200,7 +199,7 @@ class Kudi9jaApi {
   /// something, once" is not a record anyone can act on later.
   ///
   /// So does the signature. No account opens without one: a PNG of what the
-  /// customer drew, as a data URL, and the name they typed beside it — which
+  /// customer drew, as a data URL, and the name they typed beside it, which
   /// the server checks is the name on the account. The time is the server's.
   Future<Session> completeSignup(
     String draftId, {
@@ -343,7 +342,7 @@ class Kudi9jaApi {
   /// The profile as the server sends it, untouched.
   ///
   /// [me] maps it to an [AppUser] and drops what an [AppUser] has no field
-  /// for — including `admin` and `adminRole`, which is how the app finds out
+  /// for, including `admin` and `adminRole`, which is how the app finds out
   /// whether the panel entrance should be on the dashboard. Nothing but the
   /// sign-in response carried those, so a cold start hid the entrance until
   /// the next sign-in.
@@ -353,8 +352,8 @@ class Kudi9jaApi {
   /// Everything the dashboard needs, in one call.
   ///
   /// Six separate requests on a cold start would each wake the connection, each
-  /// pay a round trip, and arrive at different moments — so the balance would
-  /// settle before the savings total and the screen would visibly rearrange
+  /// pay a round trip, and arrive at different moments, so the balance would
+  /// settle before the loans total and the screen would visibly rearrange
   /// itself under the customer's thumb.
   Future<Map<String, dynamic>> dashboard() async =>
       _asMap(await _client.get('/me/dashboard'));
@@ -428,7 +427,7 @@ class Kudi9jaApi {
       _asMap(await _client.post('/me/legal/accept',
           body: {'document': document, 'version': version}));
 
-  /// The signature given when the agreements were accepted, with the image —
+  /// The signature given when the agreements were accepted, with the image,
   /// the customer's own copy.
   Future<List<SignatureRecord>> mySignatures() async =>
       _asList(await _client.get('/me/legal/signatures'))
@@ -469,7 +468,7 @@ class Kudi9jaApi {
 
   /// Records that the reference was copied, and returns the next one.
   ///
-  /// The copy is the event worth recording — until then it is text on a screen;
+  /// The copy is the event worth recording, until then it is text on a screen;
   /// afterwards it is on its way into a bank narration, and an admin holding a
   /// statement needs to be able to find it.
   Future<PaymentInstruction> referenceCopied() async =>
@@ -525,7 +524,7 @@ class Kudi9jaApi {
   Future<bool> paystackEnabled() async =>
       _asMap(await _client.get('/payins/paystack/enabled'))['enabled'] == true;
 
-  /// Opens a Paystack checkout. Moves no money — the customer pays on
+  /// Opens a Paystack checkout. Moves no money, the customer pays on
   /// Paystack's page, and [confirmPaystack] is what credits anything.
   Future<PaystackCheckout> startPaystack({
     required double amount,
@@ -547,7 +546,7 @@ class Kudi9jaApi {
       )));
 
   /// Back from checkout: the server asks Paystack what happened, and credits
-  /// the wallet or the loan — once — if it succeeded. Safe to ask again.
+  /// the wallet or the loan, once, if it succeeded. Safe to ask again.
   Future<PaystackPayment> confirmPaystack(String reference) async =>
       PaystackPayment.fromApi(_asMap(await _client
           .get('/payins/paystack/${Uri.encodeComponent(reference)}')));
@@ -563,7 +562,7 @@ class Kudi9jaApi {
   /// Requests a withdrawal. Debits the wallet immediately and queues the
   /// transfer for an admin to make from the collection account.
   ///
-  /// The destination is not the customer's to choose here — it is the account
+  /// The destination is not the customer's to choose here, it is the account
   /// they named at sign-up, and the server refuses anything else. It is sent
   /// so the server can refuse a mismatch loudly rather than silently paying
   /// somewhere the customer did not expect.
@@ -589,112 +588,6 @@ class Kudi9jaApi {
         await _client.get('/withdrawals', query: {'page': page, 'size': size}),
         (j) => withdrawalFromApi(j),
       );
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Savings
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  Future<List<SavingsPlan>> plans() async =>
-      plansFromApi(await _client.get('/savings/plans'));
-
-  Future<SavingsPlan> plan(String id) async =>
-      planFromApi(_asMap(await _client.get('/savings/plans/$id')));
-
-  /// What a fixed plan would pay, before committing to it.
-  ///
-  /// Quoted by the server rather than worked out on the phone, so the figure a
-  /// customer is shown is the figure they will be given. An app that prices
-  /// locally will one day quote a rate the server no longer honours.
-  Future<Map<String, dynamic>> quoteFixed({
-    required double amount,
-    required int days,
-  }) async =>
-      _asMap(await _client.get('/savings/quote/fixed',
-          query: {'amount': amount, 'days': days}));
-
-  Future<Map<String, dynamic>> quoteTarget({
-    required double goal,
-    required int months,
-    required String frequency,
-  }) async =>
-      _asMap(await _client.get('/savings/quote/target',
-          query: {'goal': goal, 'months': months, 'frequency': frequency}));
-
-  Future<SavingsPlan> createFixedPlan({
-    required String title,
-    required double principal,
-    required int days,
-    required String emoji,
-    required String pin,
-  }) async =>
-      planFromApi(_asMap(await _client.post(
-        '/savings/plans/fixed',
-        idempotencyKey: newKey(),
-        body: {
-          'title': title,
-          'principal': principal,
-          'days': days,
-          'emoji': emoji,
-          'pin': pin,
-        },
-      )));
-
-  Future<SavingsPlan> createTargetPlan({
-    required String title,
-    required double goal,
-    required String frequency,
-    required int months,
-    required String emoji,
-    required String pin,
-  }) async =>
-      planFromApi(_asMap(await _client.post(
-        '/savings/plans/target',
-        idempotencyKey: newKey(),
-        body: {
-          'title': title,
-          'goal': goal,
-          'frequency': frequency,
-          'months': months,
-          'emoji': emoji,
-          'pin': pin,
-        },
-      )));
-
-  Future<SavingsPlan> topUpPlan(String id,
-          {required double amount, required String pin}) async =>
-      planFromApi(_asMap(await _client.post(
-        '/savings/plans/$id/topup',
-        idempotencyKey: newKey(),
-        body: {'amount': amount, 'pin': pin},
-      )));
-
-  Future<Map<String, dynamic>> withdrawPlan(String id, {required String pin}) async =>
-      _asMap(await _client.post(
-        '/savings/plans/$id/withdraw',
-        idempotencyKey: newKey(),
-        body: {'pin': pin},
-      ));
-
-  /// Breaks a target plan early, forfeiting the bonus. Fixed plans cannot be
-  /// broken at all — the server refuses, and the app should not offer it.
-  Future<Map<String, dynamic>> breakPlan(String id, {required String pin}) async =>
-      _asMap(await _client.post(
-        '/savings/plans/$id/break',
-        idempotencyKey: newKey(),
-        body: {'pin': pin},
-      ));
-
-  Future<SavingsPlan> setAutoSave(
-    String id, {
-    required bool enabled,
-    double? amount,
-    String? frequency,
-  }) async =>
-      planFromApi(_asMap(await _client.patch('/savings/plans/$id/autosave', body: {
-        'enabled': enabled,
-        if (amount != null) 'amount': amount,
-        if (frequency != null) 'frequency': frequency,
-      })));
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Lending
@@ -724,7 +617,7 @@ class Kudi9jaApi {
 
   /// Applies to borrow.
   ///
-  /// Four files and a form in one request. Nothing is credited by this call —
+  /// Four files and a form in one request. Nothing is credited by this call,
   /// an admin reads the statement, the photographs and the guarantor, and
   /// the money arrives only if they approve.
   ///
@@ -796,7 +689,7 @@ class Kudi9jaApi {
       ));
 
   /// Settles a loan early, from the wallet. It costs exactly what is still
-  /// owed, interest included — paying early earns no discount.
+  /// owed, interest included, paying early earns no discount.
   Future<Map<String, dynamic>> settleLoan(String id, {required String pin}) async =>
       _asMap(await _client.post(
         '/loans/$id/settle',
@@ -809,7 +702,7 @@ class Kudi9jaApi {
   //
   // Any signed-in customer reads every review and the average; any may write
   // one, rewrite it, or take it back. What the list shows is what customers
-  // wrote, newest first — nothing is curated.
+  // wrote, newest first, nothing is curated.
   // ═══════════════════════════════════════════════════════════════════════════
 
   Future<Page<AppReview>> reviews({int page = 0, int size = 20}) async =>
@@ -839,64 +732,6 @@ class Kudi9jaApi {
   /// An admin removing somebody's review, with a reason that is audited.
   Future<void> removeReview(String id, {required String reason}) async =>
       _client.delete('/admin/reviews/$id', body: {'reason': reason});
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Thrift circles
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  Future<List<ThriftCircle>> circles() async =>
-      circlesFromApi(await _client.get('/circles'));
-
-  Future<ThriftCircle> circle(String id) async =>
-      circleFromApi(_asMap(await _client.get('/circles/$id')));
-
-  /// Creates a circle.
-  ///
-  /// Members are named by customer reference, and every one must be a real
-  /// Kudi9ja account — a circle built around people who do not exist collects
-  /// nothing from them and pays the pot out anyway.
-  Future<ThriftCircle> createCircle({
-    required String name,
-    required double contribution,
-    required String frequency,
-    required List<String> memberRefs,
-    required String emoji,
-    required String pin,
-  }) async =>
-      circleFromApi(_asMap(await _client.post(
-        '/circles',
-        idempotencyKey: newKey(),
-        body: {
-          'name': name,
-          'contribution': contribution,
-          'frequency': frequency,
-          'memberRefs': memberRefs,
-          'emoji': emoji,
-          'pin': pin,
-        },
-      )));
-
-  Future<ThriftCircle> joinCircle(String inviteCode) async =>
-      circleFromApi(_asMap(await _client.post('/circles/join',
-          body: {'inviteCode': inviteCode})));
-
-  Future<Map<String, dynamic>> contributeToCircle(String id,
-          {required String pin}) async =>
-      _asMap(await _client.post(
-        '/circles/$id/contribute',
-        idempotencyKey: newKey(),
-        body: {'pin': pin},
-      ));
-
-  Future<Map<String, dynamic>> collectCirclePot(String id,
-          {required String pin}) async =>
-      _asMap(await _client.post(
-        '/circles/$id/payout',
-        idempotencyKey: newKey(),
-        body: {'pin': pin},
-      ));
-
-  Future<void> leaveCircle(String id) => _client.post('/circles/$id/leave');
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Notifications
@@ -929,7 +764,7 @@ class Kudi9jaApi {
   /// Registers this handset for push.
   ///
   /// Registered against the *account*, not the device, so a customer who signs
-  /// in on a second phone gets notifications on both — and signing out removes
+  /// in on a second phone gets notifications on both, and signing out removes
   /// only the phone signed out of.
   Future<void> registerDevice({
     required String token,
@@ -1113,7 +948,7 @@ class Session {
   /// Whether this account currently holds panel access.
   ///
   /// The server's answer, checked on every admin request anyway. The app uses
-  /// it only to decide whether to show the way in — it is not what grants
+  /// it only to decide whether to show the way in, it is not what grants
   /// anything.
   final bool isAdmin;
 

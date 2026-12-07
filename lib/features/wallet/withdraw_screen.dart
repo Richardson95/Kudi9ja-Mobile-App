@@ -31,7 +31,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   void initState() {
     super.initState();
     // The destination is not a choice made here. Money goes to the account the
-    // customer named at sign-up, which was checked against their own name —
+    // customer named at sign-up, which was checked against their own name,
     // that is what stops a withdrawal being used to push money into somebody
     // else's account. Changing it is a deliberate act on its own screen,
     // behind an emailed code, the PIN and a fresh name check.
@@ -251,7 +251,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
 ///
 /// Read-only on purpose. The account was verified as the customer's own when
 /// they gave it at sign-up, and a withdrawal that could be redirected to a
-/// freshly typed account would undo that check — which is exactly the shape
+/// freshly typed account would undo that check, which is exactly the shape
 /// somebody moving money into a name that is not theirs would use.
 class _PayoutDestination extends StatelessWidget {
   const _PayoutDestination({

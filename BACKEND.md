@@ -1,4 +1,4 @@
-# Kudi9ja — Backend Specification
+# Kudi9ja, Backend Specification
 
 Everything a backend team needs to build the server behind the Kudi9ja mobile
 app: the entities, the money rules, the state machines, the API surface, the
@@ -21,7 +21,7 @@ The Flutter client is **complete and running**, but it is **device-local**:
 every model is persisted to `shared_preferences` behind a single class,
 `StorageService`. There is no network call anywhere in the app.
 
-That is deliberate. `StorageService` is the seam — swap that one class for an
+That is deliberate. `StorageService` is the seam, swap that one class for an
 API client and nothing above it changes. This document describes what the API
 behind that seam has to do.
 
@@ -58,12 +58,12 @@ choice is wrong.
 
 1. **Kudi9ja issues no account numbers.** Money leaves the wallet to a bank
    account the customer already holds, in their own name. What each customer
-   has is a **customer reference** (`K9-A1B2C3`) for matching payments — it
+   has is a **customer reference** (`K9-A1B2C3`) for matching payments, it
    is not payable into.
 2. **No money enters a wallet without an admin confirming it** against the
    bank statement. There is no card, no USSD, no instant credit. Bank
    transfer only, with a receipt attached.
-3. **Every pay-in has its own unique reference.** Not one per customer —
+3. **Every pay-in has its own unique reference.** Not one per customer,
    one per payment, or two transfers of the same amount on the same day
    cannot be told apart on a statement.
 4. **Withdrawals debit at request, not at approval**, so the money cannot be
@@ -78,7 +78,7 @@ choice is wrong.
    loan interest are both flat, computed once.
 8. **Every admin action is written to an append-only audit log**, with actor,
    category, timestamp and a human-readable before → after.
-9. **An admin cannot revoke their own access** — not suspend, demote or
+9. **An admin cannot revoke their own access**, not suspend, demote or
    remove themselves. Self-lockout is impossible by construction.
 10. **Passcodes, PINs and passwords are never stored or transmitted in the
     clear**, and never returned by any endpoint.
@@ -97,14 +97,14 @@ choice is wrong.
 
 A wallet is a **balance plus an append-only ledger**. Every movement writes a
 `Transaction` carrying the resulting `balanceAfter`. The balance is the
-running total of that ledger and must be reconstructible from it — treat any
+running total of that ledger and must be reconstructible from it, treat any
 divergence as a defect.
 
 The wallet is **not a bank account** and is **not NDIC-insured**. The Terms
 say so in those words; do not build anything that implies otherwise.
 
 Customer money paid in sits in the **collection account** (currently Zenith
-Bank, 1018548852, Quadrilateral Technologies Ltd — all three admin-settable).
+Bank, 1018548852, Quadrilateral Technologies Ltd, all three admin-settable).
 
 ### The four ways money moves
 
@@ -120,7 +120,7 @@ Bank, 1018548852, Quadrilateral Technologies Ltd — all three admin-settable).
 ## 3. Data model
 
 Types are given as JSON. Enums are serialised **by index** in the current
-client — the server should prefer strings and the client will be adapted;
+client, the server should prefer strings and the client will be adapted;
 both forms are listed.
 
 ### 3.1 User
@@ -151,8 +151,8 @@ both forms are listed.
 
 **Derived, server-side:**
 
-- `customerRef` — `K9-` + first 6 hex of the id, uppercased. Stable forever.
-- `hasPayoutAccount` — both payout fields non-empty.
+- `customerRef`, `K9-` + first 6 hex of the id, uppercased. Stable forever.
+- `hasPayoutAccount`, both payout fields non-empty.
 
 **Never returned by any endpoint:** `securityAnswer`, and the password,
 passcode and PIN hashes.
@@ -183,7 +183,7 @@ tier2 for everyone, which the server must stop doing.
 
 **Status:** almost everything settles `successful` immediately. A withdrawal
 is written `pending` and becomes `successful` on approval or `reversed` on
-decline. A reversed transaction is never deleted — the ledger is append-only,
+decline. A reversed transaction is never deleted, the ledger is append-only,
 and the refund is a state change on the same row plus a description change.
 
 **Reference format:** `PREFIX-<base36 timestamp><base36 noise>`, uppercased.
@@ -208,7 +208,7 @@ and the refund is a state change on the same row plus a description change.
   "nextAutoRun": "ISO-8601, target only",
   "autoEnabled": "bool",
   "contributions": "integer, how many deposits have gone in",
-  "bonusRate": "number, target only — the rate fixed at creation",
+  "bonusRate": "number, target only, the rate fixed at creation",
   "bonusPaid": "bool"
 }
 ```
@@ -252,11 +252,11 @@ otherwise `upcoming`.
   "customerAccount": "the customer reference",
   "amount": "number",
   "claimedAt": "ISO-8601",
-  "reference": "K9-A1B2C3-7F4K — unique to this payment",
+  "reference": "K9-A1B2C3-7F4K, unique to this payment",
   "purpose": "wallet | loanRepayment",
   "loanId": "uuid | null",
   "loanPurpose": "string",
-  "receiptPath": "the receipt image — REQUIRED",
+  "receiptPath": "the receipt image, REQUIRED",
   "senderName": "string, whose bank account it came from",
   "status": "pending | confirmed | rejected",
   "reviewedAt": "ISO-8601 | null",
@@ -269,7 +269,7 @@ The receipt is a real uploaded file server-side, not a local path. Store it
 in object storage, serve it to admins over a signed, expiring URL, and keep
 it for five years as part of the transaction record.
 
-`receiptUrl` comes back **root-relative** — `/api/v1/admin/receipts/…` — because
+`receiptUrl` comes back **root-relative**, `/api/v1/admin/receipts/…`, because
 the server does not know what hostname it is being reached on and should not
 guess. The app resolves it against the API base before fetching it; an absolute
 URL is passed through untouched, so a server that starts sending one needs no
@@ -279,7 +279,7 @@ change here.
 
 ```json
 {
-  "id": "uuid — the same id as the pending ledger transaction",
+  "id": "uuid, the same id as the pending ledger transaction",
   "customerId": "uuid",
   "customerName": "string",
   "customerAccount": "the customer reference",
@@ -317,7 +317,7 @@ transaction; declining reverses it and refunds.
 ```
 
 **Derived:** `potSize = contribution × members.length` ·
-`myRound` — the round at which this member collects · `isComplete` when
+`myRound`, the round at which this member collects · `isComplete` when
 `currentRound > members.length`.
 
 **Members must be existing Kudi9ja accounts.** The client says so on the
@@ -330,7 +330,7 @@ a real account and reject a circle containing anyone who is not one.
 {
   "id": "uuid",
   "name": "string, copied from their account",
-  "email": "string — THE identity; access is matched on this alone",
+  "email": "string, THE identity; access is matched on this alone",
   "phone": "string, copied from their account",
   "role": "owner | admin | support | viewer",
   "addedAt": "ISO-8601",
@@ -348,7 +348,7 @@ an account.
 The signed-in account's own grant travels on the **profile**, not just on the
 sign-in envelope: `admin` (bool) says whether the panel is drawn and `adminRole`
 says what it may show. `adminRole` is absent for an account with no grant, which
-is not the same answer as `"viewer"` — reading the two as one is what labelled
+is not the same answer as `"viewer"`, reading the two as one is what labelled
 owners "Signed in as Viewer" on their own dashboard. Both are conveniences for
 hiding controls; the role is re-read from the database and enforced again on
 every admin request.
@@ -390,7 +390,7 @@ Append-only. No edit, no delete, ever.
 Every figure below reads from platform settings (§5), not from a constant.
 The values given are today's defaults.
 
-### 4.1 Fixed Savings — priced by the day
+### 4.1 Fixed Savings, priced by the day
 
 A lump sum locked for a period the customer picks **in days**, from **30 to
 1,825** (5 years).
@@ -423,7 +423,7 @@ moment the plan is created**, not at maturity.
   remaining**, not the plan's original term, paid upfront like the original.
 - On death or permanent incapacity, released early, in full, without penalty.
 
-### 4.2 Target Savings — a goal funded over time
+### 4.2 Target Savings, a goal funded over time
 
 Contributions pulled from the wallet on a schedule. A bonus is paid on the
 **final day**, on the total actually saved.
@@ -441,7 +441,7 @@ Contributions pulled from the wallet on a schedule. A bonus is paid on the
 - A missed auto-save is skipped and retried next cycle; the bonus is paid on
   what was saved, not what was intended.
 
-### 4.3 Lending — flat interest, priced by tenure
+### 4.3 Lending, flat interest, priced by tenure
 
 **Every month from 1 to 24 has its own rate.** Interest is flat: computed
 once on the principal, never compounding, never growing.
@@ -456,13 +456,13 @@ once on the principal, never compounding, never growing.
 
 Two invariants hold across the whole card and are enforced by test:
 
-1. **The total always rises with the tenure** — nobody is better off
+1. **The total always rises with the tenure**, nobody is better off
    borrowing for longer than they need.
-2. **The cost per month always falls** — 12.50%/mo at 1 month, 8.33% at 3,
+2. **The cost per month always falls**, 12.50%/mo at 1 month, 8.33% at 3,
    6.50% at 12, 5.58% at 24.
 
 > **Months 1–3 are the client's published card. Months 4–24 are provisional**
-> — shaped to continue the curve but not yet priced by the business. Confirm
+>, shaped to continue the curve but not yet priced by the business. Confirm
 > them before lending against them.
 
 **Amounts:** ₦50,000 to ₦5,000,000. **Tenure:** 1 to 24 months.
@@ -502,7 +502,7 @@ Do not add one without changing that document first.
 
 **There is no offer and no credit score.** A customer asks for any amount
 from `minLoanAmount` to `maxLoanAmount` (₦50,000 to ₦5,000,000). The only
-automated refusals are the ones no application could change — identity not
+automated refusals are the ones no application could change, identity not
 verified, account frozen, lending switched off, a tenure with no rate. Within
 those, the application goes to the admin queue with the bank statement, the
 business and the guarantor, and a person approves or declines with a reason.
@@ -546,19 +546,19 @@ who already has one.
 
 ## 6. Flows and state machines
 
-### 6.1 Sign-up — 8 gated steps
+### 6.1 Sign-up, 8 gated steps
 
-1. **Personal details** — name, email, phone, DOB (**18+ enforced**), gender
-2. **Email OTP** — 6 digits, 45-second resend cooldown. **Email is the only
+1. **Personal details**, name, email, phone, DOB (**18+ enforced**), gender
+2. **Email OTP**, 6 digits, 45-second resend cooldown. **Email is the only
    channel verified. There is no SMS step**; the phone is collected so
    support can reach the customer, not as a second factor
-3. **Identity** — BVN (11 digits) + NIN (11 digits) + address + state,
+3. **Identity**, BVN (11 digits) + NIN (11 digits) + address + state,
    verified against the issuing institutions
-4. **Payout account** — the customer's own bank + 10-digit account number
-5. **Password** — strength-checked + security question
-6. **Sign-in passcode** — 6 digits, set then confirmed
-7. **Transaction PIN** — 4 digits, set then confirmed
-8. **Review** — full summary and explicit acceptance of all three legal
+4. **Payout account**, the customer's own bank + 10-digit account number
+5. **Password**, strength-checked + security question
+6. **Sign-in passcode**, 6 digits, set then confirmed
+7. **Transaction PIN**, 4 digits, set then confirmed
+8. **Review**, full summary and explicit acceptance of all three legal
    documents
 
 The server must record, against the account: **which version of each document
@@ -571,9 +571,9 @@ date of birth returned must match what was typed.
 
 **Name matching on the payout account:** the client cannot check that the
 bank account belongs to the customer. The server should resolve the account
-name and refuse a mismatch — the Terms promise payouts only to the customer.
+name and refuse a mismatch, the Terms promise payouts only to the customer.
 
-### 6.2 Money in — the only route
+### 6.2 Money in, the only route
 
 ```
 Customer taps Add money
@@ -631,7 +631,7 @@ Request (amount, tenure, purpose)
    → past due with an outstanding balance → status overdue
 ```
 
-**Cancellation:** the Lending Agreement grants a **24-hour change of mind** —
+**Cancellation:** the Lending Agreement grants a **24-hour change of mind**,
 return the amount received plus the fee within 24 hours, pay **no interest**,
 and the loan leaves the record. **This is not implemented in the client.**
 Either build it server-side or strike the clause.
@@ -697,29 +697,29 @@ the semantics are not.
 | `POST` | `/savings/plans/{id}/withdraw` (matured only) |
 | `POST` | `/savings/plans/{id}/break` (target only) |
 | `PATCH` | `/savings/plans/{id}/autosave` |
-| `GET` | `/savings/quote?amount&days` — returns interest, maturity, yield |
+| `GET` | `/savings/quote?amount&days`, returns interest, maturity, yield |
 
 ### Lending
 
 | Method | Path |
 |---|---|
 | `GET` | `/loans` · `/loans/{id}` |
-| `GET` | `/loans/eligibility` — may apply?, min/max amount, tenures, rate card |
-| `GET` | `/loans/quote?amount&months` — fee, net, interest, total, schedule |
-| `POST` | `/loans` — request |
+| `GET` | `/loans/eligibility`, may apply?, min/max amount, tenures, rate card |
+| `GET` | `/loans/quote?amount&months`, fee, net, interest, total, schedule |
+| `POST` | `/loans`, request |
 | `POST` | `/loans/{id}/repay` |
-| `POST` | `/loans/{id}/settle` — early payoff with rebate |
+| `POST` | `/loans/{id}/settle`, early payoff with rebate |
 
-**Reviews of the app** — every signed-in customer reads every review and the average; one review per customer, rewritable and withdrawable.
+**Reviews of the app**, every signed-in customer reads every review and the average; one review per customer, rewritable and withdrawable.
 
 | Method | Path |
 |---|---|
-| `GET` | `/reviews?page&size` — newest first; each row says whether it is the reader's |
-| `GET` | `/reviews/summary` — average (null until anyone has rated), count, per-star counts |
-| `GET` | `/reviews/mine` — 204 if none |
-| `PUT` | `/reviews/mine` — `{rating 1–5, comment ≤500}` writes or rewrites |
+| `GET` | `/reviews?page&size`, newest first; each row says whether it is the reader's |
+| `GET` | `/reviews/summary`, average (null until anyone has rated), count, per-star counts |
+| `GET` | `/reviews/mine`, 204 if none |
+| `PUT` | `/reviews/mine`, `{rating 1–5, comment ≤500}` writes or rewrites |
 | `DELETE` | `/reviews/mine` |
-| `DELETE` | `/admin/reviews/{id}` — `{reason}`; support and above; audited |
+| `DELETE` | `/admin/reviews/{id}`, `{reason}`; support and above; audited |
 
 ### Thrift
 
@@ -727,15 +727,15 @@ the semantics are not.
 |---|---|
 | `GET` `POST` | `/circles` |
 | `POST` | `/circles/{id}/contribute` · `/circles/{id}/leave` |
-| `POST` | `/circles/join` — by invite code |
+| `POST` | `/circles/join`, by invite code |
 
 ### Notifications and settings
 
 | Method | Path |
 |---|---|
 | `GET` | `/notifications` · `POST /notifications/read` · `DELETE /notifications` |
-| `GET` | `/settings/public` — rates and limits the app displays |
-| `GET` | `/legal/{terms\|privacy\|lending}` — versioned documents |
+| `GET` | `/settings/public`, rates and limits the app displays |
+| `GET` | `/legal/{terms\|privacy\|lending}`, versioned documents |
 
 ### Admin
 
@@ -760,17 +760,17 @@ the semantics are not.
 |---|:---:|:---:|:---:|:---:|
 | See customers and their full records | ✓ | ✓ | ✓ | ✓ |
 | Read the audit log | ✓ | ✓ | ✓ | ✓ |
-| Confirm pay-ins and approve withdrawals | ✓ | ✓ | ✓ | — |
-| Act on loans — remind, write off | ✓ | ✓ | ✓ | — |
-| Flag or freeze a customer | ✓ | ✓ | ✓ | — |
-| Change rates, limits and switches | ✓ | ✓ | — | — |
-| Add, promote, suspend or remove admins | ✓ | — | — | — |
+| Confirm pay-ins and approve withdrawals | ✓ | ✓ | ✓ |, |
+| Act on loans, remind, write off | ✓ | ✓ | ✓ |, |
+| Flag or freeze a customer | ✓ | ✓ | ✓ |, |
+| Change rates, limits and switches | ✓ | ✓ |, |, |
+| Add, promote, suspend or remove admins | ✓ |, |, |, |
 
 Enforce **server-side on every request**. The client's role check is a
 convenience for hiding buttons, nothing more.
 
 **Bootstrap:** the first account on a device becomes owner. That is a
-development affordance — the server needs a deliberate seeding process.
+development affordance, the server needs a deliberate seeding process.
 
 **Self-lockout is impossible:** an admin may not change their own role,
 suspend themselves or remove their own access.
@@ -781,14 +781,14 @@ suspend themselves or remove their own access.
 
 | Concern | Requirement |
 |---|---|
-| **Password, passcode, PIN** | Salted one-way hash. Currently SHA-256 with a compile-time pepper — **the server must use a slow KDF (argon2id or bcrypt) with a per-user salt and a pepper held in secret config, never in source.** |
+| **Password, passcode, PIN** | Salted one-way hash. Currently SHA-256 with a compile-time pepper, **the server must use a slow KDF (argon2id or bcrypt) with a per-user salt and a pepper held in secret config, never in source.** |
 | **The current pepper** | `SecurityService._pepper` is a literal in the repo, now in public git history. Rotate it as part of the migration. |
 | **Never returned** | Any hash, the security answer, full BVN/NIN (mask to last 4). |
 | **Transaction PIN** | Required for every money movement. Verify server-side; never trust a client assertion that it was entered. |
 | **Lockout** | 5 failed passcode attempts. Track server-side. |
-| **Idle lock** | 2 minutes — client concern, but the session token should be short-lived and refreshable. |
+| **Idle lock** | 2 minutes, client concern, but the session token should be short-lived and refreshable. |
 | **Biometrics** | Performed by the device; the template never leaves it and never reaches the server. It is a local unlock, **not** an authentication factor. |
-| **OTP** | 6 digits, single-use, short expiry, rate-limited, resend cooldown 45s. The client currently displays the code on screen for testability — **that must never ship against a real backend.** |
+| **OTP** | 6 digits, single-use, short expiry, rate-limited, resend cooldown 45s. The client currently displays the code on screen for testability, **that must never ship against a real backend.** |
 | **Receipts** | Private storage, signed expiring URLs, admin access only, audit every view. |
 | **Idempotency** | Every money-moving endpoint takes an idempotency key. A retried pay-in claim or withdrawal must not double. |
 
@@ -807,7 +807,7 @@ make them true.
 - **Breach reporting.** Notify the NDPC within **72 hours** of becoming aware,
   and affected customers without undue delay.
 - **AML retention.** Identity and transaction records for **at least 5 years**
-  after the relationship ends. Deletion requests cannot override this — soft
+  after the relationship ends. Deletion requests cannot override this, soft
   delete, do not hard delete.
 - **Automated decisions.** A declined or reduced loan must record the reasons
   and support a human review request.
@@ -824,7 +824,7 @@ make them true.
   version each customer accepted.
 - **No unearned regulatory claims.** The app asserts no licence, no CBN
   compliance and no NDIC cover, and a test fails the build if one reappears
-  outside the legal documents — which *deny* these things rather than claim
+  outside the legal documents, which *deny* these things rather than claim
   them. The onboarding footer names the company and its RC number instead.
   If licensing is obtained, changing this is a deliberate content decision.
 - **No inducement to borrow.** There is no sign-up bonus, no free credit and
@@ -840,21 +840,21 @@ migration checklist.
 
 | Faked today | Must become |
 |---|---|
-| **All persistence** — `shared_preferences` on device | Server database; `StorageService` becomes an API client |
-| **BVN/NIN check** — 1.5s delay, always passes | Real verification provider; name and DOB must match |
-| **OTP** — generated on device and shown on screen | Server-issued, emailed, never returned to the client |
+| **All persistence**, `shared_preferences` on device | Server database; `StorageService` becomes an API client |
+| **BVN/NIN check**, 1.5s delay, always passes | Real verification provider; name and DOB must match |
+| **OTP**, generated on device and shown on screen | Server-issued, emailed, never returned to the client |
 | **Balance and interest** | Server-computed; the client displays only |
 | **Eligibility** | Server-checked: hard limits only, no score |
 | **Loan pricing** | Server-quoted; the client never prices a loan |
-| **Admin role** — from the device's account list | Server-side claim, checked per request |
+| **Admin role**, from the device's account list | Server-side claim, checked per request |
 | **First account = owner** | Deliberate seeding |
-| **Sample customers** — 3 illustrative rows badged SAMPLE | Real customer list; delete the fixtures |
-| **Thrift members** — typed names, unverified | Resolved to real accounts, invitations, per-member debits |
-| **Receipt** — a local file path | Uploaded object, signed URLs |
-| **Maturity, overdue, auto-save** — lazily on app open | Scheduled jobs |
-| **Transfers** — no real recipient resolution | Name enquiry then transfer |
-| **Payout account** — unverified | Name enquiry; refuse a mismatch |
-| **Data at rest** — `shared_preferences`, unencrypted | Encrypted storage; the app no longer claims otherwise, so nothing has to be walked back |
+| **Sample customers**, 3 illustrative rows badged SAMPLE | Real customer list; delete the fixtures |
+| **Thrift members**, typed names, unverified | Resolved to real accounts, invitations, per-member debits |
+| **Receipt**, a local file path | Uploaded object, signed URLs |
+| **Maturity, overdue, auto-save**, lazily on app open | Scheduled jobs |
+| **Transfers**, no real recipient resolution | Name enquiry then transfer |
+| **Payout account**, unverified | Name enquiry; refuse a mismatch |
+| **Data at rest**, `shared_preferences`, unencrypted | Encrypted storage; the app no longer claims otherwise, so nothing has to be walked back |
 
 ---
 
@@ -914,4 +914,4 @@ Collection  Zenith Bank · 1018548852 · Quadrilateral Technologies Ltd
 
 *Generated from the Kudi9ja Flutter client at commit `608aaaf`. Where this
 document and the code disagree, the code is the current behaviour and this
-document is the intent — reconcile deliberately, not by assumption.*
+document is the intent, reconcile deliberately, not by assumption.*

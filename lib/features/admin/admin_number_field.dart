@@ -17,7 +17,7 @@ enum AdminNumberKind {
   whole,
 }
 
-/// A figure in the settings, typed straight into the field — as it is on the
+/// A figure in the settings, typed straight into the field, as it is on the
 /// web panel, where every rate and limit is an input rather than a slider.
 ///
 /// Each keystroke that makes a number updates the draft, so the save bar and
@@ -77,7 +77,7 @@ class _AdminNumberFieldState extends State<AdminNumberField> {
   @override
   void didUpdateWidget(AdminNumberField old) {
     super.didUpdateWidget(old);
-    // Changed from outside — a step button, Discard, a copied set of terms.
+    // Changed from outside, a step button, Discard, a copied set of terms.
     // What is typed stays put while it still means the same number.
     _sync(force: !_focus.hasFocus);
   }
@@ -182,7 +182,7 @@ class _AdminNumberFieldState extends State<AdminNumberField> {
   }
 }
 
-/// The flat rate for every month of a rate card, one field each — the web
+/// The flat rate for every month of a rate card, one field each, the web
 /// panel's "Flat rate by term" grid. A month with no rate of its own is
 /// flagged, since a customer can choose it.
 class RateByTermGrid extends StatelessWidget {

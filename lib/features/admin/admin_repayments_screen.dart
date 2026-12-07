@@ -12,8 +12,8 @@ import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import 'admin_shell.dart';
 
-/// Every repayment customers have made — through Paystack, from the wallet,
-/// by a transfer claimed against a loan, or recorded by hand — newest first,
+/// Every repayment customers have made, through Paystack, from the wallet,
+/// by a transfer claimed against a loan, or recorded by hand, newest first,
 /// with totals for everything the filters match.
 class AdminRepaymentsScreen extends StatefulWidget {
   const AdminRepaymentsScreen({super.key});

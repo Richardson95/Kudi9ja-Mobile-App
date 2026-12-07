@@ -12,7 +12,7 @@ class AppReview {
 
   final String id;
 
-  /// A first name and an initial — "Chioma A." — never the whole name.
+  /// A first name and an initial, "Chioma A.", never the whole name.
   final String displayName;
 
   /// One to five.

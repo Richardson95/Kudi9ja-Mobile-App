@@ -52,7 +52,7 @@ class AssignedOfficer {
     this.assignedBy = '',
   });
 
-  /// The assignment, not the person — what "make lead" and "remove" act on.
+  /// The assignment, not the person, what "make lead" and "remove" act on.
   final String id;
   final String officerId;
   final String name;
@@ -171,7 +171,7 @@ class LoanGroup {
   final DateTime createdAt;
   final String createdBy;
 
-  /// Whether the signed-in admin may add, edit and remove members — the
+  /// Whether the signed-in admin may add, edit and remove members, the
   /// group's officer, an owner or an administrator.
   final bool canManage;
 
@@ -308,7 +308,7 @@ extension RepaymentMethodX on RepaymentMethod {
 /// A loan entered by hand, with the borrower's file.
 ///
 /// Until its borrower signs up it sits on an account the team opened for them
-/// — waiting for activation — and the moment they sign up with the BVN on it,
+/// waiting for activation, and the moment they sign up with the BVN on it,
 /// the loan is on their own account with every repayment already counted.
 class ImportedLoan {
   const ImportedLoan({
@@ -368,7 +368,7 @@ class ImportedLoan {
   /// The management fee taken when the loan was given.
   final double processingFee;
 
-  /// A flat transaction fee taken when the loan was given — older loans only.
+  /// A flat transaction fee taken when the loan was given, older loans only.
   final double transactionFee;
 
   /// The transaction fee on each repayment, and what those fees add up to.
@@ -509,8 +509,8 @@ class OfflineDocument {
   );
 }
 
-/// A repayment that came in outside the app — cash, or a transfer straight to
-/// the company account — recorded by somebody on the team. It never touched a
+/// A repayment that came in outside the app, cash, or a transfer straight to
+/// the company account, recorded by somebody on the team. It never touched a
 /// wallet.
 class OfflineRepayment {
   const OfflineRepayment({

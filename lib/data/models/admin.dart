@@ -40,7 +40,7 @@ extension AdminRoleX on AdminRole {
   /// Can open a customer's full record.
   bool get canViewCustomers => true;
 
-  /// Can read the audit log. Everyone can — being watched is the point, and
+  /// Can read the audit log. Everyone can, being watched is the point, and
   /// hiding the record from some of the team would defeat it.
   bool get canViewAudit => true;
 }
@@ -49,7 +49,7 @@ extension AdminRoleX on AdminRole {
 /// roles hold it.
 ///
 /// The table the panel renders is built from these, and each [held] reads the
-/// same getter that gates the real screen — so the table cannot drift away
+/// same getter that gates the real screen, so the table cannot drift away
 /// from what the panel actually allows.
 class AdminCapability {
   const AdminCapability(this.label, this.held);
@@ -62,7 +62,7 @@ const kAdminCapabilities = <AdminCapability>[
   AdminCapability('See customers and their full records', _viewCustomers),
   AdminCapability('Read the audit log', _viewAudit),
   AdminCapability('Confirm pay-ins and approve withdrawals', _approvePayments),
-  AdminCapability('Act on loans — remind, write off', _actOnLoans),
+  AdminCapability('Act on loans, remind, write off', _actOnLoans),
   AdminCapability('Flag or freeze a customer', _manageCustomers),
   AdminCapability('Change rates, limits and switches', _editSettings),
   AdminCapability('Add, promote, suspend or remove admins', _manageTeam),
@@ -77,7 +77,7 @@ bool _editSettings(AdminRole r) => r.canEditSettings;
 bool _manageTeam(AdminRole r) => r.canManageTeam;
 
 /// Someone with access to the admin panel. Membership is keyed on the email
-/// address and nothing else — whoever
+/// address and nothing else, whoever
 /// signs in with a listed address gets the panel.
 class AdminUser {
   AdminUser({
@@ -187,7 +187,7 @@ enum AuditCategory {
   customer,
   loan,
 
-  /// Somebody looked at a customer's records — a receipt, a bank account, an
+  /// Somebody looked at a customer's records, a receipt, a bank account, an
   /// export of their data.
   ///
   /// Kept separate from [customer], which is about changing something. The
@@ -229,10 +229,7 @@ class CustomerRecord {
     required this.accountNumber,
     required this.joinedAt,
     required this.balance,
-    required this.totalSaved,
     required this.totalOwed,
-    required this.interestPaid,
-    required this.plansCount,
     required this.loansCount,
     this.state = '',
     this.bvn = '',
@@ -254,10 +251,7 @@ class CustomerRecord {
   final String accountNumber;
   final DateTime joinedAt;
   final double balance;
-  final double totalSaved;
   final double totalOwed;
-  final double interestPaid;
-  final int plansCount;
   final int loansCount;
   final String state;
   final String bvn;
@@ -269,8 +263,8 @@ class CustomerRecord {
   final bool frozen;
   final bool isThisDevice;
 
-  /// The server's account status — `ACTIVE`, `FROZEN`, `PENDING_ACTIVATION`
-  /// and so on — and how it reads.
+  /// The server's account status, `ACTIVE`, `FROZEN`, `PENDING_ACTIVATION`
+  /// and so on, and how it reads.
   final String accountStatus;
   final String accountStatusLabel;
 
@@ -278,7 +272,7 @@ class CustomerRecord {
   /// can sign in to it until the customer signs up with the BVN on it.
   bool get awaitingActivation => accountStatus == 'PENDING_ACTIVATION';
 
-  double get netWorth => balance + totalSaved;
+  double get netWorth => balance;
 
   /// The same customer with what they owe filled in.
   ///
@@ -295,10 +289,7 @@ class CustomerRecord {
         accountNumber: accountNumber,
         joinedAt: joinedAt,
         balance: balance,
-        totalSaved: totalSaved,
         totalOwed: owed,
-        interestPaid: interestPaid,
-        plansCount: plansCount,
         loansCount: loans,
         state: state,
         bvn: bvn,
@@ -319,19 +310,16 @@ class CustomerRecord {
 /// These used to be added up in the app from a page of customer rows, which
 /// carry a wallet balance and nothing else: every loan total the panel showed
 /// was therefore zero, whatever the company had lent. The server already
-/// totals the whole book — across every customer, not only the page that was
-/// fetched — so the panel asks rather than counts.
+/// totals the whole book, across every customer, not only the page that was
+/// fetched, so the panel asks rather than counts.
 class PlatformBook {
   const PlatformBook({
     required this.customers,
     required this.fundsHeld,
-    required this.saved,
     required this.lent,
-    required this.interestPaid,
     required this.interestCharged,
     this.feesCharged = 0,
     required this.overdue,
-    required this.activePlans,
     required this.activeLoans,
     required this.overdueLoans,
     required this.repaidLoans,
@@ -348,26 +336,21 @@ class PlatformBook {
 
   /// Everything sitting in wallets. Customers' money, not the company's.
   final double fundsHeld;
-  final double saved;
 
   /// Principal out on loan, across live loans.
   final double lent;
-  /// Interest paid **to** savers. Money the company has given up.
-  final double interestPaid;
-
   /// Interest charged on the loans still running: what the live book earns if
   /// it all comes back. Contracted, not collected.
   final double interestCharged;
 
   /// Management (processing) fees on the loans still running. A one-off
-  /// charge taken off the disbursement — not interest, so never added to
+  /// charge taken off the disbursement, not interest, so never added to
   /// [interestCharged].
   final double feesCharged;
 
-  /// Owed on every instalment past its day, on all running loans — not only
+  /// Owed on every instalment past its day, on all running loans, not only
   /// the loans past their last day.
   final double overdue;
-  final int activePlans;
   final int activeLoans;
   final int overdueLoans;
   final int repaidLoans;

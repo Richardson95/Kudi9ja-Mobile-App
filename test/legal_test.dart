@@ -127,17 +127,6 @@ void main() {
       }
     });
 
-    test('the terms quote the savings rates the app actually pays', () {
-      final body = _textOf(legalDocumentById('terms')).join('\n');
-      expect(
-        body,
-        contains('${settings.savingsRatePct.toStringAsFixed(0)}% per annum'),
-      );
-      expect(
-        body,
-        contains('${settings.targetLongPct.toStringAsFixed(1)}% bonus'),
-      );
-    });
 
     test('documents follow the platform settings when an admin changes them', () {
       final original = settings;
@@ -204,7 +193,7 @@ void main() {
 
         expect(find.text(doc.title), findsWidgets);
         expect(
-          find.text('Contents — ${doc.sections.length} sections'),
+          find.text('Contents, ${doc.sections.length} sections'),
           findsOneWidget,
         );
 

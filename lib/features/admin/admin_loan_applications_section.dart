@@ -21,7 +21,7 @@ import 'admin_change_terms_sheet.dart';
 /// Applications waiting on a decision.
 ///
 /// This is where money is created out of a promise, so it is the most
-/// consequential screen in the panel. The queue is deliberately thin — enough
+/// consequential screen in the panel. The queue is deliberately thin, enough
 /// to triage, not enough to decide on. Deciding happens on the file, which is
 /// fetched on its own and carries the statement, the photographs and both
 /// guarantors.
@@ -221,7 +221,7 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
           '${p.net.asNaira} goes into their Kudi9ja wallet now, after the '
           '${p.fee.asNaira} management fee. They repay ${p.each.asNaira} a '
           '${p.frequency.unit} (${p.base.asNaira} + ${p.instalmentFee.asNaira} '
-          'transaction fee) — ${p.frequency.paymentsPhrase(_a.pricedMonths)}, '
+          'transaction fee), ${p.frequency.paymentsPhrase(_a.pricedMonths)}, '
           '${p.total.asNaira} in all. There is no undo.',
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
@@ -420,7 +420,7 @@ class _AdminLoanApplicationScreenState extends State<AdminLoanApplicationScreen>
                 const HairLine(),
                 const SizedBox(height: AppSpacing.md),
                 // The face beside the name, at the top, where the admin looks
-                // first — not the fourth item in a list of documents. This is
+                // first, not the fourth item in a list of documents. This is
                 // who the money goes to.
                 if (_a.selfie != null) ...[
                   Row(
@@ -653,7 +653,7 @@ class _DocumentTile extends StatelessWidget {
     );
   }
 
-  /// Opens a document that is not a picture — a PDF statement, usually.
+  /// Opens a document that is not a picture, a PDF statement, usually.
   ///
   /// The image viewer cannot draw one, and the link needs the admin's session,
   /// so it cannot be handed to a browser either. It is fetched here, saved to
@@ -670,7 +670,7 @@ class _DocumentTile extends StatelessWidget {
           showToast(
             context,
             response.statusCode == 403
-                ? 'This link has expired — go back and open the application again.'
+                ? 'This link has expired, go back and open the application again.'
                 : 'This document could not be fetched (${response.statusCode}). '
                     'Try again in a moment.',
             error: true,
@@ -746,7 +746,7 @@ class _DocumentTile extends StatelessWidget {
                   Text(
                     document.isImage
                         ? 'Tap to open'
-                        : 'Tap to open — ${_typeName(document.contentType)}',
+                        : 'Tap to open, ${_typeName(document.contentType)}',
                     style:
                         TextStyle(fontSize: 11, color: AppColors.textTertiary),
                   ),
@@ -810,7 +810,7 @@ class _GuarantorCard extends StatelessWidget {
           _Row('Landmark', guarantor.landmark),
           if (guarantor.occupation.isNotEmpty)
             _Row('Occupation', guarantor.occupation),
-          // Recorded as given, never checked against the issuer — we have no
+          // Recorded as given, never checked against the issuer, we have no
           // consent from this person to ask about them.
           _Row('BVN (unverified)', guarantor.bvn),
         ],
@@ -909,7 +909,7 @@ class _Row extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              value.isEmpty ? '—' : value,
+              value.isEmpty ? '-' : value,
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
             ),
           ),

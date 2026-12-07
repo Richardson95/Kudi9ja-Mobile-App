@@ -37,7 +37,7 @@ class SignaturePadController extends ChangeNotifier {
   }
 
   /// The signature as a PNG data URL, cropped to the ink, on a transparent
-  /// background — the form the server keeps. Null when nothing is drawn.
+  /// background, the form the server keeps. Null when nothing is drawn.
   ///
   /// Drawn at twice the size it was signed at, so it prints cleanly; a
   /// signature is something that ends up on paper.
@@ -99,7 +99,7 @@ void _paintStrokes(Canvas canvas, List<List<Offset>> strokes) {
 
 /// A pad to sign on with a finger or a stylus.
 ///
-/// Drawn as paper — dark ink on warm white in both themes — because a
+/// Drawn as paper, dark ink on warm white in both themes, because a
 /// signature is something that gets printed, and white ink on a dark page
 /// prints as nothing.
 class SignaturePad extends StatefulWidget {

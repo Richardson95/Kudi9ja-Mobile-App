@@ -4,15 +4,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Where the session lives between launches.
 ///
-/// Tokens go in the platform keystore — Keychain on iOS, EncryptedSharedPreferences
-/// on Android — rather than in `shared_preferences` with everything else. A
+/// Tokens go in the platform keystore, Keychain on iOS, EncryptedSharedPreferences
+/// on Android, rather than in `shared_preferences` with everything else. A
 /// refresh token is a bearer credential: anything holding it *is* the customer
 /// for thirty days. `shared_preferences` is a plain XML file, readable by any
 /// process with the app's uid on a rooted phone and copied wholesale by some
 /// backup tools.
 ///
-/// The access token is kept in memory as well, so the common case — a request
-/// on a warm app — never waits on a platform channel.
+/// The access token is kept in memory as well, so the common case, a request
+/// on a warm app, never waits on a platform channel.
 class TokenStore {
   TokenStore({FlutterSecureStorage? storage})
       : _storage = storage ??
@@ -72,8 +72,8 @@ class TokenStore {
       final raw = all[_kExpiresAt];
       _expiresAt = raw == null ? null : DateTime.tryParse(raw);
     } catch (_) {
-      // A keystore that will not open — a restored backup on a new device, a
-      // corrupted Android keystore after an OS upgrade — is not an error worth
+      // A keystore that will not open, a restored backup on a new device, a
+      // corrupted Android keystore after an OS upgrade, is not an error worth
       // crashing on. It means there is no usable session, which is a state the
       // app already handles: the customer signs in again.
       await clear();
@@ -122,7 +122,7 @@ class TokenStore {
     }
   }
 
-  /// Debug aid only — never logged, never sent anywhere.
+  /// Debug aid only, never logged, never sent anywhere.
   @override
   String toString() => 'TokenStore(hasSession: $hasSession, '
       'accessExpired: $isAccessExpired, expiresAt: $_expiresAt)';
@@ -196,7 +196,7 @@ class _NullSecureStorage implements FlutterSecureStorage {
 
 /// Decodes a JWT's payload without verifying it.
 ///
-/// The app never *trusts* this — the server verifies every token on every
+/// The app never *trusts* this, the server verifies every token on every
 /// request, and a client-side check of a signature it cannot validate would be
 /// theatre. It is used only to read the expiry so the app can refresh before a
 /// request rather than after a failure.

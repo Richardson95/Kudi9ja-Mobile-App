@@ -193,16 +193,6 @@ void main() {
       expect(TxFilter.withdrawals.matches(tx(TxKind.withdrawal)), isTrue);
       expect(TxFilter.fees.matches(tx(TxKind.fee)), isTrue);
 
-      // Savings covers locking, interest and release.
-      for (final k in [
-        TxKind.savingsLock,
-        TxKind.interestPayout,
-        TxKind.savingsRelease,
-      ]) {
-        expect(TxFilter.savings.matches(tx(k)), isTrue);
-      }
-      expect(TxFilter.savings.matches(tx(TxKind.deposit)), isFalse);
-
       // Loans covers disbursement and repayment.
       for (final k in [TxKind.loanDisbursement, TxKind.loanRepayment]) {
         expect(TxFilter.loans.matches(tx(k)), isTrue);
@@ -228,7 +218,7 @@ void main() {
 
     test('the panel invents no ledger for anybody', () async {
       // The generator that used to fill this in wrote rows labelled "Wallet
-      // funded via Card" — a route this product does not have.
+      // funded via Card", a route this product does not have.
       final app = await _account(50000);
       final me = app.customers.single;
       expect(me.isThisDevice, isTrue);
@@ -236,42 +226,4 @@ void main() {
     });
   });
 
-  group('Fixed Savings top-up', () {
-    test('accepts more money and pays its return upfront', () async {
-      final app = await _account(500000);
-      final plan = await app.createFixedPlan(
-        title: 'School fees',
-        principal: 100000,
-        days: 365,
-      );
-
-      final before = app.balance;
-      final ok = await app.topUpPlan(plan.id, 50000);
-      expect(ok, isTrue);
-
-      final updated = app.plans.firstWhere((p) => p.id == plan.id);
-      expect(updated.principal, 150000);
-      // The top-up earned its own interest over the months still to run.
-      expect(updated.interestPaid, greaterThan(plan.interestPaid));
-
-      final interest = updated.interestPaid - plan.interestPaid;
-      expect(app.balance, closeTo(before - 50000 + interest, 0.01));
-    });
-
-    test('is still impossible to break after a top-up', () async {
-      final app = await _account(500000);
-      final plan = await app.createFixedPlan(
-        title: 'Sealed',
-        principal: 100000,
-        days: 365,
-      );
-      await app.topUpPlan(plan.id, 25000);
-
-      expect(await app.breakPlan(plan.id), 0);
-      expect(
-        app.plans.firstWhere((p) => p.id == plan.id).status,
-        SavingsStatus.active,
-      );
-    });
-  });
 }

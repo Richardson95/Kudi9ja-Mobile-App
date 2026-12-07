@@ -1,6 +1,6 @@
 /// The one shape every refused request comes back in.
 ///
-/// The server answers every failure with the same envelope — a machine-readable
+/// The server answers every failure with the same envelope, a machine-readable
 /// [code], a [message] written for the customer, and [details] carrying whatever
 /// the code needs to be acted on. That is worth honouring rather than flattening
 /// into a string: the message is what a person reads, and the code is what the
@@ -11,7 +11,7 @@ library;
 /// Every reason the server refuses a request.
 ///
 /// Mirrors `ErrorCode` on the server. A value the app has never heard of maps to
-/// [unknown] rather than throwing — a server that grows a new code must not
+/// [unknown] rather than throwing, a server that grows a new code must not
 /// crash an app that has not been updated yet.
 enum ApiErrorCode {
   // Shape and plumbing
@@ -78,14 +78,6 @@ enum ApiErrorCode {
   noPayoutAccount('NO_PAYOUT_ACCOUNT'),
   alreadyReviewed('ALREADY_REVIEWED'),
 
-  // Savings
-  planNotMatured('PLAN_NOT_MATURED'),
-  planCannotBreak('PLAN_CANNOT_BREAK'),
-  planClosed('PLAN_CLOSED'),
-  lockTooShort('LOCK_TOO_SHORT'),
-  lockTooLong('LOCK_TOO_LONG'),
-  termTooShort('TERM_TOO_SHORT'),
-
   // Lending
   notEligible('NOT_ELIGIBLE'),
   offerExceeded('OFFER_EXCEEDED'),
@@ -93,13 +85,6 @@ enum ApiErrorCode {
   loanClosed('LOAN_CLOSED'),
   cancellationWindowClosed('CANCELLATION_WINDOW_CLOSED'),
 
-  // Thrift
-  memberNotACustomer('MEMBER_NOT_A_CUSTOMER'),
-  circleFull('CIRCLE_FULL'),
-  circleComplete('CIRCLE_COMPLETE'),
-  alreadyAMember('ALREADY_A_MEMBER'),
-  alreadyContributed('ALREADY_CONTRIBUTED'),
-  notAMember('NOT_A_MEMBER'),
 
   // Settings
   settingsInvalid('SETTINGS_INVALID'),
@@ -108,7 +93,7 @@ enum ApiErrorCode {
   /// The server said something this build does not know about.
   unknown('UNKNOWN'),
 
-  /// No answer at all — the phone is offline, or the request timed out. Not a
+  /// No answer at all, the phone is offline, or the request timed out. Not a
   /// server code; the app raises it so callers have one thing to catch.
   network('NETWORK');
 
@@ -128,7 +113,7 @@ enum ApiErrorCode {
 
 /// Why a request never came back.
 ///
-/// All four are the same thing to the code that catches them — no reply — and
+/// All four are the same thing to the code that catches them, no reply, and
 /// all four used to produce one sentence about the customer's connection. That
 /// sentence is a diagnosis, and three times out of four it is the wrong one: it
 /// sends whoever reads it to the server logs, where a request that never
@@ -145,7 +130,7 @@ enum NetworkFailure {
   unreachable,
 
   /// A connection was opened and died before the reply was complete. Usually a
-  /// socket the phone had kept alive that the other end had already closed —
+  /// socket the phone had kept alive that the other end had already closed,
   /// nothing to do with signal, and it clears on a second attempt.
   dropped,
 
@@ -167,7 +152,7 @@ class ApiException implements Exception {
   /// The request never came back.
   ///
   /// Worded for a customer standing in a shop with one bar of signal, not for a
-  /// developer reading a log — but worded *differently* per [NetworkFailure],
+  /// developer reading a log, but worded *differently* per [NetworkFailure],
   /// because the customer's next move differs too, and because the sentence on
   /// screen is the only record of a request that never reached the server.
   factory ApiException.offline(NetworkFailure why, [String? detail]) =>
@@ -175,7 +160,7 @@ class ApiException implements Exception {
         code: ApiErrorCode.network,
         message: switch (why) {
           NetworkFailure.timeout =>
-            'Kudi9ja took too long to answer. Nothing was sent — try again.',
+            'Kudi9ja took too long to answer. Nothing was sent, try again.',
           NetworkFailure.unreachable =>
             'We could not reach Kudi9ja. Check your connection and try again.',
           NetworkFailure.dropped =>
@@ -210,7 +195,7 @@ class ApiException implements Exception {
   /// Safe to put in front of a customer. The server writes these deliberately.
   final String message;
 
-  /// Field errors, limits, remaining attempts — whatever [code] needs.
+  /// Field errors, limits, remaining attempts, whatever [code] needs.
   final Map<String, dynamic> details;
 
   final int? status;

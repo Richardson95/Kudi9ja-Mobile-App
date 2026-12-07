@@ -16,7 +16,7 @@ import 'primitives.dart';
 /// asks rather than blocks: the account works whether or not they accept
 /// now, and the sheet comes back next time. The wording they are asked to
 /// accept is opened from the copy shipped in this build, which carries the
-/// same version number the server is asking about — a stale build would be
+/// same version number the server is asking about, a stale build would be
 /// refused by the server rather than recording agreement to words the
 /// customer never saw.
 Future<void> showAgreementUpdates(BuildContext context) =>
@@ -41,7 +41,7 @@ class _AgreementUpdateSheetState extends State<_AgreementUpdateSheet> {
   ///
   /// Accepting empties the list, which closes the sheet from [build]; the
   /// accept call then returns and closes it again. A second pop does not find
-  /// the sheet — it is already on its way out — and takes the dashboard beneath
+  /// the sheet, it is already on its way out, and takes the dashboard beneath
   /// it instead, leaving a blank screen until the app is reopened.
   void _close() {
     if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.pop(context);

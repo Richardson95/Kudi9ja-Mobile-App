@@ -13,7 +13,7 @@ import 'package:kudi9ja/data/api/token_store.dart';
 /// in front of a customer: what happens when a token expires mid-session, and
 /// what happens when several screens notice at the same moment. The server
 /// rotates the refresh token on every use and treats a second use of a spent
-/// one as theft — it destroys the session — so "refresh twice at once" is not a
+/// one as theft, it destroys the session, so "refresh twice at once" is not a
 /// performance problem, it is a customer being signed out for no reason.
 void main() {
   http.Response json(Object body, {int status = 200}) => http.Response(
@@ -204,7 +204,7 @@ void main() {
 
   group('A server that is still waking up', () {
     /// The free hosting tier sleeps, and a sleeping instance does not refuse a
-    /// request politely — the proxy in front of it answers 502 with an HTML
+    /// request politely, the proxy in front of it answers 502 with an HTML
     /// page while the container starts. Reporting that as "we could not reach
     /// Kudi9ja" is what a customer saw at the first screen of sign-up.
     test('a proxy 502 is retried once and then succeeds', () async {
@@ -400,8 +400,8 @@ void main() {
       expect(lost, 1);
     });
 
-    /// A 401 that is not about the token — an admin endpoint reached by a
-    /// customer — must not spend the refresh token trying to fix it.
+    /// A 401 that is not about the token, an admin endpoint reached by a
+    /// customer, must not spend the refresh token trying to fix it.
     test('does not refresh on a 401 that is not a token problem', () async {
       final tokens = await signedIn();
       var refreshes = 0;
@@ -505,8 +505,8 @@ void main() {
   group('Why a request never came back', () {
     /// The wording is the evidence.
     ///
-    /// A request that never reached the server leaves no server log — that is
-    /// what "never reached" means — so the sentence the customer photographs is
+    /// A request that never reached the server leaves no server log, that is
+    /// what "never reached" means, so the sentence the customer photographs is
     /// the only record of which failure it was. One sentence for all of them
     /// hid a dropped socket behind a diagnosis about the customer's signal, and
     /// sent the next person looking through logs that could not contain it.

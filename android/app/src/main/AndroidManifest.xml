@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- Android 13 and later. The customer is asked; a refusal is an answer,
-         and the app works without it — notifications still appear when Kudi9ja
+         and the app works without it, notifications still appear when Kudi9ja
          is opened. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- open_filex asks for these; the app never reads shared storage. It only

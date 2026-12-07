@@ -20,7 +20,7 @@ abstract final class Validators {
   /// The prefixes Nigerian networks actually issue.
   ///
   /// Matches the server's rule exactly. A looser check here does not make the
-  /// app more forgiving — it makes it reject the number one screen later, in
+  /// app more forgiving, it makes it reject the number one screen later, in
   /// the server's words rather than its own, after the customer has moved on.
   static final _phonePrefixes = RegExp(r'^0(70|80|81|90|91)\d{8}$');
 
@@ -36,7 +36,7 @@ abstract final class Validators {
   /// Strips everything that is not a digit, and turns a +234 number into the
   /// local form the server expects.
   ///
-  /// People write their number every way there is — with spaces, with hyphens,
+  /// People write their number every way there is, with spaces, with hyphens,
   /// with the country code. All of those are the same number, and the customer
   /// should not have to guess which spelling is wanted.
   static String normalisePhone(String v) {

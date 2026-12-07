@@ -19,7 +19,7 @@ import '../../widgets/result_screen.dart';
 /// The single pay-in flow: transfer to the collection account, attach the
 /// receipt, and submit it for confirmation.
 ///
-/// Used both for topping up a wallet and for settling a loan by transfer —
+/// Used both for topping up a wallet and for settling a loan by transfer,
 /// [loan] decides which.
 class PayInScreen extends StatefulWidget {
   const PayInScreen({super.key, this.loan, this.presetAmount});
@@ -46,7 +46,7 @@ class _PayInScreenState extends State<PayInScreen> {
   ///
   /// Issued by the server, not invented here. It is what an admin matches
   /// against the bank statement, so a locally minted one would simply never be
-  /// found — the customer's money would arrive and sit unclaimed.
+  /// found, the customer's money would arrive and sit unclaimed.
   String _reference = '';
   bool _loadingReference = true;
 
@@ -78,7 +78,7 @@ class _PayInScreenState extends State<PayInScreen> {
 
   /// The customer took the reference away. Record it, and put the next one up.
   ///
-  /// A reference is spent once it has been copied — the next payment needs its
+  /// A reference is spent once it has been copied, the next payment needs its
   /// own, or two transfers of the same amount on the same day are
   /// indistinguishable on the statement, which is the one thing the reference
   /// exists to prevent.

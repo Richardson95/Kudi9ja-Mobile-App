@@ -41,8 +41,8 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
 
   double get _principal => parseAmount(_amount.text);
 
-  /// What this customer borrows on — the loan-group terms for a member of a
-  /// group — and the loan priced on them.
+  /// What this customer borrows on, the loan-group terms for a member of a
+  /// group, and the loan priced on them.
   LendingTerms _terms(AppState app) => app.lendingTerms;
 
   RepaymentFrequency _chosen(AppState app) {
@@ -81,8 +81,8 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
   ///
   /// This used to confirm with a PIN and come back with money in the wallet.
   /// It cannot any more: the amount and the tenure are only half of what the
-  /// decision rests on, and the other half — the statement, the business, the
-  /// guarantors — is collected on the screen after this one and read by a
+  /// decision rests on, and the other half, the statement, the business, the
+  /// guarantors, is collected on the screen after this one and read by a
   /// person before anything moves.
   void _continue() {
     FocusScope.of(context).unfocus();
@@ -271,7 +271,7 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
                                   decorationColor: AppColors.gold,
                                 ),
                               ),
-                              TextSpan(text: ' — read it first.'),
+                              TextSpan(text: ', read it first.'),
                             ],
                           ),
                           textAlign: TextAlign.center,
@@ -305,8 +305,8 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
 
 /// The range a customer may ask within, and who decides.
 ///
-/// This was a "pre-approved" card with a limit worked out from a score and
-/// savings, and a progress bar towards the ceiling. There is no such limit:
+/// This was a "pre-approved" card with a limit worked out from a score,
+/// and a progress bar towards the ceiling. There is no such limit:
 /// a customer asks for what they need and a person reads the application.
 /// Saying "pre-approved" over a figure the customer had not asked for was
 /// also a promise nobody had made.

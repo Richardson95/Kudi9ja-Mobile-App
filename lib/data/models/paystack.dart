@@ -87,7 +87,7 @@ class PaystackPayment {
   final double fees;
   final String gatewayResponse;
 
-  /// Still waiting on Paystack — a bank transfer can take a few minutes.
+  /// Still waiting on Paystack, a bank transfer can take a few minutes.
   bool get stillProcessing => status == PaystackStatus.initialized;
 
   /// "Visa •••• 4081", or how it was paid when it was not a card.

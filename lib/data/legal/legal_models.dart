@@ -3,7 +3,7 @@
 ///
 /// Blocks are deliberately few. Anything a policy needs to say fits into a
 /// paragraph, a list, a set of defined terms, a highlighted note or a small
-/// worked example — and keeping the set small keeps the rendering honest.
+/// worked example, and keeping the set small keeps the rendering honest.
 library;
 
 /// A whole document: Terms of Service, Privacy Policy or Lending Agreement.
@@ -70,7 +70,7 @@ class LegalDefs extends LegalBlock {
   final List<(String, String)> entries;
 }
 
-/// A short passage that must not be skimmed past — a warning, a right the
+/// A short passage that must not be skimmed past, a warning, a right the
 /// customer has, or a commitment we are making.
 class LegalNote extends LegalBlock {
   const LegalNote(this.text, {this.tone = LegalTone.neutral, this.title});
@@ -81,7 +81,7 @@ class LegalNote extends LegalBlock {
 
 enum LegalTone { neutral, caution, positive }
 
-/// A worked example — used to show the true cost of a loan in figures
+/// A worked example, used to show the true cost of a loan in figures
 /// rather than leaving a customer to do the arithmetic.
 class LegalExample extends LegalBlock {
   const LegalExample(this.title, this.rows);

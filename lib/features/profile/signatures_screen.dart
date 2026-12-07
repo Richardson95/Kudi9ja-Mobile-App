@@ -13,7 +13,7 @@ import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 
 /// The signature this customer gave when they accepted their agreements,
-/// and which versions they signed — their own copy of the record.
+/// and which versions they signed, their own copy of the record.
 class SignaturesScreen extends StatefulWidget {
   const SignaturesScreen({super.key});
 

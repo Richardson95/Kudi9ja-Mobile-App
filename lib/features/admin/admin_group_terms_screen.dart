@@ -13,7 +13,7 @@ import 'admin_shell.dart';
 List<String> groupTermsChanges(LendingTerms before, LendingTerms after) {
   final out = <String>[];
   void cmp(String label, Object a, Object b) {
-    if (a != b) out.add('Group loans — $label: $a → $b');
+    if (a != b) out.add('Group loans, $label: $a → $b');
   }
 
   String pct(double r) => '${(r * 100).toStringAsFixed(2)}%';

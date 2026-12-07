@@ -75,7 +75,7 @@ class AppPalette {
   final Brightness brightness;
 }
 
-/// Gold on black — the brand's home ground.
+/// Gold on black, the brand's home ground.
 const kDarkPalette = AppPalette(
   gold: Color(0xFFF1A83B),
   goldDeep: Color(0xFFD09133),
@@ -115,7 +115,7 @@ const kDarkPalette = AppPalette(
 /// Gold on warm white.
 ///
 /// The gold is deepened, because the brand gold is legible against black but
-/// washes out on white — a 4.5:1 contrast floor matters more than an exact
+/// washes out on white, a 4.5:1 contrast floor matters more than an exact
 /// hex match. Everything else is a warm neutral rather than a pure grey, so
 /// the two palettes feel like the same product.
 const kLightPalette = AppPalette(
@@ -199,7 +199,7 @@ abstract final class AppColors {
   static Color get warning => _active.warning;
 
   // ── Gradients ──────────────────────────────────────────────────────────
-  /// The brand gold sweep. Identical in both themes — it is the logo.
+  /// The brand gold sweep. Identical in both themes, it is the logo.
   static LinearGradient get goldGradient => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

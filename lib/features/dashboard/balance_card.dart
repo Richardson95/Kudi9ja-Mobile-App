@@ -112,26 +112,6 @@ class BalanceCard extends StatelessWidget {
                         value: hidden ? '••••' : app.netWorth.asNaira,
                       ),
                     ),
-                    Container(
-                      width: 1,
-                      height: 30,
-                      color: AppColors.strokeSoft,
-                    ),
-                    // What the money has actually made. A credit score sat
-                    // here before, but it says nothing about the wallet this
-                    // card is for — it belongs with borrowing, and lives on
-                    // the Loans tab and in Profile.
-                    Expanded(
-                      child: _Sub(
-                        label: 'Earned so far',
-                        value: hidden
-                            ? '••••'
-                            : app.totalInterestEarned.asNaira,
-                        valueColor: app.totalInterestEarned > 0
-                            ? AppColors.success
-                            : null,
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -177,13 +157,11 @@ class BalanceCard extends StatelessWidget {
 }
 
 class _Sub extends StatelessWidget {
-  const _Sub({required this.label, required this.value, this.valueColor});
+  const _Sub({required this.label, required this.value});
 
   final String label;
   final String value;
 
-  /// Tints the figure — used to mark money gained.
-  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -204,7 +182,7 @@ class _Sub extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
-            color: valueColor ?? AppColors.textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),

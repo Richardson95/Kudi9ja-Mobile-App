@@ -58,7 +58,7 @@ String fractionPct(double fraction) {
   return '${v.replaceFirst(RegExp(r'\.?0+$'), '')}%';
 }
 
-/// Terms the reviewing admin changed, as a whole set — changed or not, so
+/// Terms the reviewing admin changed, as a whole set, changed or not, so
 /// the loan is priced from one place.
 ///
 /// Kept on the application alone and frozen onto its loan at approval; the
@@ -149,7 +149,7 @@ class TermsOffer {
 
 /// Somebody who vouches for the borrower.
 ///
-/// One is needed. Their BVN is recorded, never verified — asking the issuer
+/// One is needed. Their BVN is recorded, never verified, asking the issuer
 /// about a person means having that person's consent, and the borrower's word
 /// that a guarantor agreed is not the guarantor's.
 class Guarantor {
@@ -225,7 +225,7 @@ class Guarantor {
 /// One uploaded file, as the panel receives it.
 ///
 /// The URL is signed and expires. It is only ever present on the admin's view
-/// of an application — the customer uploaded these and has them already, and
+/// of an application, the customer uploaded these and has them already, and
 /// minting a link to somebody's bank statement is a way of handing one out.
 class ApplicationDocument {
   const ApplicationDocument({
@@ -244,7 +244,7 @@ class ApplicationDocument {
   ///
   /// Asked this way round on purpose. A statement can be a PDF, a spreadsheet
   /// or a Word file, and listing the ones that are not pictures means the list
-  /// goes stale the first time a bank sends something new — whereas the set of
+  /// goes stale the first time a bank sends something new, whereas the set of
   /// things that render as an image does not grow.
   bool get isImage => contentType.toLowerCase().startsWith('image/');
 }
@@ -289,7 +289,7 @@ class LoanApplication {
   final double amount;
   final int tenureMonths;
 
-  /// Weekly or monthly — the borrower's choice, carried onto the loan.
+  /// Weekly or monthly, the borrower's choice, carried onto the loan.
   final RepaymentFrequency repaymentFrequency;
 
   /// Admin's view only: whether the applicant borrows on the loan-group
@@ -317,7 +317,7 @@ class LoanApplication {
   final String reviewedBy;
 
   /// Why it was declined, in the admin's own words. Shown to the customer
-  /// exactly as written — it is the thing they can act on.
+  /// exactly as written, it is the thing they can act on.
   final String rejectionReason;
 
   /// The loan this became, once approved.
@@ -332,7 +332,7 @@ class LoanApplication {
   /// What opens the statement, if the bank locked it. Banks send PDF
   /// statements locked with the customer's date of birth or phone number,
   /// and the file is kept as sent. Empty when there is no lock, and always
-  /// empty on the customer's own view — it is theirs, and they know it.
+  /// empty on the customer's own view, it is theirs, and they know it.
   final String statementPassword;
 
   /// The applicant's face, taken at application time.

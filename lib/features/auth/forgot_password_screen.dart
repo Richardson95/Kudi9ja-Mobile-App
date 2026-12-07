@@ -14,7 +14,7 @@ import '../../widgets/primitives.dart';
 ///
 /// Two steps: ask for the code, then send it back with the new password. The
 /// server answers the first step the same way whether or not the email has an
-/// account, so this screen never says which it was — that would let anyone
+/// account, so this screen never says which it was, that would let anyone
 /// check who banks here.
 ///
 /// Pops with the email on success, so sign-in can fill it in.

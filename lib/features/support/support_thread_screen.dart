@@ -18,7 +18,7 @@ import 'support_screen.dart';
 /// One conversation, from either side of it.
 ///
 /// The customer and the team read the same thread; [staff] decides whose
-/// side this is — which endpoints answer it, and the controls the team has
+/// side this is, which endpoints answer it, and the controls the team has
 /// (take it on, resolve with a note, reopen). New messages arrive down the
 /// live stream; writing is an ordinary request.
 class SupportThreadScreen extends StatefulWidget {
@@ -171,7 +171,7 @@ class _SupportThreadScreenState extends State<SupportThreadScreen> {
           maxLines: 4,
           maxLength: 1000,
           decoration: const InputDecoration(
-            hintText: 'What was done — the customer sees this (optional)',
+            hintText: 'What was done, the customer sees this (optional)',
           ),
         ),
         actions: [

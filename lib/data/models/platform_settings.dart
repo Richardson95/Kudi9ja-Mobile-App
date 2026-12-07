@@ -35,7 +35,7 @@ enum RepaymentFrequency {
 
   /// How many instalments a tenure of [months] starting at [start] is split
   /// into: one a month, or one for each whole week the calendar holds between
-  /// [start] and the same date [months] later — 13 for most three-month loans,
+  /// [start] and the same date [months] later, 13 for most three-month loans,
   /// 12 when the months are short. A loan fixes its count on the day it is
   /// paid out.
   int installments(int months, [DateTime? start]) {
@@ -155,13 +155,13 @@ class LendingTerms {
 
   /// The management fee on a loan of [principal]: flat up to **and
   /// including** the threshold, [processingFeeRate] of the **whole** amount
-  /// above it — never of the excess.
+  /// above it, never of the excess.
   double processingFeeFor(double principal) => principal <= processingFeeThreshold
       ? flatProcessingFee
       : principal * processingFeeRate;
 
   /// What reaches the wallet: the loan less the management fee. Nothing else
-  /// comes off — the transaction fee is paid with each repayment instead.
+  /// comes off, the transaction fee is paid with each repayment instead.
   double netDisbursedFor(double principal) =>
       principal - processingFeeFor(principal);
 
@@ -185,9 +185,9 @@ class LendingTerms {
   bool allows(RepaymentFrequency f) =>
       f == RepaymentFrequency.weekly ? weeklyAllowed : monthlyAllowed;
 
-  /// "12.5-134%" — the span of the rate card.
+  /// "12.5-134%", the span of the rate card.
   String get rateRange {
-    if (rates.isEmpty) return '—';
+    if (rates.isEmpty) return '-';
     final pcts = tenures.map((m) => rateFor(m) * 100).toList()..sort();
     final low = PlatformSettings.ratePct(pcts.first);
     final high = PlatformSettings.ratePct(pcts.last);
@@ -320,15 +320,6 @@ class LendingTerms {
 /// runtime through [settings].
 class PlatformSettings {
   const PlatformSettings({
-    this.savingsAnnualRate = AppConfig.savingsAnnualRate,
-    this.minLockDays = AppConfig.minLockDays,
-    this.maxLockDays = AppConfig.maxLockDays,
-    this.daysPerYear = AppConfig.daysPerYear,
-    this.minSavingsAmount = AppConfig.minSavingsAmount,
-    this.targetRateShort = AppConfig.targetRateShort,
-    this.targetRateMedium = AppConfig.targetRateMedium,
-    this.targetRateLong = AppConfig.targetRateLong,
-    this.minTargetMonths = AppConfig.minTargetMonths,
     this.minLoanAmount = AppConfig.minLoanAmount,
     this.maxLoanAmount = AppConfig.maxLoanAmount,
     this.loanRates = AppConfig.loanRatesByTenure,
@@ -340,41 +331,18 @@ class PlatformSettings {
     this.loanWeeklyAllowed = true,
     this.loanMonthlyAllowed = true,
     this.groupLending = const LendingTerms(group: true),
-    this.savingsEnabled = true,
     this.lendingEnabled = true,
-    this.thriftEnabled = true,
     this.maintenanceMode = false,
-    this.maxSavingsAmount = AppConfig.maxSavingsAmount,
-    this.targetTierMedium = AppConfig.targetTierMedium,
-    this.targetTierLong = AppConfig.targetTierLong,
-    this.daysPerSavingsMonth = AppConfig.daysPerSavingsMonth,
     this.maxPasscodeAttempts = AppConfig.maxPasscodeAttempts,
     this.lockTimeoutMinutes = AppConfig.lockTimeoutMinutes,
     this.minDepositAmount = AppConfig.minDepositAmount,
     this.minWithdrawalAmount = AppConfig.minWithdrawalAmount,
-    this.minCircleContribution = AppConfig.minCircleContribution,
-    this.minCircleMembers = AppConfig.minCircleMembers,
-    this.maxCircleMembers = AppConfig.maxCircleMembers,
     this.otpResendSeconds = AppConfig.otpResendSeconds,
     this.companyAccountName = AppConfig.companyAccountName,
     this.companyAccountNumber = AppConfig.companyAccountNumber,
     this.companyBank = AppConfig.companyBank,
     this.version,
   });
-
-  // Savings ----------------------------------------------------------------
-  final double savingsAnnualRate;
-  /// Fixed Savings locks in days, not months.
-  final int minLockDays;
-  final int maxLockDays;
-
-  /// The year the annual savings rate is spread over.
-  final int daysPerYear;
-  final double minSavingsAmount;
-  final double targetRateShort;
-  final double targetRateMedium;
-  final double targetRateLong;
-  final int minTargetMonths;
 
   // Lending ----------------------------------------------------------------
   final double minLoanAmount;
@@ -399,20 +367,8 @@ class PlatformSettings {
   final LendingTerms groupLending;
 
   // Wallet & platform ------------------------------------------------------
-  final bool savingsEnabled;
   final bool lendingEnabled;
-  final bool thriftEnabled;
   final bool maintenanceMode;
-
-  // Savings shape ----------------------------------------------------------
-  final double maxSavingsAmount;
-
-  /// The month boundaries the three Target bonus rates switch at.
-  final int targetTierMedium;
-  final int targetTierLong;
-
-  /// A Target Savings month, in days.
-  final int daysPerSavingsMonth;
 
   // Security ---------------------------------------------------------------
   final int maxPasscodeAttempts;
@@ -421,12 +377,9 @@ class PlatformSettings {
   /// [AppConfig.minLockTimeoutMinutes].
   final int lockTimeoutMinutes;
 
-  // Pay-in, payout and thrift ----------------------------------------------
+  // Pay-in and payout ----------------------------------------------
   final double minDepositAmount;
   final double minWithdrawalAmount;
-  final double minCircleContribution;
-  final int minCircleMembers;
-  final int maxCircleMembers;
 
   /// Seconds before a one-time code can be resent.
   final int otpResendSeconds;
@@ -469,13 +422,10 @@ class PlatformSettings {
     loanMonthlyAllowed: t.monthlyAllowed,
   );
 
-  /// The headline rate, as a percentage, for display.
-  double get savingsRatePct => savingsAnnualRate * 100;
-
   /// The flat rate a loan of [months] is charged on the standard terms.
   double loanRateFor(int months) => lending.rateFor(months);
 
-  /// A copy with the rate for a single tenure replaced — how the admin panel
+  /// A copy with the rate for a single tenure replaced, how the admin panel
   /// edits one row of the table without disturbing the others.
   PlatformSettings withLoanRate(int months, double rate) =>
       copyWith(loanRates: {...loanRates, months: rate});
@@ -487,14 +437,14 @@ class PlatformSettings {
 
   double loanRatePctFor(int months) => loanRateFor(months) * 100;
 
-  /// The management fee — also called the processing fee — on a loan of
+  /// The management fee, also called the processing fee, on a loan of
   /// [principal], on the standard terms.
   double processingFeeFor(double principal) => lending.processingFeeFor(principal);
 
   /// What reaches the wallet once the fee is taken off.
   double netDisbursedFor(double principal) => lending.netDisbursedFor(principal);
 
-  /// A rate for display: "17%", "12.5%" — never a rate rounded to "13%".
+  /// A rate for display: "17%", "12.5%", never a rate rounded to "13%".
   /// Every surface that prints a rate goes through here, so a tier with a
   /// half point in it can never be quoted wrongly.
   static String ratePct(double pct) =>
@@ -502,37 +452,16 @@ class PlatformSettings {
 
   String loanRateLabelFor(int months) => ratePct(loanRatePctFor(months));
 
-  /// "12.5-25%" — the span of the published tiers, for surfaces that
+  /// "12.5-25%", the span of the published tiers, for surfaces that
   /// advertise lending before a tenure has been chosen.
   String get loanRateRange => lending.rateRange;
 
   /// The tenures a customer may choose, capped by [maxLoanTenureMonths].
   List<int> get loanTenures =>
       List.generate(maxLoanTenureMonths, (i) => i + 1);
-  double get targetShortPct => targetRateShort * 100;
-  double get targetMediumPct => targetRateMedium * 100;
-  double get targetLongPct => targetRateLong * 100;
-
-  /// The bonus rate a plan of [months] earns.
-  double targetRateFor(int months) {
-    if (months >= targetTierLong) return targetRateLong;
-    if (months >= targetTierMedium) return targetRateMedium;
-    return targetRateShort;
-  }
-
-  double targetPctFor(int months) => targetRateFor(months) * 100;
   double get feeRatePct => loanProcessingFeeRate * 100;
 
   PlatformSettings copyWith({
-    double? savingsAnnualRate,
-    int? minLockDays,
-    int? maxLockDays,
-    int? daysPerYear,
-    double? minSavingsAmount,
-    double? targetRateShort,
-    double? targetRateMedium,
-    double? targetRateLong,
-    int? minTargetMonths,
     double? minLoanAmount,
     double? maxLoanAmount,
     Map<int, double>? loanRates,
@@ -544,36 +473,18 @@ class PlatformSettings {
     bool? loanWeeklyAllowed,
     bool? loanMonthlyAllowed,
     LendingTerms? groupLending,
-    bool? savingsEnabled,
     bool? lendingEnabled,
-    bool? thriftEnabled,
     bool? maintenanceMode,
-    double? maxSavingsAmount,
-    int? targetTierMedium,
-    int? targetTierLong,
-    int? daysPerSavingsMonth,
     int? maxPasscodeAttempts,
     int? lockTimeoutMinutes,
     double? minDepositAmount,
     double? minWithdrawalAmount,
-    double? minCircleContribution,
-    int? minCircleMembers,
-    int? maxCircleMembers,
     int? otpResendSeconds,
     String? companyAccountName,
     String? companyAccountNumber,
     String? companyBank,
     int? version,
   }) => PlatformSettings(
-    savingsAnnualRate: savingsAnnualRate ?? this.savingsAnnualRate,
-    minLockDays: minLockDays ?? this.minLockDays,
-    maxLockDays: maxLockDays ?? this.maxLockDays,
-    daysPerYear: daysPerYear ?? this.daysPerYear,
-    minSavingsAmount: minSavingsAmount ?? this.minSavingsAmount,
-    targetRateShort: targetRateShort ?? this.targetRateShort,
-    targetRateMedium: targetRateMedium ?? this.targetRateMedium,
-    targetRateLong: targetRateLong ?? this.targetRateLong,
-    minTargetMonths: minTargetMonths ?? this.minTargetMonths,
     minLoanAmount: minLoanAmount ?? this.minLoanAmount,
     maxLoanAmount: maxLoanAmount ?? this.maxLoanAmount,
     loanRates: loanRates ?? this.loanRates,
@@ -587,21 +498,12 @@ class PlatformSettings {
     loanWeeklyAllowed: loanWeeklyAllowed ?? this.loanWeeklyAllowed,
     loanMonthlyAllowed: loanMonthlyAllowed ?? this.loanMonthlyAllowed,
     groupLending: groupLending ?? this.groupLending,
-    savingsEnabled: savingsEnabled ?? this.savingsEnabled,
     lendingEnabled: lendingEnabled ?? this.lendingEnabled,
-    thriftEnabled: thriftEnabled ?? this.thriftEnabled,
     maintenanceMode: maintenanceMode ?? this.maintenanceMode,
-    maxSavingsAmount: maxSavingsAmount ?? this.maxSavingsAmount,
-    targetTierMedium: targetTierMedium ?? this.targetTierMedium,
-    targetTierLong: targetTierLong ?? this.targetTierLong,
-    daysPerSavingsMonth: daysPerSavingsMonth ?? this.daysPerSavingsMonth,
     maxPasscodeAttempts: maxPasscodeAttempts ?? this.maxPasscodeAttempts,
     lockTimeoutMinutes: lockTimeoutMinutes ?? this.lockTimeoutMinutes,
     minDepositAmount: minDepositAmount ?? this.minDepositAmount,
     minWithdrawalAmount: minWithdrawalAmount ?? this.minWithdrawalAmount,
-    minCircleContribution: minCircleContribution ?? this.minCircleContribution,
-    minCircleMembers: minCircleMembers ?? this.minCircleMembers,
-    maxCircleMembers: maxCircleMembers ?? this.maxCircleMembers,
     otpResendSeconds: otpResendSeconds ?? this.otpResendSeconds,
     companyAccountName: companyAccountName ?? this.companyAccountName,
     companyAccountNumber: companyAccountNumber ?? this.companyAccountNumber,
@@ -613,32 +515,14 @@ class PlatformSettings {
   /// server has retired are not written: the save overlays these on the live
   /// document, so leaving them out keeps whatever the server holds.
   Map<String, dynamic> toJson() => {
-    'savingsAnnualRate': savingsAnnualRate,
-    'minLockDays': minLockDays,
-    'maxLockDays': maxLockDays,
-    'daysPerYear': daysPerYear,
-    'minSavingsAmount': minSavingsAmount,
-    'targetRateShort': targetRateShort,
-    'targetRateMedium': targetRateMedium,
-    'targetRateLong': targetRateLong,
-    'minTargetMonths': minTargetMonths,
     ...lending.toSettingsJson(),
     ...groupLending.toSettingsJson(),
-    'savingsEnabled': savingsEnabled,
     'lendingEnabled': lendingEnabled,
-    'thriftEnabled': thriftEnabled,
     'maintenanceMode': maintenanceMode,
-    'maxSavingsAmount': maxSavingsAmount,
-    'targetTierMedium': targetTierMedium,
-    'targetTierLong': targetTierLong,
-    'daysPerSavingsMonth': daysPerSavingsMonth,
     'maxPasscodeAttempts': maxPasscodeAttempts,
     'lockTimeoutMinutes': lockTimeoutMinutes,
     'minDepositAmount': minDepositAmount,
     'minWithdrawalAmount': minWithdrawalAmount,
-    'minCircleContribution': minCircleContribution,
-    'minCircleMembers': minCircleMembers,
-    'maxCircleMembers': maxCircleMembers,
     'otpResendSeconds': otpResendSeconds,
     'companyAccountName': companyAccountName,
     'companyAccountNumber': companyAccountNumber,
@@ -647,30 +531,9 @@ class PlatformSettings {
   };
 
   factory PlatformSettings.fromJson(Map<String, dynamic> j) => PlatformSettings(
-    savingsAnnualRate:
-        (j['savingsAnnualRate'] as num?)?.toDouble() ??
-        AppConfig.savingsAnnualRate,
     // Settings saved when locks were counted in months are converted at
     // 365/12 days a month, which turns the old 1-month floor into 30 days
     // and the old 60-month ceiling into exactly 1,825.
-    minLockDays: j['minLockDays'] as int? ?? _daysFromMonths(j['minLockMonths'])
-        ?? AppConfig.minLockDays,
-    maxLockDays: j['maxLockDays'] as int? ?? _daysFromMonths(j['maxLockMonths'])
-        ?? AppConfig.maxLockDays,
-    daysPerYear: j['daysPerYear'] as int? ?? AppConfig.daysPerYear,
-    minSavingsAmount:
-        (j['minSavingsAmount'] as num?)?.toDouble() ??
-        AppConfig.minSavingsAmount,
-    targetRateShort:
-        (j['targetRateShort'] as num?)?.toDouble() ??
-        AppConfig.targetRateShort,
-    targetRateMedium:
-        (j['targetRateMedium'] as num?)?.toDouble() ??
-        AppConfig.targetRateMedium,
-    targetRateLong:
-        (j['targetRateLong'] as num?)?.toDouble() ?? AppConfig.targetRateLong,
-    minTargetMonths:
-        j['minTargetMonths'] as int? ?? AppConfig.minTargetMonths,
     minLoanAmount:
         (j['minLoanAmount'] as num?)?.toDouble() ?? AppConfig.minLoanAmount,
     maxLoanAmount:
@@ -694,15 +557,8 @@ class PlatformSettings {
     loanMonthlyAllowed: j['loanMonthlyAllowed'] as bool? ?? true,
     groupLending:
         LendingTerms.groupFromSettingsJson(j) ?? const LendingTerms(group: true),
-    savingsEnabled: j['savingsEnabled'] as bool? ?? true,
     lendingEnabled: j['lendingEnabled'] as bool? ?? true,
-    thriftEnabled: j['thriftEnabled'] as bool? ?? true,
     maintenanceMode: j['maintenanceMode'] as bool? ?? false,
-    maxSavingsAmount:
-        (j['maxSavingsAmount'] as num?)?.toDouble() ?? AppConfig.maxSavingsAmount,
-    targetTierMedium: j['targetTierMedium'] as int? ?? AppConfig.targetTierMedium,
-    targetTierLong: j['targetTierLong'] as int? ?? AppConfig.targetTierLong,
-    daysPerSavingsMonth: j['daysPerSavingsMonth'] as int? ?? AppConfig.daysPerSavingsMonth,
     maxPasscodeAttempts: j['maxPasscodeAttempts'] as int? ?? AppConfig.maxPasscodeAttempts,
     lockTimeoutMinutes: math.max(
       j['lockTimeoutMinutes'] as int? ?? AppConfig.lockTimeoutMinutes,
@@ -712,10 +568,6 @@ class PlatformSettings {
         (j['minDepositAmount'] as num?)?.toDouble() ?? AppConfig.minDepositAmount,
     minWithdrawalAmount:
         (j['minWithdrawalAmount'] as num?)?.toDouble() ?? AppConfig.minWithdrawalAmount,
-    minCircleContribution:
-        (j['minCircleContribution'] as num?)?.toDouble() ?? AppConfig.minCircleContribution,
-    minCircleMembers: j['minCircleMembers'] as int? ?? AppConfig.minCircleMembers,
-    maxCircleMembers: j['maxCircleMembers'] as int? ?? AppConfig.maxCircleMembers,
     otpResendSeconds: j['otpResendSeconds'] as int? ?? AppConfig.otpResendSeconds,
     companyAccountName:
         j['companyAccountName'] as String? ?? AppConfig.companyAccountName,
@@ -729,53 +581,31 @@ class PlatformSettings {
   /// priced on, grouped as the server groups them.
   ///
   /// The app used to quote from the figures compiled into it, so a rate an
-  /// admin changed on the server was never the one a customer was shown — and
+  /// admin changed on the server was never the one a customer was shown, and
   /// the management fee threshold went on reading ₦500,000 long after it had
   /// become ₦250,000. A field missing here keeps the compiled-in value rather
   /// than reading as zero.
   factory PlatformSettings.fromPublicApi(Map<String, dynamic> j) {
     Map<String, dynamic> obj(Object? v) =>
         v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
-    final savings = obj(j['savings']);
     final lending = LendingTerms.fromApi(obj(j['lending']));
     final group = j['groupLending'] is Map
         ? LendingTerms.fromApi(obj(j['groupLending']), group: true)
         : lending.asGroup;
     final wallet = obj(j['wallet']);
-    final thrift = obj(j['thrift']);
     final account = obj(j['collectionAccount']);
     final switches = obj(j['switches']);
     final security = obj(j['security']);
 
     return PlatformSettings(
-      savingsAnnualRate: _numOr(savings['annualRate'], AppConfig.savingsAnnualRate),
-      minLockDays: _intOr(savings['minLockDays'], AppConfig.minLockDays),
-      maxLockDays: _intOr(savings['maxLockDays'], AppConfig.maxLockDays),
-      daysPerYear: _intOr(savings['daysPerYear'], AppConfig.daysPerYear),
-      minSavingsAmount: _numOr(savings['minAmount'], AppConfig.minSavingsAmount),
-      maxSavingsAmount: _numOr(savings['maxAmount'], AppConfig.maxSavingsAmount),
-      targetRateShort: _numOr(savings['targetRateShort'], AppConfig.targetRateShort),
-      targetRateMedium: _numOr(savings['targetRateMedium'], AppConfig.targetRateMedium),
-      targetRateLong: _numOr(savings['targetRateLong'], AppConfig.targetRateLong),
-      targetTierMedium: _intOr(savings['targetTierMedium'], AppConfig.targetTierMedium),
-      targetTierLong: _intOr(savings['targetTierLong'], AppConfig.targetTierLong),
-      minTargetMonths: _intOr(savings['minTargetMonths'], AppConfig.minTargetMonths),
-      daysPerSavingsMonth:
-          _intOr(savings['daysPerSavingsMonth'], AppConfig.daysPerSavingsMonth),
       groupLending: group,
       minDepositAmount: _numOr(wallet['minDepositAmount'], AppConfig.minDepositAmount),
       minWithdrawalAmount:
           _numOr(wallet['minWithdrawalAmount'], AppConfig.minWithdrawalAmount),
-      minCircleContribution:
-          _numOr(thrift['minContribution'], AppConfig.minCircleContribution),
-      minCircleMembers: _intOr(thrift['minMembers'], AppConfig.minCircleMembers),
-      maxCircleMembers: _intOr(thrift['maxMembers'], AppConfig.maxCircleMembers),
       companyBank: _strOr(account['bank'], AppConfig.companyBank),
       companyAccountNumber: _strOr(account['accountNumber'], AppConfig.companyAccountNumber),
       companyAccountName: _strOr(account['accountName'], AppConfig.companyAccountName),
-      savingsEnabled: switches['savingsEnabled'] as bool? ?? true,
       lendingEnabled: switches['lendingEnabled'] as bool? ?? true,
-      thriftEnabled: switches['thriftEnabled'] as bool? ?? true,
       maintenanceMode: switches['maintenanceMode'] as bool? ?? false,
       maxPasscodeAttempts:
           _intOr(security['maxPasscodeAttempts'], AppConfig.maxPasscodeAttempts),
@@ -837,19 +667,13 @@ Map<int, double>? _ratesFrom(Object? table) {
   return parsed.isEmpty ? null : parsed;
 }
 
-/// Converts a stored month count to days, for settings written before Fixed
-/// Savings locked in days. Returns null when there was no month value.
-int? _daysFromMonths(Object? months) => months is num
-    ? (months * AppConfig.daysPerYear / 12).round()
-    : null;
-
 /// Rebuilds the rate table from stored JSON, migrating the two earlier
 /// shapes so an upgrade never silently reprices a lender's book:
 ///
-///   * `loanRates`     — the current table, keyed by tenure.
-///   * `loanRate1Month` / `loanRate2Months` / `loanRate3Months` — the three
+///   * `loanRates`    , the current table, keyed by tenure.
+///   * `loanRate1Month` / `loanRate2Months` / `loanRate3Months`, the three
 ///     fixed tiers that came before it.
-///   * `loanFlatRate`  — one rate at every tenure, before tiering at all.
+///   * `loanFlatRate` , one rate at every tenure, before tiering at all.
 Map<int, double> _ratesFromJson(Map<String, dynamic> j) {
   final parsed = _ratesFrom(j['loanRates']);
   if (parsed != null) return parsed;

@@ -18,8 +18,8 @@ import '../../widgets/primitives.dart';
 /// Paystack's own checkout page, inside the app.
 ///
 /// Card details are typed into Paystack's page, never into Kudi9ja's. The app
-/// watches only for the moment the page heads back — to the return address,
-/// with the payment's reference on it — and then closes it and asks the
+/// watches only for the moment the page heads back, to the return address,
+/// with the payment's reference on it, and then closes it and asks the
 /// server what happened. Closing it early is fine too: the payment is
 /// confirmed by its reference, not by where the page was when it closed.
 class PaystackCheckoutScreen extends StatefulWidget {
@@ -156,7 +156,7 @@ class _PaystackCheckoutScreenState extends State<PaystackCheckoutScreen> {
 ///
 /// A card is usually confirmed on the first ask. A bank transfer can take
 /// Paystack a few minutes, so a payment still processing is asked about again
-/// a few times before the screen says it will update on its own — it will:
+/// a few times before the screen says it will update on its own, it will:
 /// Paystack tells the server, and the server credits it and sends a push.
 class PaystackResultScreen extends StatefulWidget {
   const PaystackResultScreen({super.key, required this.reference, this.amount});

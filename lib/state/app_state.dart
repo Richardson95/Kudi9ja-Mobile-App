@@ -17,7 +17,6 @@ import '../data/models/loan_application.dart';
 import '../data/models/models.dart';
 import '../data/models/paystack.dart';
 import '../data/models/support.dart';
-import '../data/models/thrift.dart';
 import '../data/models/withdrawal.dart';
 import '../data/services/push_service.dart';
 import '../data/services/security_service.dart';
@@ -41,7 +40,7 @@ class AgreementNotice {
     required this.changeSummary,
   });
 
-  /// 'terms', 'privacy' or 'lending' — the same id the shipped copies use.
+  /// 'terms', 'privacy' or 'lending', the same id the shipped copies use.
   final String id;
   final String title;
   final String version;
@@ -56,7 +55,7 @@ class AgreementNotice {
 }
 
 enum AuthStage {
-  /// First run — show onboarding.
+  /// First run, show onboarding.
   onboarding,
 
   /// No account on the device.
@@ -69,11 +68,11 @@ enum AuthStage {
   unlocked,
 }
 
-/// The single controller behind the app: session, wallet, savings and loans.
+/// The single controller behind the app: session, wallet and loans.
 ///
 /// It works in two modes, and the difference is one constructor argument.
 ///
-/// **With an [api]** — how the real app runs — the server owns everything.
+/// **With an [api]**, how the real app runs, the server owns everything.
 /// Balances, interest, loan offers and credit scores are asked for rather than
 /// worked out here, and every movement of money is a request whose answer
 /// replaces local state. The device keeps a copy only so a screen has something
@@ -101,7 +100,7 @@ class AppState extends ChangeNotifier {
   final Kudi9jaApi? _api;
 
   /// Push, when the build has Firebase. Absent in tests and in any build where
-  /// Firebase was never configured — which the app runs perfectly well without,
+  /// Firebase was never configured, which the app runs perfectly well without,
   /// because notifications are written on the server either way and appear the
   /// moment Kudi9ja is opened.
   final PushService? _push;
@@ -110,7 +109,7 @@ class AppState extends ChangeNotifier {
   List<LoanApplication> _applications = [];
 
   /// The queue the panel reads. Separate from [_applications] because they are
-  /// different sets of rows — everybody's, against this customer's own.
+  /// different sets of rows, everybody's, against this customer's own.
   List<LoanApplication> _adminApplications = [];
 
   /// Whether this handset is currently reachable by push.
@@ -118,7 +117,7 @@ class AppState extends ChangeNotifier {
 
   /// The admin half of the API, built on the same client.
   ///
-  /// Present whenever there is a server. Holding it does not grant anything —
+  /// Present whenever there is a server. Holding it does not grant anything,
   /// every call it makes is authorised again server-side, per action, so a
   /// support user calling an owner-only endpoint is refused there.
   AdminApi? get _admin =>
@@ -131,8 +130,8 @@ class AppState extends ChangeNotifier {
 
   /// Records the server's latest word on panel access.
   ///
-  /// Every path that learns it — sign-in, sign-up, the profile refresh, the
-  /// panel's own "who am I" — goes through here, so the flag and the role
+  /// Every path that learns it, sign-in, sign-up, the profile refresh, the
+  /// panel's own "who am I", goes through here, so the flag and the role
   /// cannot disagree, and so the answer survives the app being killed. Before
   /// this only sign-in set the flag: a cold start came up with it false and
   /// nothing ever set it true again, so the panel entrance vanished until the
@@ -163,7 +162,7 @@ class AppState extends ChangeNotifier {
   /// Every bank a payout can go to, as the server names them.
   ///
   /// Fetched rather than bundled, because the server matches a payout account
-  /// by bank *name* — so a list the app maintains separately is a list that
+  /// by bank *name*, so a list the app maintains separately is a list that
   /// will eventually disagree, and a customer whose bank is spelled differently
   /// here is simply refused.
   List<String> _banks = [];
@@ -176,7 +175,7 @@ class AppState extends ChangeNotifier {
   /// The server, for the sign-up wizard.
   ///
   /// Sign-up is the one flow that runs before there is an account, so it cannot
-  /// go through the usual methods here — it drives the server's draft directly,
+  /// go through the usual methods here, it drives the server's draft directly,
   /// step by step, and only becomes an account at the end.
   Kudi9jaApi? get api => _api;
 
@@ -199,10 +198,8 @@ class AppState extends ChangeNotifier {
   AuthStage _stage = AuthStage.onboarding;
   AppUser? _user;
   double _balance = 0;
-  List<SavingsPlan> _plans = [];
   List<Loan> _loans = [];
   List<Transaction> _txns = [];
-  List<ThriftCircle> _circles = [];
   List<AppNotification> _notifications = [];
   bool _hideBalance = false;
   AppThemeMode _themeMode = AppThemeMode.dark;
@@ -216,7 +213,7 @@ class AppState extends ChangeNotifier {
 
   /// What customers say about the app: the headline, the latest few, and
   /// this customer's own. Read on its own after the main refresh, never
-  /// inside it — a reviews endpoint having a bad minute must not cost the
+  /// inside it, a reviews endpoint having a bad minute must not cost the
   /// customer their balance.
   ReviewSummary _reviewSummary = ReviewSummary.empty;
   List<AppReview> _reviews = [];
@@ -242,7 +239,7 @@ class AppState extends ChangeNotifier {
   /// The headers a receipt image has to be fetched with.
   ///
   /// The signed URL proves the link was minted for that receipt and has not
-  /// expired. The bearer proves the person opening it still holds the panel —
+  /// expired. The bearer proves the person opening it still holds the panel,
   /// the server checks both, deliberately, so a link that leaks is not a key to
   /// somebody's bank details. An Image.network without these is a 401.
   Map<String, String> get receiptHeaders {
@@ -282,13 +279,6 @@ class AppState extends ChangeNotifier {
   int get pendingLoanApplicationCount =>
       _adminApplications.where((a) => a.isPending).length;
 
-  List<SavingsPlan> get plans =>
-      List.unmodifiable(_plans..sort((a, b) => b.startDate.compareTo(a.startDate)));
-
-  List<SavingsPlan> get activePlans =>
-      _plans.where((p) => p.isOpen).toList()
-        ..sort((a, b) => a.maturityDate.compareTo(b.maturityDate));
-
   List<Loan> get loans =>
       List.unmodifiable(_loans..sort((a, b) => b.disbursedAt.compareTo(a.disbursedAt)));
 
@@ -299,25 +289,10 @@ class AppState extends ChangeNotifier {
 
   bool get autoDebit => _autoDebit;
 
-  List<ThriftCircle> get circles => List.unmodifiable(_circles);
-
-  List<ThriftCircle> get activeCircles =>
-      _circles.where((c) => !c.isComplete).toList();
-
   List<AppNotification> get notifications =>
       List.unmodifiable(_notifications..sort((a, b) => b.date.compareTo(a.date)));
 
   int get unreadCount => _notifications.where((n) => !n.read).length;
-
-  /// Plans with an auto-save rule currently switched on.
-  List<SavingsPlan> get autoSavePlans =>
-      _plans.where((p) => p.autoEnabled && p.isOpen).toList();
-
-  /// Total committed to thrift circles that have not finished.
-  double get thriftCommitted => activeCircles.fold(
-    0.0,
-    (sum, c) => sum + c.contribution * c.roundsPaid.length,
-  );
 
   /// The instalment falling due soonest across every open loan.
   ({Loan loan, Installment installment})? get nextRepayment {
@@ -345,27 +320,17 @@ class AppState extends ChangeNotifier {
     return out;
   }
 
-  /// Total principal currently locked away in savings.
-  double get totalSaved =>
-      activePlans.fold(0.0, (sum, p) => sum + p.principal);
-
-  /// Every naira of 17% interest this user has been paid, ever.
-  double get totalInterestEarned =>
-      _plans.fold(0.0, (sum, p) => sum + p.interestPaid);
-
   double get totalOwed => activeLoans.fold(0.0, (sum, l) => sum + l.outstanding);
 
-  /// Wallet + locked savings — the headline net worth figure.
-  double get netWorth => _balance + totalSaved;
+  /// The headline figure: what is in the wallet.
+  double get netWorth => _balance;
 
   // ── Hydration ───────────────────────────────────────────────────────────
   void _hydrate() {
     _user = _store.user;
     _balance = _store.balance;
-    _plans = _store.plans;
     _loans = _store.loans;
     _txns = _store.transactions;
-    _circles = _store.circles;
     _notifications = _store.notifications;
     _hideBalance = _store.hideBalance;
     // Kudi9ja is gold on black. Light mode is a deliberate choice, not
@@ -419,21 +384,9 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Flips plans past their maturity date so the UI is always truthful.
+  /// Marks loans past their due date so the UI is always truthful.
   void _refreshMaturity() {
     var changed = false;
-    for (var i = 0; i < _plans.length; i++) {
-      final p = _plans[i];
-      if (p.status == SavingsStatus.active && p.isMature) {
-        // A matured target plan stops contributing; its bonus is credited
-        // when the customer withdraws.
-        _plans[i] = p.copyWith(
-          status: SavingsStatus.matured,
-          autoEnabled: false,
-        );
-        changed = true;
-      }
-    }
     for (var i = 0; i < _loans.length; i++) {
       final l = _loans[i];
       if (l.status == LoanStatus.active &&
@@ -444,7 +397,6 @@ class AppState extends ChangeNotifier {
       }
     }
     if (changed) {
-      _store.savePlans(_plans);
       _store.saveLoans(_loans);
     }
   }
@@ -507,7 +459,6 @@ class AppState extends ChangeNotifier {
     // A new account starts empty. Money only ever enters a wallet through a
     // confirmed bank transfer.
     _balance = 0;
-    _plans = [];
     _loans = [];
     _txns = [];
 
@@ -552,10 +503,8 @@ class AppState extends ChangeNotifier {
     // A new account starts empty. Money only ever enters a wallet through a
     // confirmed bank transfer.
     _balance = 0;
-    _plans = [];
     _loans = [];
     _txns = [];
-    _circles = [];
     _notifications = [];
 
     _failedAttempts = 0;
@@ -569,7 +518,7 @@ class AppState extends ChangeNotifier {
 
   /// Why the last sign-in was refused, when the server said. Lets the sign-in
   /// screen tell a wrong password from an account the team opened that its
-  /// customer has not activated yet — which is answered by signing up, not by
+  /// customer has not activated yet, which is answered by signing up, not by
   /// trying another password.
   ApiErrorCode? _lastSignInRefusal;
   ApiErrorCode? get lastSignInRefusal => _lastSignInRefusal;
@@ -667,8 +616,6 @@ class AppState extends ChangeNotifier {
       _stage = AuthStage.unlocked;
       _refreshMaturity();
       notifyListeners();
-      // Catch the schedule up on anything that fell due while the app was shut.
-      unawaited(runDueAutoSaves());
       return true;
     }
     _failedAttempts++;
@@ -693,8 +640,8 @@ class AppState extends ChangeNotifier {
   /// Pulls everything the customer's screens need, in one pass.
   ///
   /// One dashboard call rather than six, because six would each pay their own
-  /// round trip and arrive at different moments — the balance would settle
-  /// before the savings total and the screen would visibly rearrange itself
+  /// round trip and arrive at different moments, the balance would settle
+  /// before the loans total and the screen would visibly rearrange itself
   /// under the customer's thumb. The lists that are not in the dashboard are
   /// fetched alongside it rather than after it.
   ///
@@ -712,9 +659,7 @@ class AppState extends ChangeNotifier {
       final results = await Future.wait([
         api.dashboard(),
         api.transactions(size: 100),
-        api.plans(),
         api.loans(),
-        api.circles(),
         api.notifications(size: 100),
         // Pulled with everything else so the borrow screen can lead with what
         // happened to the last one. A refusal the customer has to go looking
@@ -731,13 +676,11 @@ class AppState extends ChangeNotifier {
 
       _applyDashboard(results[0] as Map<String, dynamic>);
       _txns = (results[1] as Page<Transaction>).items;
-      _plans = results[2] as List<SavingsPlan>;
-      _loans = results[3] as List<Loan>;
-      _circles = results[4] as List<ThriftCircle>;
-      _notifications = (results[5] as Page<AppNotification>).items;
-      _applications = results[6] as List<LoanApplication>;
-      _applyProfile(results[7] as Map<String, dynamic>);
-      _outstandingAgreements = (results[8] as List<Map<String, dynamic>>)
+      _loans = results[2] as List<Loan>;
+      _notifications = (results[3] as Page<AppNotification>).items;
+      _applications = results[4] as List<LoanApplication>;
+      _applyProfile(results[5] as Map<String, dynamic>);
+      _outstandingAgreements = (results[6] as List<Map<String, dynamic>>)
           .map(AgreementNotice.fromApi)
           // Only documents this build carries a copy of can be read and
           // accepted here; anything newer waits for the build that has it.
@@ -846,7 +789,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Reads the live rates without a session — before sign-in, so the
+  /// Reads the live rates without a session, before sign-in, so the
   /// calculators on the welcome screens quote today's prices.
   Future<void> loadPublicSettings() async {
     final api = _api;
@@ -948,7 +891,7 @@ class AppState extends ChangeNotifier {
   ///
   /// This used to look for a `profile` object inside the dashboard payload,
   /// which the server never sends, so none of it ever ran: the account, the
-  /// theme and — the one that was noticed — the admin flag stayed at whatever
+  /// theme and, the one that was noticed, the admin flag stayed at whatever
   /// sign-in left them.
   void _applyProfile(Map<String, dynamic> profile) {
     if (profile.isEmpty) return;
@@ -1004,9 +947,7 @@ class AppState extends ChangeNotifier {
     await Future.wait([
       _store.saveBalance(_balance),
       _store.saveTransactions(_txns),
-      _store.savePlans(_plans),
       _store.saveLoans(_loans),
-      _store.saveCircles(_circles),
       _store.saveNotifications(_notifications),
     ]);
   }
@@ -1037,7 +978,7 @@ class AppState extends ChangeNotifier {
 
   /// A push arrived while the app was open.
   ///
-  /// The notification itself carries only a title and a line of body — the
+  /// The notification itself carries only a title and a line of body, the
   /// server deliberately keeps balances off a lock screen. So this refreshes
   /// rather than trying to apply what the message said: the figures come from
   /// the ledger, as they do everywhere else.
@@ -1061,7 +1002,7 @@ class AppState extends ChangeNotifier {
   /// calls, which reads as concurrency and behaves as an all-or-nothing rule:
   /// the first failure discarded the other five answers, and every field kept
   /// its starting value. A broken audit query was enough to show an owner an
-  /// empty panel labelled Viewer — not a message about the audit log, which is
+  /// empty panel labelled Viewer, not a message about the audit log, which is
   /// the one thing that had actually gone wrong. What one endpoint cannot
   /// answer is now the only thing missing.
   Future<void> refreshAdminPanel() async {
@@ -1180,8 +1121,8 @@ class AppState extends ChangeNotifier {
 
   /// Runs one of the panel's loads, and never throws.
   ///
-  /// A section that cannot be read keeps whatever it last had — a queue a
-  /// minute old is worth more than an empty one — and says so through
+  /// A section that cannot be read keeps whatever it last had, a queue a
+  /// minute old is worth more than an empty one, and says so through
   /// [failures] rather than by taking the rest of the panel down with it.
   Future<void> _loadIntoPanel(
     String what,
@@ -1250,8 +1191,8 @@ class AppState extends ChangeNotifier {
 
   /// One customer's loans, with the repayment schedule the server derives.
   ///
-  /// The panel's customer screen used to render `loans` — the loans belonging
-  /// to whoever was signed in — so an admin opening a borrower saw their own
+  /// The panel's customer screen used to render `loans`, the loans belonging
+  /// to whoever was signed in, so an admin opening a borrower saw their own
   /// borrowing under somebody else's name.
   Future<List<Loan>> loadCustomerLoans(String id) async {
     final admin = _admin;
@@ -1260,21 +1201,6 @@ class AppState extends ChangeNotifier {
       final loans = await admin.customerLoans(id);
       _lastError = null;
       return loans;
-    } on ApiException catch (e) {
-      _lastError = e.message;
-      notifyListeners();
-      return const [];
-    }
-  }
-
-  /// One customer's savings plans, for the same reason.
-  Future<List<SavingsPlan>> loadCustomerPlans(String id) async {
-    final admin = _admin;
-    if (admin == null) return const [];
-    try {
-      final plans = await admin.customerPlans(id);
-      _lastError = null;
-      return plans;
     } on ApiException catch (e) {
       _lastError = e.message;
       notifyListeners();
@@ -1314,39 +1240,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Puts the server's version of a plan in place of the local one.
-  void _replacePlan(SavingsPlan plan) {
-    final i = _plans.indexWhere((p) => p.id == plan.id);
-    if (i < 0) {
-      _plans = [plan, ..._plans];
-    } else {
-      _plans[i] = plan;
-    }
-  }
-
-  /// Re-reads plans and the wallet after an operation that moved both.
-  ///
-  /// Read back rather than adjusted here. A plan withdrawal credits principal
-  /// and possibly a bonus, and works out the tax of breaking early; doing that
-  /// arithmetic twice — once on the server, once on the phone — is how the two
-  /// come to disagree.
-  Future<void> _reloadPlansAndWallet() async {
-    final api = _api;
-    if (api == null) return;
-    try {
-      final results = await Future.wait([api.plans(), api.wallet()]);
-      _plans = results[0] as List<SavingsPlan>;
-      _balance = (results[1] as WalletSnapshot).balance;
-      await _store.savePlans(_plans);
-      await _store.saveBalance(_balance);
-      await _refreshLedger();
-    } on ApiException {
-      // The operation succeeded; only the follow-up read failed. Saying it
-      // failed would be worse than showing figures a moment out of date.
-    }
-    notifyListeners();
-  }
-
   Future<void> _reloadLoansAndWallet() async {
     final api = _api;
     if (api == null) return;
@@ -1355,22 +1248,6 @@ class AppState extends ChangeNotifier {
       _loans = results[0] as List<Loan>;
       _balance = (results[1] as WalletSnapshot).balance;
       await _store.saveLoans(_loans);
-      await _store.saveBalance(_balance);
-      await _refreshLedger();
-    } on ApiException {
-      // See above.
-    }
-    notifyListeners();
-  }
-
-  Future<void> _reloadCirclesAndWallet() async {
-    final api = _api;
-    if (api == null) return;
-    try {
-      final results = await Future.wait([api.circles(), api.wallet()]);
-      _circles = results[0] as List<ThriftCircle>;
-      _balance = (results[1] as WalletSnapshot).balance;
-      await _store.saveCircles(_circles);
       await _store.saveBalance(_balance);
       await _refreshLedger();
     } on ApiException {
@@ -1395,7 +1272,7 @@ class AppState extends ChangeNotifier {
   /// The receipt's type, from its extension.
   ///
   /// Sent so the server stores it as what it is. A wrong or missing value is
-  /// not guessed at — the server falls back to the filename, exactly as it does
+  /// not guessed at, the server falls back to the filename, exactly as it does
   /// for a browser upload.
   static String? _contentTypeFor(String path) {
     final lower = path.toLowerCase();
@@ -1484,7 +1361,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Drops the session but keeps the account — the user comes back in with
+  /// Drops the session but keeps the account, the user comes back in with
   /// their email and password.
   Future<void> signOut() async {
     // Unregistered before the session goes, since removing a device needs the
@@ -1498,7 +1375,7 @@ class AppState extends ChangeNotifier {
     _eligibility = null;
     _officers = [];
 
-    // Told to the server first, so the session is ended there too — but the
+    // Told to the server first, so the session is ended there too, but the
     // local clear happens either way. A customer signing out on a phone they
     // are about to hand over must not still be signed in because the network
     // was down.
@@ -1513,7 +1390,7 @@ class AppState extends ChangeNotifier {
   /// Removes the account **from this device**.
   ///
   /// Not a closure. Online the account carries on existing and the customer can
-  /// sign back in — closing it for good is a separate, deliberate act that
+  /// sign back in, closing it for good is a separate, deliberate act that
   /// needs a code and a password, because it cannot be undone.
   ///
   /// The session token is cleared as well as the cached data. Wiping the cache
@@ -1525,7 +1402,6 @@ class AppState extends ChangeNotifier {
     await _store.wipeAccount();
     _user = null;
     _balance = 0;
-    _plans = [];
     _loans = [];
     _txns = [];
     _stage = AuthStage.signedOut;
@@ -1536,7 +1412,7 @@ class AppState extends ChangeNotifier {
 
   /// Checks the transaction PIN on its own.
   ///
-  /// Used only where there is nothing to attach it to — confirming it is really
+  /// Used only where there is nothing to attach it to, confirming it is really
   /// the customer before letting them set a new one. Money movements do not
   /// come through here: they send the PIN with the operation, so it is checked
   /// and acted on in the same breath.
@@ -1604,7 +1480,7 @@ class AppState extends ChangeNotifier {
 
   /// Replaces the account password.
   ///
-  /// Online only — offline there is no server to hold the new one, and a
+  /// Online only, offline there is no server to hold the new one, and a
   /// password changed on one device that no other device knows about is worse
   /// than no change at all.
   Future<void> changePassword({
@@ -1644,8 +1520,8 @@ class AppState extends ChangeNotifier {
     final api = _api;
     if (api != null) {
       // The server's answer replaces the local copy rather than being merged
-      // into it, so a field it normalised — a phone number written differently
-      // — is shown as it was actually stored.
+      // into it, so a field it normalised, a phone number written differently
+      // is shown as it was actually stored.
       _user = await api.updateProfile(phone: phone, address: address, state: state);
       await _store.saveUser(_user!);
       _lastError = null;
@@ -1713,7 +1589,7 @@ class AppState extends ChangeNotifier {
   /// Credits the wallet directly, with no claim and no approval.
   ///
   /// **This is not a customer path.** Money only reaches a wallet when an
-  /// admin confirms a deposit claim against the bank statement — see
+  /// admin confirms a deposit claim against the bank statement, see
   /// [submitDepositClaim] and [confirmDeposit]. This exists to seed a wallet
   /// in tests.
   @visibleForTesting
@@ -1793,7 +1669,7 @@ class AppState extends ChangeNotifier {
   /// The payout account is part of who the customer is, not a field filled in
   /// on the way out of a withdrawal. It was checked against their own name when
   /// they gave it at sign-up, and it can only be moved to another account in
-  /// that same name — which is what stops the withdrawal flow being used to
+  /// that same name, which is what stops the withdrawal flow being used to
   /// push money into somebody else's account.
   ///
   /// **This is the seam.** Against the server this is
@@ -1804,7 +1680,7 @@ class AppState extends ChangeNotifier {
   ///
   /// Changing where money leaves to is the single most valuable thing an
   /// account takeover can do, which is why it takes a code sent out of band as
-  /// well as the transaction PIN — a stolen unlocked phone is then not enough
+  /// well as the transaction PIN, a stolen unlocked phone is then not enough
   /// on its own.
   Future<bool> requestPayoutChangeCode() async {
     final api = _api;
@@ -1865,380 +1741,6 @@ class AppState extends ChangeNotifier {
 
   static String maskedTail(String v) =>
       v.length <= 4 ? v : '******${v.substring(v.length - 4)}';
-
-  // ── Savings ─────────────────────────────────────────────────────────────
-  /// **Fixed Savings.** Locks [principal] for [months] and pays the full 17%
-  /// return straight into the wallet immediately. The principal cannot be
-  /// touched again until maturity — these plans can never be broken.
-  Future<SavingsPlan> createFixedPlan({
-    required String title,
-    required double principal,
-    required int days,
-    String emoji = '🔒',
-    String? pin,
-  }) async {
-    final api = _api;
-    if (api != null) {
-      // The server prices the plan. Same formula, but quoting locally and being
-      // told a different figure afterwards is how a customer ends up arguing
-      // about their own savings.
-      final plan = await api.createFixedPlan(
-        title: title,
-        principal: principal,
-        days: days,
-        emoji: emoji,
-        pin: pin ?? '',
-      );
-      _plans = [plan, ..._plans.where((p) => p.id != plan.id)];
-      await _store.savePlans(_plans);
-      await _refreshWallet();
-      _lastError = null;
-      notifyListeners();
-      return plan;
-    }
-    final interest = Finance.savingsInterest(principal, days);
-    final now = DateTime.now();
-    final plan = SavingsPlan(
-      id: _uuid.v4(),
-      title: title,
-      principal: principal,
-      lockDays: days,
-      interestPaid: interest,
-      startDate: now,
-      maturityDate: now.add(Duration(days: days)),
-      type: SavingsType.fixed,
-      emoji: emoji,
-    );
-
-    _plans.insert(0, plan);
-    await _store.savePlans(_plans);
-
-    await _debit(principal, TxKind.savingsLock, 'Locked into "$title"');
-    await _credit(
-      interest,
-      TxKind.interestPayout,
-      'Upfront ${settings.savingsRatePct.toStringAsFixed(0)}% return on "$title"',
-      counterparty: 'Kudi9ja',
-    );
-    await _notify(
-      NotifyKind.interest,
-      'Fixed Savings opened',
-      'Your ${interest.toStringAsFixed(0)} return is already in your wallet. The principal is locked until ${plan.maturityDate.toIso8601String().split('T').first}.',
-      amount: interest,
-    );
-
-    notifyListeners();
-    return plan;
-  }
-
-  /// **Target Savings.** The customer names a [goal] and a term; we work out
-  /// what has to go in each day or week and pull it automatically. Nothing is
-  /// paid until the final day, when a bonus on everything saved is credited —
-  /// 2.5%, 5% or 10% depending on the term. Breaking the plan forfeits it.
-  Future<SavingsPlan> createTargetPlan({
-    required String title,
-    required String emoji,
-    required double goal,
-    required AutoFrequency frequency,
-    required int months,
-    String? pin,
-  }) async {
-    final api = _api;
-    if (api != null) {
-      final plan = await api.createTargetPlan(
-        title: title,
-        goal: goal,
-        frequency: frequency.name.toUpperCase(),
-        months: months,
-        emoji: emoji,
-        pin: pin ?? '',
-      );
-      _plans = [plan, ..._plans.where((p) => p.id != plan.id)];
-      await _store.savePlans(_plans);
-      await _refreshWallet();
-      _lastError = null;
-      notifyListeners();
-      return plan;
-    }
-    final now = DateTime.now();
-    final amount = Finance.targetPerDeposit(goal, frequency, months);
-    final rate = Finance.targetRateFor(months);
-    final maturity = Finance.addMonths(now, months);
-
-    final plan = SavingsPlan(
-      id: _uuid.v4(),
-      title: title,
-      principal: 0,
-      // Target terms are chosen in months; the plan still records the real
-      // span in days so every screen can speak the same unit.
-      lockDays: maturity.difference(now).inDays,
-      interestPaid: 0,
-      startDate: now,
-      maturityDate: maturity,
-      type: SavingsType.target,
-      targetAmount: goal,
-      emoji: emoji,
-      autoFrequency: frequency,
-      autoAmount: amount,
-      nextAutoRun: now.add(frequency.interval),
-      autoEnabled: true,
-      contributions: 0,
-      bonusRate: rate,
-    );
-
-    _plans.insert(0, plan);
-    await _store.savePlans(_plans);
-    await _notify(
-      NotifyKind.autoSave,
-      'Target Savings started',
-      'We will move ${amount.toStringAsFixed(2)} ${frequency.adverb} towards your ${goal.toStringAsFixed(0)} goal. Finish it and you collect a ${(rate * 100).toStringAsFixed(1)}% bonus.',
-    );
-    notifyListeners();
-    return plan;
-  }
-
-  Future<void> setAutoSaveEnabled(String planId, bool on) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        _replacePlan(await api.setAutoSave(planId, enabled: on));
-        _lastError = null;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-      }
-      notifyListeners();
-      return;
-    }
-    final i = _plans.indexWhere((p) => p.id == planId);
-    if (i < 0) return;
-    _plans[i] = _plans[i].copyWith(
-      autoEnabled: on,
-      nextAutoRun: on
-          ? DateTime.now().add(
-              _plans[i].autoFrequency?.interval ?? const Duration(days: 1),
-            )
-          : null,
-    );
-    await _store.savePlans(_plans);
-    notifyListeners();
-  }
-
-  /// Runs every Target Savings contribution that has fallen due. Called on
-  /// unlock so the schedule catches up whether or not the app was open.
-  Future<int> runDueAutoSaves() async {
-    var ran = 0;
-    for (var i = 0; i < _plans.length; i++) {
-      final p = _plans[i];
-      if (!p.autoIsDue) continue;
-
-      final amount = p.autoAmount ?? 0;
-      if (amount <= 0) continue;
-
-      if (amount > _balance) {
-        await _notify(
-          NotifyKind.autoSave,
-          'Contribution skipped',
-          'We could not move ${amount.toStringAsFixed(0)} into "${p.title}" — your wallet was short. We will try again next cycle.',
-        );
-        _plans[i] = p.copyWith(
-          nextAutoRun: DateTime.now().add(p.autoFrequency!.interval),
-        );
-        continue;
-      }
-
-      // Target Savings pays nothing now; the bonus lands on the final day.
-      _plans[i] = p.copyWith(
-        principal: p.principal + amount,
-        contributions: p.contributions + 1,
-        nextAutoRun: DateTime.now().add(p.autoFrequency!.interval),
-      );
-
-      await _debit(amount, TxKind.savingsLock, 'Saved into "${p.title}"');
-      ran++;
-    }
-
-    if (ran > 0) {
-      await _store.savePlans(_plans);
-      notifyListeners();
-    }
-    return ran;
-  }
-
-  /// Manual top-up. Both products accept extra money.
-  ///
-  /// On **Fixed Savings** the top-up earns its own 17%, pro-rated over the
-  /// months still to run, and that interest is paid to the wallet at once —
-  /// the same deal as the opening deposit. The extra is locked like the rest.
-  ///
-  /// On **Target Savings** it simply counts towards the total, and so towards
-  /// the bonus at the end.
-  Future<bool> topUpPlan(String planId, double amount, {String? pin}) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        _replacePlan(await api.topUpPlan(planId, amount: amount, pin: pin ?? ''));
-        await _refreshWallet();
-        _lastError = null;
-        notifyListeners();
-        return true;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-        return false;
-      }
-    }
-    final i = _plans.indexWhere((p) => p.id == planId);
-    if (i < 0) return false;
-    final p = _plans[i];
-    if (!p.isOpen || amount <= 0) return false;
-
-    if (p.isFixed) {
-      final daysLeft = _daysLeft(p);
-      final interest = Finance.savingsInterest(amount, daysLeft);
-
-      _plans[i] = p.copyWith(
-        principal: p.principal + amount,
-        interestPaid: p.interestPaid + interest,
-        contributions: p.contributions + 1,
-      );
-      await _store.savePlans(_plans);
-
-      await _debit(amount, TxKind.savingsLock, 'Top-up on "${p.title}"');
-      await _credit(
-        interest,
-        TxKind.interestPayout,
-        'Upfront return on top-up to "${p.title}"',
-        counterparty: 'Kudi9ja',
-      );
-      await _notify(
-        NotifyKind.interest,
-        'Top-up added',
-        'Your ${interest.toStringAsFixed(0)} return on this top-up is already in your wallet.',
-        amount: interest,
-      );
-      notifyListeners();
-      return true;
-    }
-
-    _plans[i] = p.copyWith(
-      principal: p.principal + amount,
-      contributions: p.contributions + 1,
-    );
-    await _store.savePlans(_plans);
-    await _debit(amount, TxKind.savingsLock, 'Top-up on "${p.title}"');
-    notifyListeners();
-    return true;
-  }
-
-  /// Whole months still to run on a plan, floored at one.
-  /// Whole days a plan still has to run. A top-up earns the return for the
-  /// time it will actually be locked, not for the plan's original term.
-  int _daysLeft(SavingsPlan p) {
-    final days = p.maturityDate.difference(DateTime.now()).inDays;
-    return days.clamp(0, settings.maxLockDays);
-  }
-
-  /// Releases a matured plan. A Fixed plan returns its principal (the 17%
-  /// was paid on day one); a Target plan returns the principal plus its 10%
-  /// bonus, earned by running to term.
-  Future<({double principal, double bonus})> withdrawPlan(
-    String planId, {
-    String? pin,
-  }) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        final result = await api.withdrawPlan(planId, pin: pin ?? '');
-        await _reloadPlansAndWallet();
-        _lastError = null;
-        return (
-          principal: (result['principalReturned'] as num?)?.toDouble() ?? 0,
-          bonus: (result['bonusPaid'] as num?)?.toDouble() ?? 0,
-        );
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-        return (principal: 0.0, bonus: 0.0);
-      }
-    }
-    final i = _plans.indexWhere((p) => p.id == planId);
-    if (i < 0) return (principal: 0.0, bonus: 0.0);
-
-    final p = _plans[i];
-    final bonus = p.isTarget && !p.bonusPaid ? p.bonusEarned : 0.0;
-
-    _plans[i] = p.copyWith(
-      status: SavingsStatus.withdrawn,
-      bonusPaid: true,
-      interestPaid: p.interestPaid + bonus,
-    );
-    await _store.savePlans(_plans);
-
-    await _credit(
-      p.principal,
-      TxKind.savingsRelease,
-      'Matured savings released: "${p.title}"',
-    );
-    if (bonus > 0) {
-      await _credit(
-        bonus,
-        TxKind.interestPayout,
-        '${(p.bonusRate * 100).toStringAsFixed(1)}% completion bonus on "${p.title}"',
-        counterparty: 'Kudi9ja',
-      );
-      await _notify(
-        NotifyKind.interest,
-        'Bonus paid',
-        'You finished "${p.title}" and earned ${bonus.toStringAsFixed(0)}.',
-        amount: bonus,
-      );
-    }
-
-    notifyListeners();
-    return (principal: p.principal, bonus: bonus);
-  }
-
-  /// Breaks a Target Savings plan. Every naira saved comes back, but the 10%
-  /// bonus is forfeited in full. Fixed plans cannot be broken and this is a
-  /// no-op for them.
-  Future<double> breakPlan(String planId, {String? pin}) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        final result = await api.breakPlan(planId, pin: pin ?? '');
-        await _reloadPlansAndWallet();
-        _lastError = null;
-        return (result['totalCredited'] as num?)?.toDouble() ??
-            (result['principalReturned'] as num?)?.toDouble() ??
-            0;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-        return 0;
-      }
-    }
-    final i = _plans.indexWhere((p) => p.id == planId);
-    if (i < 0) return 0;
-    final p = _plans[i];
-    if (!p.canBreak) return 0;
-
-    _plans[i] = p.copyWith(status: SavingsStatus.broken, autoEnabled: false);
-    await _store.savePlans(_plans);
-
-    await _credit(
-      p.principal,
-      TxKind.savingsRelease,
-      'Broken early: "${p.title}"',
-    );
-    await _notify(
-      NotifyKind.general,
-      'Savings broken',
-      'Your ${p.principal.toStringAsFixed(0)} is back in your wallet. The ${(p.bonusRate * 100).toStringAsFixed(1)}% bonus was forfeited.',
-    );
-
-    notifyListeners();
-    return p.principal;
-  }
 
   // -- Borrowing -----------------------------------------------------------
 
@@ -2540,7 +2042,7 @@ class AppState extends ChangeNotifier {
   /// Writes and disburses a loan on the device.
   ///
   /// Only reached with no server behind the app. On a deployment this is the
-  /// backend's job and happens inside the approval — which is why it is private
+  /// backend's job and happens inside the approval, which is why it is private
   /// and why nothing but [approveLoanApplication] calls it: a loan that can be
   /// created from anywhere is a loan that will be.
   Future<Loan> _disburseLocally({
@@ -2604,7 +2106,7 @@ class AppState extends ChangeNotifier {
   ///
   /// The server sends it, logs it, and refuses outside 8am–8pm Lagos time,
   /// which the Privacy Policy commits to. The panel used only to write a local
-  /// audit line saying a reminder had gone out — a record of something that
+  /// audit line saying a reminder had gone out, a record of something that
   /// never happened.
   Future<bool> remindBorrower(String loanId, {String? note}) async {
     final admin = _admin;
@@ -2625,7 +2127,7 @@ class AppState extends ChangeNotifier {
   ///
   /// Rates are fractions here, as everywhere in the app: 0.3 for 30%. Returns
   /// the application as it now stands, or null with [lastError] set when the
-  /// server refused — terms identical to what it is priced on, say.
+  /// server refused, terms identical to what it is priced on, say.
   Future<LoanApplication?> offerLoanApplicationTerms(
     String id, {
     required double amount,
@@ -2839,158 +2341,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Thrift circles (ajo) ────────────────────────────────────────────────
-  Future<ThriftCircle> createCircle({
-    required String name,
-    required String emoji,
-    required double contribution,
-    required AutoFrequency frequency,
-    required List<ThriftMember> members,
-    String? pin,
-  }) async {
-    final api = _api;
-    if (api != null) {
-      // Members go by customer reference, and the server checks each one is a
-      // real account. A circle built around people who do not exist collects
-      // nothing from them and pays the pot out anyway.
-      final circle = await api.createCircle(
-        name: name,
-        contribution: contribution,
-        frequency: frequency.name.toUpperCase(),
-        memberRefs: [
-          for (final m in members)
-            if (!m.isMe && m.customerRef.isNotEmpty) m.customerRef,
-        ],
-        emoji: emoji,
-        pin: pin ?? '',
-      );
-      _circles = [circle, ..._circles.where((c) => c.id != circle.id)];
-      await _store.saveCircles(_circles);
-      await _refreshWallet();
-      _lastError = null;
-      notifyListeners();
-      return circle;
-    }
-    final circle = ThriftCircle(
-      id: _uuid.v4(),
-      name: name,
-      emoji: emoji,
-      contribution: contribution,
-      frequency: frequency,
-      members: members,
-      startDate: DateTime.now(),
-      createdByMe: true,
-      inviteCode: SecurityService.reference('AJO'),
-    );
-    _circles.insert(0, circle);
-    await _store.saveCircles(_circles);
-    await _notify(
-      NotifyKind.thrift,
-      'Circle created',
-      '"$name" is live with ${members.length} members. Share your invite code to fill it up.',
-    );
-    notifyListeners();
-    return circle;
-  }
-
-  /// Pays this user's contribution into the current round.
-  Future<void> contributeToCircle(String circleId, {String? pin}) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        await api.contributeToCircle(circleId, pin: pin ?? '');
-        await _reloadCirclesAndWallet();
-        _lastError = null;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-      }
-      return;
-    }
-    final i = _circles.indexWhere((c) => c.id == circleId);
-    if (i < 0) return;
-    final c = _circles[i];
-    if (c.hasPaidThisRound) return;
-
-    await _debit(
-      c.contribution,
-      TxKind.savingsLock,
-      'Contribution to "${c.name}" — round ${c.currentRound}',
-      counterparty: c.name,
-    );
-
-    _circles[i] = c.copyWith(roundsPaid: [...c.roundsPaid, c.currentRound]);
-    await _store.saveCircles(_circles);
-    await _notify(
-      NotifyKind.thrift,
-      'Contribution received',
-      'Round ${c.currentRound} of "${c.name}" is settled on your side.',
-      amount: c.contribution,
-    );
-    notifyListeners();
-  }
-
-  /// Advances the rotation. When it is this user's turn, the pot is paid out.
-  Future<double> advanceCircle(String circleId, {String? pin}) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        final result = await api.collectCirclePot(circleId, pin: pin ?? '');
-        await _reloadCirclesAndWallet();
-        _lastError = null;
-        return (result['payout'] as num?)?.toDouble() ?? 0;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-        return 0;
-      }
-    }
-    final i = _circles.indexWhere((c) => c.id == circleId);
-    if (i < 0) return 0;
-    final c = _circles[i];
-    if (c.isComplete) return 0;
-
-    var payout = 0.0;
-    if (c.currentRound == c.myRound) {
-      payout = c.potSize;
-      await _credit(
-        payout,
-        TxKind.savingsRelease,
-        'Payout from "${c.name}" — your turn',
-        counterparty: c.name,
-      );
-      await _notify(
-        NotifyKind.thrift,
-        'You collected the pot',
-        '${payout.toStringAsFixed(0)} from "${c.name}" is in your wallet.',
-        amount: payout,
-      );
-    }
-
-    _circles[i] = c.copyWith(currentRound: c.currentRound + 1);
-    await _store.saveCircles(_circles);
-    notifyListeners();
-    return payout;
-  }
-
-  Future<void> leaveCircle(String circleId) async {
-    final api = _api;
-    if (api != null) {
-      try {
-        await api.leaveCircle(circleId);
-        await _reloadCirclesAndWallet();
-        _lastError = null;
-      } on ApiException catch (e) {
-        _lastError = e.message;
-        notifyListeners();
-      }
-      return;
-    }
-    _circles.removeWhere((c) => c.id == circleId);
-    await _store.saveCircles(_circles);
-    notifyListeners();
-  }
-
   // ── Loan servicing ──────────────────────────────────────────────────────
   Future<void> setAutoDebit(bool on) async {
     _autoDebit = on;
@@ -3044,7 +2394,7 @@ class AppState extends ChangeNotifier {
       status: LoanStatus.repaid,
     );
     await _store.saveLoans(_loans);
-    await _debit(due, TxKind.loanRepayment, 'Early settlement — ${l.purpose} loan');
+    await _debit(due, TxKind.loanRepayment, 'Early settlement, ${l.purpose} loan');
     await _notify(
       NotifyKind.repaymentPaid,
       'Loan settled early',
@@ -3060,7 +2410,7 @@ class AppState extends ChangeNotifier {
   /// Opens a Paystack checkout for money into the wallet, or onto a loan.
   ///
   /// Moves nothing. The customer pays on Paystack's own page, and
-  /// [confirmPaystack] is what asks the server — which asks Paystack — whether
+  /// [confirmPaystack] is what asks the server, which asks Paystack, whether
   /// the money arrived.
   Future<PaystackCheckout> startPaystack({
     required double amount,
@@ -3160,7 +2510,7 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  /// Closes the stream outright — on lock and sign-out — whoever holds it.
+  /// Closes the stream outright, on lock and sign-out, whoever holds it.
   void stopSupportLive() {
     _supportLiveHolders = 0;
     unawaited(_supportLive?.cancel());
@@ -3297,7 +2647,7 @@ class AppState extends ChangeNotifier {
     return thread;
   }
 
-  /// Writes in the open conversation — text, a file, or both. Returns null,
+  /// Writes in the open conversation, text, a file, or both. Returns null,
   /// or what to tell the person writing.
   Future<String?> sendSupportMessage(
     String conversationId, {
@@ -3383,7 +2733,7 @@ class AppState extends ChangeNotifier {
 
   // ── Signed agreements ───────────────────────────────────────────────────
 
-  /// The signatures this customer gave, with the image — their own copy.
+  /// The signatures this customer gave, with the image, their own copy.
   Future<List<SignatureRecord>> loadMySignatures() async {
     final api = _api;
     if (api == null) return const [];
@@ -3399,7 +2749,7 @@ class AppState extends ChangeNotifier {
   // ── Admin ───────────────────────────────────────────────────────────────
 
   /// The panel's half of the server, for the screens that read and act on
-  /// it directly — groups, officers, paper loans, repayments, support,
+  /// it directly, groups, officers, paper loans, repayments, support,
   /// reports. Null with no server. Every call is authorised again
   /// server-side, per action.
   AdminApi? get adminApi => _admin;
@@ -3437,8 +2787,8 @@ class AppState extends ChangeNotifier {
   /// anybody, which is why the server checks again on every call.
   ///
   /// The fallback is only reached before the server has answered at all. It
-  /// used to be reached on every sign-in — the session said whether the panel
-  /// was allowed but not what it allowed — so an owner read "Signed in as
+  /// used to be reached on every sign-in, the session said whether the panel
+  /// was allowed but not what it allowed, so an owner read "Signed in as
   /// Viewer" on their own dashboard until they had opened the panel once and
   /// come back. The role now arrives with the session.
   AdminRole get adminRole => isOnline
@@ -3454,7 +2804,7 @@ class AppState extends ChangeNotifier {
   /// make the first account on the phone an owner, which is a development
   /// affordance and indefensible on a server: there the first account is a
   /// stranger. So the first owner is *named* instead, and if configuration
-  /// names nobody — which is the default — no owner is ever created here and
+  /// names nobody, which is the default, no owner is ever created here and
   /// the panel has to be seeded deliberately.
   ///
   /// **Seam:** the server does this in `AdminBootstrapService` when an account
@@ -3494,7 +2844,7 @@ class AppState extends ChangeNotifier {
   /// deployment configuration and grants it when that email opens an account.
   ///
   /// Nothing replaces it here, so a fresh install has no admin at all until
-  /// the server says otherwise — which is the correct answer.
+  /// the server says otherwise, which is the correct answer.
 
   Future<void> _log(
     AuditCategory category,
@@ -3522,7 +2872,7 @@ class AppState extends ChangeNotifier {
   /// Membership is keyed on the **email address** and nothing else: access is
   /// matched on it at every sign-in, so it is the only field that decides
   /// anything. The name and phone are copied off the chosen account for the
-  /// team list to show — never typed, so an owner cannot grant access to an
+  /// team list to show, never typed, so an owner cannot grant access to an
   /// address nobody holds by mistyping it.
   Future<({bool ok, String message})> addAdmin({
     required CustomerRecord customer,
@@ -3536,7 +2886,7 @@ class AppState extends ChangeNotifier {
     // Online the grant is the server's to make, and only the server's: it is
     // what the panel entrance is checked against at that person's next
     // request. This method used to stop at the local list below, report
-    // success, and leave nothing on the server — so the new admin saw no
+    // success, and leave nothing on the server, so the new admin saw no
     // panel, and the next refresh of the team list quietly dropped them.
     final admin = _admin;
     if (admin != null) {
@@ -3552,7 +2902,7 @@ class AppState extends ChangeNotifier {
         );
       } on ApiException catch (e) {
         // "No account uses that email", "already has access", "only an
-        // owner may" — each comes back worded for the person reading it.
+        // owner may", each comes back worded for the person reading it.
         return (ok: false, message: e.message);
       }
     }
@@ -3672,7 +3022,7 @@ class AppState extends ChangeNotifier {
         _admins.where((a) => a.role == AdminRole.owner).length == 1) {
       return (
         ok: false,
-        message: 'You cannot remove the last owner — promote someone first.',
+        message: 'You cannot remove the last owner, promote someone first.',
       );
     }
 
@@ -3691,8 +3041,8 @@ class AppState extends ChangeNotifier {
   /// The version of the settings this app last read from the server.
   ///
   /// Sent back on a save so the server can refuse it if somebody else changed
-  /// the rate card in the meantime. Two admins editing at once is not exotic —
-  /// it is a Monday morning — and the loser of that race would otherwise
+  /// the rate card in the meantime. Two admins editing at once is not exotic,
+  /// it is a Monday morning, and the loser of that race would otherwise
   /// silently undo the winner's change.
   int _settingsVersion = 0;
 
@@ -3705,8 +3055,8 @@ class AppState extends ChangeNotifier {
       // Read the live settings first, then lay this app's fields over them.
       //
       // Sending only what the app knows about would wipe anything it does not.
-      // The server already has a field the app has never heard of —
-      // loanCancellationHours, the window a borrower may cancel in — and a save
+      // The server already has a field the app has never heard of,
+      // loanCancellationHours, the window a borrower may cancel in, and a save
       // that omitted it would quietly set it to nothing, taking the
       // cancellation window with it. Overlaying rather than replacing means a
       // field the app cannot edit is a field it cannot destroy, today or after
@@ -3729,7 +3079,7 @@ class AppState extends ChangeNotifier {
       final draft = next.toJson()..remove('version');
 
       // Saved before it is applied. Applying first and only then trying to save
-      // is how a rejected change still appears to have worked — and every rate
+      // is how a rejected change still appears to have worked, and every rate
       // on this screen is a price a real customer will be charged.
       final saved = await admin.saveSettings(
         expectedVersion: _settingsVersion,
@@ -3766,7 +3116,7 @@ class AppState extends ChangeNotifier {
   ) async {
     // Online the server writes the audit trail itself, as part of the action it
     // is recording. Adding an entry here as well would put a line in the log
-    // that no server-side action backs — and an audit trail is only worth
+    // that no server-side action backs, and an audit trail is only worth
     // anything if every line in it is true.
     if (isOnline) return;
     await _log(category, action, detail);
@@ -3786,10 +3136,7 @@ class AppState extends ChangeNotifier {
       accountNumber: u.customerRef,
       joinedAt: u.createdAt,
       balance: _balance,
-      totalSaved: totalSaved,
       totalOwed: totalOwed,
-      interestPaid: totalInterestEarned,
-      plansCount: _plans.length,
       loansCount: _loans.length,
       state: u.state,
       bvn: u.bvn,
@@ -3814,7 +3161,7 @@ class AppState extends ChangeNotifier {
   /// Every customer the panel can see.
   ///
   /// Offline this is only the account on this device, because there is nowhere
-  /// else to learn about anybody — the panel used to invent no one, and still
+  /// else to learn about anybody, the panel used to invent no one, and still
   /// does not. Online it is what the server returns.
   List<CustomerRecord> get customers => isOnline
       ? List.unmodifiable(_serverCustomers.map(_withBookDebt))
@@ -3837,31 +3184,25 @@ class AppState extends ChangeNotifier {
   ({
     int customers,
     double deposits,
-    double saved,
     double lent,
-    double interestPaid,
     double interestCharged,
     double feesCharged,
-    int activePlans,
     int activeLoans,
     double overdue,
   })
   get platformMetrics {
     // The server counts the whole book. The app used to add these up from a
-    // page of customer rows, which carry a wallet balance and nothing else —
-    // so every savings and lending figure on this screen was zero however much
+    // page of customer rows, which carry a wallet balance and nothing else,
+    // so every lending figure on this screen was zero however much
     // the company had lent, and no amount of refreshing would change it.
     final book = _book;
     if (book != null) {
       return (
         customers: book.customers,
         deposits: book.fundsHeld,
-        saved: book.saved,
         lent: book.lent,
-        interestPaid: book.interestPaid,
         interestCharged: book.interestCharged,
         feesCharged: book.feesCharged,
-        activePlans: book.activePlans,
         activeLoans: book.activeLoans,
         overdue: book.overdue,
       );
@@ -3872,16 +3213,13 @@ class AppState extends ChangeNotifier {
     return (
       customers: all.length,
       deposits: all.fold(0.0, (s, c) => s + c.balance),
-      saved: all.fold(0.0, (s, c) => s + c.totalSaved),
       lent: all.fold(0.0, (s, c) => s + c.totalOwed),
-      interestPaid: all.fold(0.0, (s, c) => s + c.interestPaid),
       interestCharged: _loans
           .where((l) => l.status.isOpen)
           .fold(0.0, (s, l) => s + l.totalInterest),
       feesCharged: _loans
           .where((l) => l.status.isOpen)
           .fold(0.0, (s, l) => s + l.processingFee),
-      activePlans: all.fold(0, (s, c) => s + c.plansCount),
       activeLoans: all.fold(0, (s, c) => s + c.loansCount),
       overdue: _loans
           .where((l) => l.status == LoanStatus.overdue)
@@ -3890,7 +3228,7 @@ class AppState extends ChangeNotifier {
   }
 
   /// The book as the server counts it, with everything the overview shows
-  /// beyond [platformMetrics] — still owed, repaid, loans behind. Null until
+  /// beyond [platformMetrics], still owed, repaid, loans behind. Null until
   /// the panel has loaded.
   PlatformBook? get book => _book;
 
@@ -3997,7 +3335,7 @@ class AppState extends ChangeNotifier {
     } on ApiException catch (e) {
       _lastError = e.message;
       // The copy did not register, so the reference on screen is still the
-      // live one. Returning it unchanged is right — replacing it would leave
+      // live one. Returning it unchanged is right, replacing it would leave
       // the customer quoting a reference the server has no record of.
       return '';
     }
@@ -4111,7 +3449,7 @@ class AppState extends ChangeNotifier {
 
     if (d.isLoanRepayment && d.loanId != null) {
       // The money never entered the wallet, so credit it and immediately
-      // apply it to the loan — the ledger shows both legs.
+      // apply it to the loan, the ledger shows both legs.
       await _credit(
         d.amount,
         TxKind.deposit,
@@ -4209,7 +3547,7 @@ class AppState extends ChangeNotifier {
   ///
   /// With Paystack switched on, approving sends the transfer itself, and the
   /// payout reads "sending" until the bank confirms it. [paidByHand] records
-  /// a transfer already made from the company account instead — Paystack
+  /// a transfer already made from the company account instead, Paystack
   /// sends nothing, and [payoutReference] is the bank's reference for it.
   /// Leaves [lastError] set when the server refused.
   Future<void> approveWithdrawal(
@@ -4328,7 +3666,7 @@ class AppState extends ChangeNotifier {
   /// Every transaction on a customer's record, for the admin panel. The
   /// device account returns its real ledger; sample customers return a
   /// clearly-labelled illustrative history.
-  /// Every pay-in this customer has claimed, newest first — pending ones
+  /// Every pay-in this customer has claimed, newest first, pending ones
   /// included, so an admin sees what is waiting on them without leaving the
   /// customer's record.
   List<DepositClaim> depositsFor(CustomerRecord customer) => customer
@@ -4351,7 +3689,7 @@ class AppState extends ChangeNotifier {
   ///
   /// There is deliberately no illustrative history behind this. The generator
   /// that used to fill it invented transactions labelled "Wallet funded via
-  /// Card" — a route this product does not have — in a panel that also freezes
+  /// Card", a route this product does not have, in a panel that also freezes
   /// accounts and releases money. Fabricated rows in that company are a
   /// standing invitation to act on one by mistake.
   List<Transaction> transactionsFor(CustomerRecord customer) =>

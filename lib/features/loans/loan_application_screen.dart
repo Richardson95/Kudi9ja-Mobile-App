@@ -28,7 +28,7 @@ import '../auth/signup/signup_draft.dart';
 ///
 /// It is deliberately not a single scroll of thirty fields. Three steps, each
 /// of which can be finished in a sitting, and the customer can see how far
-/// through they are — an application abandoned halfway is a loan not written.
+/// through they are, an application abandoned halfway is a loan not written.
 class LoanApplicationScreen extends StatefulWidget {
   const LoanApplicationScreen({
     super.key,
@@ -55,19 +55,19 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
   int _step = 0;
   bool _busy = false;
 
-  // Step one — the business.
+  // Step one, the business.
   final _businessName = TextEditingController();
   final _businessAddress = TextEditingController();
   final _income = TextEditingController();
   final _statementPassword = TextEditingController();
 
-  // Step two — the evidence.
+  // Step two, the evidence.
   String _statementPath = '';
   String _selfiePath = '';
   final List<String> _photos = ['', '', ''];
   static const _photoLabels = ['Front', 'Inside', 'Stock'];
 
-  // Step three — the guarantor. A list of one, so the form and the model do
+  // Step three, the guarantor. A list of one, so the form and the model do
   // not have to change shape if it becomes two.
   final List<_GuarantorFields> _guarantors = [_GuarantorFields()];
 
@@ -156,7 +156,7 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
           message:
               'Your application to borrow ${application.amount.asNaira} is with our team. '
               'We read the statement, the pictures and your guarantor before deciding, '
-              'so this is not instant. Nothing has been added to your wallet yet — '
+              'so this is not instant. Nothing has been added to your wallet yet, '
               'we will let you know either way.',
           details: [
             ('You asked for', application.amount.asNaira),
@@ -288,7 +288,7 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
           const SectionHeader(title: 'Bank statement'),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'The file your bank sent — a PDF, a spreadsheet, or a Word '
+            'The file your bank sent, a PDF, a spreadsheet, or a Word '
             'document. A screenshot of your banking app works too.',
             style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
           ),
@@ -299,7 +299,7 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
           ),
           // Banks lock the PDFs they email, usually with a date of birth or
           // a phone number. The file is kept exactly as sent, so whoever
-          // reads it needs the password — and the customer knows it now,
+          // reads it needs the password, and the customer knows it now,
           // with the file in front of them, rather than in a week when we
           // would otherwise have to ring and ask. Only a PDF can be locked,
           // so the field only appears for one.
@@ -347,8 +347,8 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           // Three tiles across, not three full-width pickers stacked. Stacked
-          // they were two screens of scrolling for three photographs, and —
-          // because ReceiptPicker is taller than the box it was put in — they
+          // they were two screens of scrolling for three photographs, and,
+          // because ReceiptPicker is taller than the box it was put in, they
           // overflowed and painted over everything under them.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +375,7 @@ class _LoanApplicationScreenState extends State<LoanApplicationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _Explainer(
-            'Somebody who will vouch for you. Tell them you have named them — '
+            'Somebody who will vouch for you. Tell them you have named them, '
             'we may call to check.',
           ),
           const SizedBox(height: AppSpacing.lg),

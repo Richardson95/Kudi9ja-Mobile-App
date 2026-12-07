@@ -94,7 +94,7 @@ abstract final class AppTheme {
   /// Builds the whole theme against a palette.
   ///
   /// The palette is applied globally first, so every [AppColors] token read
-  /// while this theme is being built — and every widget painted under it —
+  /// while this theme is being built, and every widget painted under it,
   /// resolves to the same set of colours.
   static ThemeData forPalette(AppPalette p) {
     applyPalette(p);

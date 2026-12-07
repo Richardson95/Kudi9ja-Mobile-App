@@ -29,8 +29,8 @@ class _PastPayment {
 /// borrower.
 ///
 /// Someone new gets an account opened for them on the spot, waiting for them
-/// to activate it by signing up with the BVN. Someone already on the system —
-/// found by their BVN, or opened from their record — gets the loan on their
+/// to activate it by signing up with the BVN. Someone already on the system,
+/// found by their BVN, or opened from their record, gets the loan on their
 /// own account.
 class AdminNewOfflineLoanScreen extends StatefulWidget {
   const AdminNewOfflineLoanScreen({super.key, this.customerId, this.customerName, this.group});
@@ -157,7 +157,7 @@ class _AdminNewOfflineLoanScreenState extends State<AdminNewOfflineLoanScreen> {
     });
   }
 
-  /// Every instalment already due, as paid on its day — then the admin
+  /// Every instalment already due, as paid on its day, then the admin
   /// corrects the ones that were not.
   void _fillFromSchedule() {
     final now = DateTime.now();

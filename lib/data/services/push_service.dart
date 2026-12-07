@@ -39,10 +39,10 @@ import '../api/kudi9ja_api.dart';
 /// **The channel has to be created by us.** The manifest names
 /// `kudi9ja-money` as the default channel, but Android does not create a
 /// channel because a manifest mentions one. Until it exists, every message
-/// lands on a fallback channel at default importance — delivered, and silent.
+/// lands on a fallback channel at default importance, delivered, and silent.
 ///
-/// **A token can change without anybody signing in.** Firebase reissues them —
-/// on a restore, on a reinstall, occasionally for its own reasons — so
+/// **A token can change without anybody signing in.** Firebase reissues them,
+/// on a restore, on a reinstall, occasionally for its own reasons, so
 /// [onTokenRefresh] is subscribed to and re-registers. Without that, a customer
 /// quietly stops receiving anything and there is no symptom to notice.
 class PushService {
@@ -56,7 +56,7 @@ class PushService {
   static const _channel = AndroidNotificationChannel(
     'kudi9ja-money',
     'Money',
-    description: 'Payments, savings, loans and security alerts.',
+    description: 'Payments, loans and security alerts.',
     importance: Importance.high,
   );
 
@@ -83,7 +83,7 @@ class PushService {
 
   /// Brings push up for a signed-in customer.
   ///
-  /// Safe to call more than once — signing in again, or resuming — and safe to
+  /// Safe to call more than once, signing in again, or resuming, and safe to
   /// call when Firebase was never configured.
   Future<void> start() async {
     if (_started) {
@@ -142,8 +142,8 @@ class PushService {
   /// Creates the channel and readies the plugin that draws a message.
   ///
   /// Both halves matter. Without the channel, a message the system draws while
-  /// the app is in the background lands at default importance — no sound, no
-  /// banner — because Android silently substitutes a fallback for a channel
+  /// the app is in the background lands at default importance, no sound, no
+  /// banner, because Android silently substitutes a fallback for a channel
   /// that was named but never created.
   Future<void> _prepareLocalNotifications() async {
     await _local.initialize(
@@ -171,7 +171,7 @@ class PushService {
   /// Draws one foreground message.
   ///
   /// The body is whatever the server put on the message, which is deliberately
-  /// figureless — amounts are in the `data` and read after the app opens, never
+  /// figureless, amounts are in the `data` and read after the app opens, never
   /// on a lock screen.
   Future<void> _show(RemoteMessage message) async {
     final notification = message.notification;
@@ -251,7 +251,7 @@ class PushService {
     }
   }
 
-  /// Releases the listeners. The registration on the server is left alone —
+  /// Releases the listeners. The registration on the server is left alone,
   /// closing the app is not signing out.
   Future<void> dispose() async {
     await _refreshes?.cancel();

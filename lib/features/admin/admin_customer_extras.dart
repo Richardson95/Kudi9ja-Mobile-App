@@ -373,7 +373,7 @@ Future<bool> changeCustomerStatus(
             controller: controller,
             autofocus: true,
             maxLength: 500,
-            decoration: const InputDecoration(hintText: 'Why — kept on the audit log'),
+            decoration: const InputDecoration(hintText: 'Why, kept on the audit log'),
           ),
         ],
       ),

@@ -131,17 +131,6 @@ class AdminOverviewScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
-            // Savings and Ajo circles are switched off for now.
-            // Expanded(
-            //   child: MetricTile(
-            //     label: 'Locked in savings',
-            //     value: m.saved.asNaira,
-            //     icon: Icons.lock_outline_rounded,
-            //     tint: AppColors.info,
-            //     footnote: '${m.activePlans} plans',
-            //   ),
-            // ),
-            // const SizedBox(width: AppSpacing.md),
             Expanded(
               child: MetricTile(
                 label: 'Out on loan',
@@ -162,17 +151,6 @@ class AdminOverviewScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
-            // Savings and Ajo circles are switched off for now.
-            // Expanded(
-            //   child: MetricTile(
-            //     label: 'Interest paid out',
-            //     value: m.interestPaid.asNaira,
-            //     icon: Icons.trending_up_rounded,
-            //     tint: AppColors.success,
-            //     footnote: 'to savers',
-            //   ),
-            // ),
-            // const SizedBox(width: AppSpacing.md),
             Expanded(
               child: MetricTile(
                 label: 'Interest charged',
@@ -195,7 +173,7 @@ class AdminOverviewScreen extends StatelessWidget {
                 value: m.overdue.asNaira,
                 icon: Icons.warning_amber_rounded,
                 tint: m.overdue > 0 ? AppColors.danger : AppColors.textTertiary,
-                // Owed on every instalment past its day — not only on loans
+                // Owed on every instalment past its day, not only on loans
                 // past their last.
                 footnote: book == null
                     ? null
@@ -221,8 +199,8 @@ class AdminOverviewScreen extends StatelessWidget {
         _RatesCard().animate(delay: 100.ms).fadeIn().slideY(begin: 0.08),
 
         const SizedBox(height: AppSpacing.xxl),
-        const AdminSectionLabel('LENT VS WALLETS'), // was SAVED VS LENT
-        _BalanceChart(saved: m.saved, lent: m.lent, deposits: m.deposits)
+        const AdminSectionLabel('LENT VS WALLETS'),
+        _BalanceChart(lent: m.lent, deposits: m.deposits)
             .animate(delay: 160.ms)
             .fadeIn()
             .slideY(begin: 0.08),
@@ -267,7 +245,7 @@ class AdminOverviewScreen extends StatelessWidget {
 
         const SizedBox(height: AppSpacing.xl),
         Text(
-          'Figures cover every customer on the server — loans running and '
+          'Figures cover every customer on the server, loans running and '
           'closed, and loans entered from paper.',
           style: TextStyle(
             fontSize: 11.5,
@@ -332,39 +310,6 @@ class _RatesCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            // Savings and Ajo circles are switched off for now.
-            // Expanded(
-            //   child: Column(
-            //     crossAxisAlignment: CrossAxisAlignment.start,
-            //     children: [
-            //       Text(
-            //         'Savings rate',
-            //         style: TextStyle(
-            //           fontSize: 11.5,
-            //           color: AppColors.textTertiary,
-            //         ),
-            //       ),
-            //       const SizedBox(height: 3),
-            //       Text(
-            //         '${settings.savingsRatePct.toStringAsFixed(settings.savingsRatePct % 1 == 0 ? 0 : 1)}%',
-            //         style: TextStyle(
-            //           fontSize: 26,
-            //           fontWeight: FontWeight.w800,
-            //           letterSpacing: -1,
-            //           color: AppColors.gold,
-            //         ),
-            //       ),
-            //       Text(
-            //         'per annum, paid upfront',
-            //         style: TextStyle(
-            //           fontSize: 10.5,
-            //           color: AppColors.textTertiary,
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
-            // Container(width: 1, height: 46, color: AppColors.strokeSoft),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.lg),
@@ -403,11 +348,6 @@ class _RatesCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         const HairLine(),
         const SizedBox(height: AppSpacing.md),
-        // Savings and Ajo circles are switched off for now.
-        // _Line(
-        //   'Lock range',
-        //   '${settings.minLockDays} - ${settings.maxLockDays} days',
-        // ),
         _Line(
           'Loan range',
           '${settings.minLoanAmount.asNairaFlat} - ${settings.maxLoanAmount.asNairaFlat}',
@@ -427,15 +367,6 @@ class _RatesCard extends StatelessWidget {
             if (settings.loanMonthlyAllowed) 'Monthly',
           ].join(' or '),
         ),
-        // Savings and Ajo circles are switched off for now.
-        // _Line(
-        //   'Target bonus tiers',
-        //   '${settings.targetShortPct.toStringAsFixed(1)}% / ${settings.targetMediumPct.toStringAsFixed(1)}% / ${settings.targetLongPct.toStringAsFixed(1)}%',
-        // ),
-        // _Line(
-        //   'Target Savings minimum',
-        //   '${settings.minTargetMonths} months',
-        // ),
       ],
     ),
   );
@@ -470,20 +401,16 @@ class _Line extends StatelessWidget {
 
 class _BalanceChart extends StatelessWidget {
   const _BalanceChart({
-    required this.saved,
     required this.lent,
     required this.deposits,
   });
 
-  final double saved;
   final double lent;
   final double deposits;
 
   @override
   Widget build(BuildContext context) {
     final rows = <(String, double, Color)>[
-      // Savings and Ajo circles are switched off for now.
-      // ('Locked in savings', saved, AppColors.info),
       ('Out on loan', lent, AppColors.gold),
       ('Sitting in wallets', deposits, AppColors.success),
     ];
@@ -571,11 +498,7 @@ class _SwitchSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(String, bool, IconData)>[
-      // Savings and Ajo circles are switched off for now.
-      // ('Savings', settings.savingsEnabled, Icons.savings_outlined),
       ('Lending', settings.lendingEnabled, Icons.bolt_rounded),
-      // Savings and Ajo circles are switched off for now.
-      // ('Ajo circles', settings.thriftEnabled, Icons.groups_outlined),
     ];
 
     return KCard(

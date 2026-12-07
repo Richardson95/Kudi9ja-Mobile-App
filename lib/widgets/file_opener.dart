@@ -12,10 +12,10 @@ import '../data/api/api_exception.dart';
 import '../state/app_state.dart';
 import 'primitives.dart';
 
-/// Opens a file that needs the session to fetch — a support attachment, a
+/// Opens a file that needs the session to fetch, a support attachment, a
 /// document on a loan's file.
 ///
-/// A picture is drawn in place. Anything else — a PDF, a spreadsheet — is
+/// A picture is drawn in place. Anything else, a PDF, a spreadsheet, is
 /// saved to the app's cache and handed to whatever the phone opens that type
 /// with, since the link cannot be given to a browser that has no session.
 Future<void> openAuthedFile(

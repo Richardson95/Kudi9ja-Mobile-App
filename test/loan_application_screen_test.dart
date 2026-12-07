@@ -86,7 +86,7 @@ void main() {
   });
 
   testWidgets('the documents step scrolls on a short screen', (tester) async {
-    // Genuinely shorter than the content — the case that was broken. Dragging
+    // Genuinely shorter than the content, the case that was broken. Dragging
     // to the end must not throw, which is what an overflowed child does.
     await pumpForm(tester, size: const Size(400, 620));
     await completeBusinessStep(tester);

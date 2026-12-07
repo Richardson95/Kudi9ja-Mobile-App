@@ -58,7 +58,7 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: '$name: secondary text on a card',
         );
-        // Gold carries meaning — it must be legible, not just decorative.
+        // Gold carries meaning, it must be legible, not just decorative.
         expect(
           _contrast(p.gold, p.surface),
           greaterThanOrEqualTo(3.0),

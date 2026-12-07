@@ -64,7 +64,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Two independent codes guard your money — one to get in, one to move funds.',
+                            'Two independent codes guard your money, one to get in, one to move funds.',
                             style: TextStyle(
                               fontSize: 12,
                               height: 1.45,

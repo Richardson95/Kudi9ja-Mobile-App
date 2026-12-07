@@ -344,16 +344,16 @@ class _LoanTile extends StatelessWidget {
         BookView.overdue => [
           ('Overdue', r.pastDue.asNaira, AppColors.danger),
           ('Missed', '${r.missedInstalments} of ${r.installmentCount} · ${r.installmentsPaid} paid', null),
-          ('Behind since', '${r.oldestMissedDue?.asDay ?? '—'} · ${r.daysBehind} day${r.daysBehind == 1 ? '' : 's'}', AppColors.danger),
+          ('Behind since', '${r.oldestMissedDue?.asDay ?? '-'} · ${r.daysBehind} day${r.daysBehind == 1 ? '' : 's'}', AppColors.danger),
           ('Still owed', r.outstanding.asNaira, null),
-          ('Next due', r.nextDue == null ? '—' : '${r.nextDue!.asDay} · ${(r.nextDueAmount ?? 0).asNaira}', null),
+          ('Next due', r.nextDue == null ? '-' : '${r.nextDue!.asDay} · ${(r.nextDueAmount ?? 0).asNaira}', null),
         ],
         BookView.outstanding => [
           ('Total to repay', r.totalRepayable.asNaira, null),
           ('Repaid', r.amountRepaid.asNaira, AppColors.success),
           ('Still owed', r.outstanding.asNaira, AppColors.gold),
           ('Overdue', r.pastDue.asNaira, r.pastDue > 0 ? AppColors.danger : null),
-          ('Next due', r.nextDue == null ? '—' : '${r.nextDue!.asDay} · ${(r.nextDueAmount ?? 0).asNaira}', null),
+          ('Next due', r.nextDue == null ? '-' : '${r.nextDue!.asDay} · ${(r.nextDueAmount ?? 0).asNaira}', null),
         ],
         BookView.lent => [
           ('Lent', r.principal.asNaira, AppColors.gold),
@@ -413,7 +413,7 @@ class _LoanTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             '${r.principal.asNaira} · $term${r.purpose.isEmpty ? '' : ' · ${r.purpose}'}\n'
-            'Paid out ${r.disbursedAt?.asDay ?? '—'} · last due ${r.dueDate?.asDay ?? '—'}',
+            'Paid out ${r.disbursedAt?.asDay ?? '-'} · last due ${r.dueDate?.asDay ?? '-'}',
             style: TextStyle(fontSize: 11.5, height: 1.45, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),

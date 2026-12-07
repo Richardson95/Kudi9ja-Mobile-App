@@ -27,7 +27,7 @@ class _Slide {
 /// reads before signing up should come from the same place the product
 /// reads it.
 /// In the order the web's sign-in panel makes its promises: staff loans,
-/// personal loans, savings, then the two keys.
+/// personal loans, then the two keys.
 List<_Slide> get _slides => [
   _Slide(
     Icons.business_center_outlined,
@@ -49,17 +49,6 @@ List<_Slide> get _slides => [
     settings.maxLoanAmount.asShortNaira,
     'maximum personal loan',
   ),
-  // Savings and Ajo circles are switched off for now.
-  // _Slide(
-  //   Icons.savings_outlined,
-  //   'SAVE',
-  //   'Earn ${settings.savingsRatePct.toStringAsFixed(0)}%.\nPaid upfront.',
-  //   'Lock any amount from ${settings.minLockDays} days to '
-  //       '${lockPeriodShort(settings.maxLockDays)} and we credit your full '
-  //       'return the same second the plan starts. No waiting for maturity.',
-  //   '${settings.savingsRatePct.toStringAsFixed(0)}%',
-  //   'per annum, paid instantly',
-  // ),
   _Slide(
     Icons.verified_user_outlined,
     'PROTECT',

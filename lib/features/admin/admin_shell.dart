@@ -37,7 +37,7 @@ class _AdminShellState extends State<AdminShell> {
   void initState() {
     super.initState();
     // The queues, the team and the audit trail are the server's, and they move
-    // while nobody is looking — another admin confirms a payment, a customer
+    // while nobody is looking, another admin confirms a payment, a customer
     // requests a withdrawal. So they are read when the panel opens rather than
     // relied on from whenever it was last open.
     WidgetsBinding.instance.addPostFrameCallback((_) {

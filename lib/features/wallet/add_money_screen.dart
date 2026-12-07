@@ -18,7 +18,7 @@ import 'paystack_checkout_screen.dart';
 
 /// Money in: to the wallet, or onto a loan.
 ///
-/// Through Paystack — card, bank transfer or USSD — whenever the server has it
+/// Through Paystack, card, bank transfer or USSD, whenever the server has it
 /// switched on. Nothing is credited here: the customer pays on Paystack's own
 /// page, and the server asks Paystack what happened before a naira moves.
 /// While Paystack is off, this is the transfer-and-receipt flow it replaced.

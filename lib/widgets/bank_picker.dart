@@ -11,8 +11,8 @@ import 'primitives.dart';
 ///
 /// The list comes from the server, and that is the whole point of this widget
 /// existing. The app used to carry its own list of fourteen names, and six of
-/// them — "OPay", "GTBank", "UBA", "Union Bank", "Stanbic IBTC", "Moniepoint
-/// MFB" — were not what the server calls those banks. Choosing any of the six
+/// them, "OPay", "GTBank", "UBA", "Union Bank", "Stanbic IBTC", "Moniepoint
+/// MFB", were not what the server calls those banks. Choosing any of the six
 /// produced "Choose a bank from the list" on a screen where the customer had
 /// very obviously just chosen one from the list.
 ///
@@ -60,7 +60,7 @@ class _BankSheetState extends State<_BankSheet> {
 
   /// Matches on the name a customer would type.
   ///
-  /// Case-insensitive, and on any part of the name rather than only the start —
+  /// Case-insensitive, and on any part of the name rather than only the start,
   /// somebody looking for Guaranty Trust types "GT", and somebody looking for
   /// First Bank of Nigeria may well type "first bank".
   List<String> _matching(List<String> banks) {

@@ -16,8 +16,8 @@ import '../../widgets/result_screen.dart';
 /// Changing the bank account withdrawals are paid into.
 ///
 /// Withdrawals only ever go to the account given at sign-up. That is what makes
-/// the promise in the Terms true — payouts go to an account in the customer's
-/// own name and nowhere else — so the destination cannot be retyped on the way
+/// the promise in the Terms true, payouts go to an account in the customer's
+/// own name and nowhere else, so the destination cannot be retyped on the way
 /// out of a withdrawal. Changing it is a deliberate act, and this is where it
 /// happens.
 ///

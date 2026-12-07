@@ -7,7 +7,7 @@ import 'primitives.dart';
 
 /// Asks for a code the customer was sent by email.
 ///
-/// Used where a PIN alone is not enough — changing the account money is paid
+/// Used where a PIN alone is not enough, changing the account money is paid
 /// out to, and closing an account. Both are things somebody holding a stolen,
 /// unlocked phone would do, and both are irreversible once done. A code sent to
 /// the registered email means the phone on its own is not sufficient.

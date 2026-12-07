@@ -35,9 +35,9 @@ class _SignInScreenState extends State<SignInScreen> {
   ///
   /// [AppState.hasAccount] answers a narrower question than it looks: whether
   /// this *device* remembers an account, which is left over from the build that
-  /// kept everything on the phone. On a server it is the wrong question — a
+  /// kept everything on the phone. On a server it is the wrong question, a
   /// customer with a perfectly good account is a stranger to a new phone, a
-  /// reinstall, or cleared storage — and asking it turned "I already have an
+  /// reinstall, or cleared storage, and asking it turned "I already have an
   /// account" into a dead end that told them no account existed. It exists on
   /// the server; the phone had simply never met it.
   bool _wantsToSignIn = false;
@@ -78,7 +78,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
     switch (app.lastSignInRefusal) {
       // Kudi9ja opened this account for a loan customer. It is taken over by
-      // signing up with the BVN on it — another password would never work.
+      // signing up with the BVN on it, another password would never work.
       case ApiErrorCode.accountNotActivated:
         final signUp = await showDialog<bool>(
           context: context,
@@ -86,7 +86,7 @@ class _SignInScreenState extends State<SignInScreen> {
             title: const Text('Your account is waiting for you'),
             content: Text(app.lastError ??
                 'Kudi9ja set this account up for you. Sign up with your BVN '
-                'to start using it — your loan and details will be waiting.'),
+                'to start using it, your loan and details will be waiting.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
@@ -105,7 +105,7 @@ class _SignInScreenState extends State<SignInScreen> {
       case null || ApiErrorCode.badCredentials || ApiErrorCode.validationFailed:
         showToast(context, 'Email or password is incorrect', error: true);
       default:
-        // Locked, closed, frozen, or the server out of reach — each says
+        // Locked, closed, frozen, or the server out of reach, each says
         // which in its own words.
         showToast(context, app.lastError ?? 'Email or password is incorrect', error: true);
     }
@@ -144,8 +144,6 @@ class _SignInScreenState extends State<SignInScreen> {
                       ? 'Sign in to continue to your dashboard'
                       : 'Loans for staff before payday, and personal loans up to '
                           '${settings.maxLoanAmount.asNairaFlat}.',
-                          // Savings is switched off for now. It used to add:
-                          // '${settings.savingsRatePct.toStringAsFixed(0)}% a year on savings, paid upfront.'
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
@@ -266,7 +264,7 @@ class _SignInScreenState extends State<SignInScreen> {
           // is the only place it exists and removing it really is final.
           context.read<AppState>().isOnline
               ? 'This signs you out and clears everything Kudi9ja keeps on this '
-                  'phone. Your account and history are safe — sign back '
+                  'phone. Your account and history are safe, sign back '
                   'in with your email and password to see them again.'
               : 'This clears the Kudi9ja account stored on this device, '
                   'including its history. This cannot be undone.',

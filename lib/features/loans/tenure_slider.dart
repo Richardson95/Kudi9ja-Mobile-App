@@ -21,7 +21,7 @@ class TenureSlider extends StatelessWidget {
   final int tenure;
   final ValueChanged<int> onChanged;
 
-  /// The rate card to draw — the borrower's own. The standard one if unset.
+  /// The rate card to draw, the borrower's own. The standard one if unset.
   final LendingTerms? terms;
 
   @override

@@ -8,7 +8,6 @@ import '../models/deposit.dart';
 import '../models/models.dart';
 import '../models/platform_settings.dart';
 import '../models/withdrawal.dart';
-import '../models/thrift.dart';
 
 /// Local persistence. In production these calls sit behind the Kudi9ja API;
 /// here they read and write a single device-local store so the whole product
@@ -26,7 +25,6 @@ class StorageService {
   static const _kTxnPin = 'k9.passcode.txn';
   static const _kPassword = 'k9.password';
   static const _kBalance = 'k9.balance';
-  static const _kPlans = 'k9.plans';
   static const _kLoans = 'k9.loans';
   static const _kTxns = 'k9.txns';
   static const _kOnboarded = 'k9.onboarded';
@@ -34,7 +32,6 @@ class StorageService {
   static const _kPanelRole = 'k9.panelRole';
   static const _kHideBalance = 'k9.hideBalance';
   static const _kThemeMode = 'k9.themeMode';
-  static const _kCircles = 'k9.circles';
   static const _kNotifications = 'k9.notifications';
   static const _kAutoDebit = 'k9.autoDebit';
   static const _kAdmins = 'k9.admins';
@@ -84,7 +81,7 @@ class StorageService {
       _prefs.setString(_kUser, jsonEncode(u.toJson()));
 
   // ── Credentials ─────────────────────────────────────────────────────────
-  // Hashed before storage — a plaintext passcode never touches the disk.
+  // Hashed before storage, a plaintext passcode never touches the disk.
   String? get signInPasscodeHash => _prefs.getString(_kSignInPasscode);
   Future<void> saveSignInPasscode(String hash) =>
       _prefs.setString(_kSignInPasscode, hash);
@@ -99,9 +96,6 @@ class StorageService {
   double get balance => _prefs.getDouble(_kBalance) ?? 0;
   Future<void> saveBalance(double v) => _prefs.setDouble(_kBalance, v);
 
-  List<SavingsPlan> get plans => _decodeList(_kPlans, SavingsPlan.fromJson);
-  Future<void> savePlans(List<SavingsPlan> v) =>
-      _encodeList(_kPlans, v.map((e) => e.toJson()).toList());
 
   List<Loan> get loans => _decodeList(_kLoans, Loan.fromJson);
   Future<void> saveLoans(List<Loan> v) =>
@@ -112,9 +106,6 @@ class StorageService {
   Future<void> saveTransactions(List<Transaction> v) =>
       _encodeList(_kTxns, v.map((e) => e.toJson()).toList());
 
-  List<ThriftCircle> get circles => _decodeList(_kCircles, ThriftCircle.fromJson);
-  Future<void> saveCircles(List<ThriftCircle> v) =>
-      _encodeList(_kCircles, v.map((e) => e.toJson()).toList());
 
   List<AppNotification> get notifications =>
       _decodeList(_kNotifications, AppNotification.fromJson);
@@ -192,13 +183,13 @@ class StorageService {
       _kTxnPin,
       _kPassword,
       _kBalance,
-      _kPlans,
+      'k9.plans', // cached by older versions; cleared on sign-out
       _kLoans,
       _kTxns,
       _kSignedIn,
       _kPanelRole,
       _kHideBalance,
-      _kCircles,
+      'k9.circles', // cached by older versions; cleared on sign-out
       _kNotifications,
       _kAutoDebit,
       _kAdmins,

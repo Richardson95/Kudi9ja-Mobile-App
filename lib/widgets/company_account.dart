@@ -27,7 +27,7 @@ class CompanyAccountCard extends StatelessWidget {
 
   /// Called the moment the reference reaches the clipboard.
   ///
-  /// The copy is what the server records — until then the reference is text on
+  /// The copy is what the server records, until then the reference is text on
   /// a screen; afterwards it is on its way into a bank narration, and an admin
   /// needs it on the customer's record to match a statement against.
   final VoidCallback? onReferenceCopied;
@@ -418,7 +418,7 @@ class ReceiptPicker extends StatelessWidget {
 ///
 /// Separate from [ReceiptPicker], which opens the camera and the gallery. A
 /// pay-in receipt really is a photograph of a banking app; a bank statement is
-/// a file — a PDF most of the time, sometimes a spreadsheet or a Word document.
+/// a file, a PDF most of the time, sometimes a spreadsheet or a Word document.
 /// Offering only the gallery for one of those means asking somebody to
 /// photograph their own screen to get past us, and then asking an admin to
 /// read it.
@@ -556,8 +556,8 @@ class DocumentPicker extends StatelessWidget {
 ///
 /// Two sources, and both are real: a claim just attached on this handset is a
 /// file, and a claim read back from the server is a signed URL. The panel drew
-/// only the file, so every receipt an admin actually needed to see — all of
-/// them, since the queue comes from the server — rendered as a broken image
+/// only the file, so every receipt an admin actually needed to see, all of
+/// them, since the queue comes from the server, rendered as a broken image
 /// under a line saying none had been attached.
 class ReceiptImage extends StatelessWidget {
   const ReceiptImage({
@@ -679,7 +679,7 @@ void showReceipt(
                   padding: EdgeInsets.all(AppSpacing.huge),
                   child: Text(
                     'This receipt could not be opened. The link may have '
-                    'expired — close this and open the claim again.',
+                    'expired, close this and open the claim again.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,

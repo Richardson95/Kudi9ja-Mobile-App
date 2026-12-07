@@ -9,7 +9,7 @@ import 'package:kudi9ja/data/models/withdrawal.dart';
 /// Reading the server's JSON.
 ///
 /// The failures this guards against are quiet ones. A mis-mapped enum does not
-/// throw — it produces a plausible wrong answer, so a written-off loan shows as
+/// throw, it produces a plausible wrong answer, so a written-off loan shows as
 /// pending and a reversed transaction shows as successful. That is the kind of
 /// bug that reaches a customer's balance before anybody notices, which is why
 /// every state the server can send is pinned here by name.
@@ -18,11 +18,8 @@ void main() {
     /// The server writes SCREAMING_SNAKE, the app writes camelCase. Getting
     /// this wrong silently mislabels every transaction in the ledger.
     test('transaction kinds map across the naming conventions', () {
-      expect(transactionFromApi({'kind': 'SAVINGS_LOCK'}).kind, TxKind.savingsLock);
-      expect(transactionFromApi({'kind': 'INTEREST_PAYOUT'}).kind, TxKind.interestPayout);
       expect(transactionFromApi({'kind': 'LOAN_DISBURSEMENT'}).kind, TxKind.loanDisbursement);
       expect(transactionFromApi({'kind': 'LOAN_REPAYMENT'}).kind, TxKind.loanRepayment);
-      expect(transactionFromApi({'kind': 'SAVINGS_RELEASE'}).kind, TxKind.savingsRelease);
       expect(transactionFromApi({'kind': 'DEPOSIT'}).kind, TxKind.deposit);
       expect(transactionFromApi({'kind': 'WITHDRAWAL'}).kind, TxKind.withdrawal);
       expect(transactionFromApi({'kind': 'FEE'}).kind, TxKind.fee);
@@ -45,20 +42,6 @@ void main() {
       });
     });
 
-    test('every savings status the server can send is understood', () {
-      const wire = {
-        'ACTIVE': SavingsStatus.active,
-        'MATURED': SavingsStatus.matured,
-        'WITHDRAWN': SavingsStatus.withdrawn,
-        'BROKEN': SavingsStatus.broken,
-        'RELEASED_ON_COMPASSIONATE_GROUNDS':
-            SavingsStatus.releasedOnCompassionateGrounds,
-      };
-      wire.forEach((sent, expected) {
-        expect(planFromApi({'status': sent}).status, expected, reason: sent);
-      });
-    });
-
     test('claim, withdrawal and notification states map', () {
       expect(claimFromApi({'status': 'CONFIRMED'}).status, DepositStatus.confirmed);
       expect(claimFromApi({'purpose': 'LOAN_REPAYMENT'}).purpose,
@@ -67,7 +50,7 @@ void main() {
           WithdrawalStatus.declined);
       expect(notificationFromApi({'kind': 'REPAYMENT_DUE'}).kind,
           NotifyKind.repaymentDue);
-      expect(notificationFromApi({'kind': 'AUTO_SAVE'}).kind, NotifyKind.autoSave);
+      expect(notificationFromApi({'kind': 'SUPPORT'}).kind, NotifyKind.support);
     });
 
     test('theme mode round-trips', () {
@@ -82,7 +65,6 @@ void main() {
     /// pocket. It degrades to something safe instead.
     test('an unrecognised status falls back rather than throwing', () {
       expect(loanFromApi({'status': 'SOMETHING_NEW'}).status, LoanStatus.pending);
-      expect(planFromApi({'status': 'SOMETHING_NEW'}).status, SavingsStatus.active);
       expect(notificationFromApi({'kind': 'SOMETHING_NEW'}).kind, NotifyKind.general);
     });
 
@@ -98,9 +80,7 @@ void main() {
     test('an empty object produces a usable record, not an exception', () {
       expect(() => transactionFromApi({}), returnsNormally);
       expect(() => loanFromApi({}), returnsNormally);
-      expect(() => planFromApi({}), returnsNormally);
       expect(() => userFromApi({}), returnsNormally);
-      expect(() => circleFromApi({}), returnsNormally);
       expect(() => notificationFromApi({}), returnsNormally);
     });
 
@@ -164,16 +144,14 @@ void main() {
     test('wallet totals are read from the server, not recomputed', () {
       final wallet = WalletSnapshot.fromApi({
         'balance': 125000.75,
-        'totalSaved': 500000,
         'totalOwed': 90000,
-        'netWorth': 625000.75,
-        'totalInterestEarned': 42500,
+        'netWorth': 125000.75,
         'pendingWithdrawals': 15000,
         'customerRef': 'K9-A1B2C3',
       });
 
       expect(wallet.balance, 125000.75);
-      expect(wallet.netWorth, 625000.75);
+      expect(wallet.netWorth, 125000.75);
       expect(wallet.pendingWithdrawals, 15000.0);
       expect(wallet.customerRef, 'K9-A1B2C3');
     });
@@ -181,7 +159,7 @@ void main() {
 
   group('Terminal states are not open', () {
     /// A written-off loan must not sit in the customer's list of things to
-    /// repay, nor be added into what they owe — even though the debt itself has
+    /// repay, nor be added into what they owe, even though the debt itself has
     /// not been forgiven.
     test('a written-off loan is closed', () {
       final loan = loanFromApi({'status': 'WRITTEN_OFF', 'principal': 300000});
@@ -193,15 +171,6 @@ void main() {
       expect(loanFromApi({'status': 'CANCELLED'}).isOpen, isFalse);
     });
 
-    /// Released early by an administrator is not the same as broken by the
-    /// customer: one carries a forfeited bonus, the other does not.
-    test('a compassionately released plan is distinct from a broken one', () {
-      final released =
-          planFromApi({'status': 'RELEASED_ON_COMPASSIONATE_GROUNDS'});
-      expect(released.status, isNot(SavingsStatus.broken));
-      expect(released.status.label, 'Released early');
-      expect(released.isOpen, isFalse);
-    });
   });
 
   group('Paging', () {
@@ -244,18 +213,15 @@ void main() {
 
   group('The panel reads the book', () {
     /// The panel used to total the book itself, by adding up a page of
-    /// customer rows — which carry a wallet balance and nothing else. Every
+    /// customer rows, which carry a wallet balance and nothing else. Every
     /// lending figure it showed was therefore zero, whatever had been lent,
     /// and refreshing could not fix it. These read the server's own count.
     test('the overview carries the book-wide totals', () {
       final book = platformBookFromApi({
         'customerFundsHeld': 12500,
         'book': {
-          'totalSaved': 400000,
           'totalLent': 900000,
-          'totalInterestPaid': 30136.99,
           'totalOverdue': 280000,
-          'activePlans': 3,
           'activeLoans': 2,
           'overdueLoans': 1,
           'repaidLoans': 4,
@@ -266,22 +232,10 @@ void main() {
       expect(book.customers, 6);
       expect(book.fundsHeld, 12500);
       expect(book.lent, 900000);
-      expect(book.saved, 400000);
-      expect(book.interestPaid, closeTo(30136.99, 0.001));
       expect(book.overdue, 280000);
       expect(book.activeLoans, 2);
       expect(book.overdueLoans, 1);
       expect(book.repaidLoans, 4);
-    });
-
-    /// Two interest figures, opposite sides of the rate card. Reading one for
-    /// the other would show what savings cost as what lending earns.
-    test('the two interest figures are kept apart', () {
-      final book = platformBookFromApi({
-        'book': {'totalInterestPaid': 30136.99, 'totalInterestCharged': 150000},
-      });
-      expect(book.interestPaid, closeTo(30136.99, 0.001));
-      expect(book.interestCharged, 150000);
     });
 
     /// A management fee is not interest, and reads as its own figure.

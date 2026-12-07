@@ -289,7 +289,7 @@ class _RemoveDialogState extends State<_RemoveDialog> {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'For abuse only — a phone number, an insult, somebody else\'s '
+            'For abuse only, a phone number, an insult, somebody else\'s '
             'name. An unflattering review is not a reason, and the reason '
             'you give here goes on the audit log.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),

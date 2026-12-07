@@ -59,7 +59,7 @@ class WithdrawalRequest {
   final String payoutFailure;
   final DateTime? paidOutAt;
 
-  /// `PAYSTACK` or `MANUAL` — how an approved payout was sent.
+  /// `PAYSTACK` or `MANUAL`, how an approved payout was sent.
   final String payoutProvider;
 
   /// The bank's or Paystack's reference for the transfer.

@@ -68,7 +68,7 @@ class DepositClaim {
   /// A signed, expiring link to the receipt held by the server.
   ///
   /// This is what an admin actually opens. It carries its own signature and
-  /// still requires a live panel session, so it is not a way around anything —
+  /// still requires a live panel session, so it is not a way around anything,
   /// it is the only route to a receipt that was uploaded rather than attached
   /// on this handset.
   final String receiptUrl;
@@ -85,7 +85,7 @@ class DepositClaim {
   /// Whether there is a receipt to look at, wherever it lives.
   ///
   /// This read only the local path once, which meant a claim from the server
-  /// always answered no — and the panel told the admin no receipt had been
+  /// always answered no, and the panel told the admin no receipt had been
   /// attached to a claim that could not have been submitted without one.
   bool get hasReceipt => receiptPath.isNotEmpty || receiptUrl.isNotEmpty;
   bool get isLoanRepayment => purpose == DepositPurpose.loanRepayment;

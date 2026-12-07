@@ -84,7 +84,7 @@ class ThousandsFormatter extends TextInputFormatter {
   }
 }
 
-/// A lock period in the unit customers actually choose it in — days — with
+/// A lock period in the unit customers actually choose it in, days, with
 /// the human equivalent in brackets, so "171 days" also reads as
 /// "(5 months, 3 weeks)" and "1,825 days" as "(5 years)".
 ///

@@ -102,7 +102,7 @@ void main() {
       expect(user.hasPayoutAccount, isFalse);
     });
 
-    test('sign-up verifies the email only — there is no SMS step', () {
+    test('sign-up verifies the email only, there is no SMS step', () {
       final flow = File('lib/features/auth/signup/signup_flow.dart')
           .readAsStringSync();
       expect(flow.contains('phone-otp'), isFalse);
@@ -201,7 +201,7 @@ void main() {
   });
 
   group('Dashboard balance card', () {
-    test('the card shows what the customer has earned, not a score', () {
+    test('the card shows no score', () {
       final card = File('lib/features/dashboard/balance_card.dart')
           .readAsStringSync();
 
@@ -210,15 +210,11 @@ void main() {
       expect(card.contains('creditScore'), isFalse);
       expect(card.contains('creditBand'), isFalse);
 
-      // What is there is money the customer has actually been paid.
-      expect(card.contains('Earned so far'), isTrue);
-      expect(card.contains('totalInterestEarned'), isTrue);
-
       // And it honours the hide-balances toggle, like every other figure.
       expect(
-        RegExp(r"hidden[\s\S]{0,80}totalInterestEarned").hasMatch(card),
+        RegExp(r"hidden[\s\S]{0,80}netWorth").hasMatch(card),
         isTrue,
-        reason: 'earnings must be masked when balances are hidden',
+        reason: 'figures must be masked when balances are hidden',
       );
 
       // Nor may the screens that used to carry it.
@@ -261,7 +257,7 @@ void main() {
     );
     await tester.tap(find.text('Continue'));
     await tester.pump();
-    // No callback to assert on — the test passes by not throwing.
+    // No callback to assert on, the test passes by not throwing.
     expect(find.text('Continue'), findsOneWidget);
   });
 

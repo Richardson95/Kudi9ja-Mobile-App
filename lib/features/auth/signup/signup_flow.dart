@@ -28,7 +28,7 @@ import 'steps/review_step.dart';
 /// The full account-opening journey. Each screen must pass before the next
 /// unlocks.
 ///
-/// Only the email address is verified with a one-time code — there is no SMS
+/// Only the email address is verified with a one-time code, there is no SMS
 /// step. The phone number is collected so we can reach a customer, not as a
 /// second factor.
 class SignupFlow extends StatefulWidget {
@@ -70,7 +70,7 @@ class _SignupFlowState extends State<SignupFlow> {
   /// Each step is validated by the server as it is completed rather than all at
   /// the end. An email already in use is refused on the screen that asked for
   /// it, instead of after the customer has also typed a BVN, a bank account and
-  /// three different codes — and been sent back to the beginning.
+  /// three different codes, and been sent back to the beginning.
   Future<void> _advance() async {
     if (_working) return;
 
@@ -170,7 +170,7 @@ class _SignupFlowState extends State<SignupFlow> {
         case 8:
           // The review step submits nothing on its own. Accepting the documents
           // is part of creating the account, so it travels with the call that
-          // creates it — see _finish.
+          // creates it, see _finish.
           break;
       }
       return null;
@@ -259,7 +259,7 @@ class _SignupFlowState extends State<SignupFlow> {
   /// Checks the emailed code with the server.
   ///
   /// Null when the app is offline, which leaves [OtpStep] checking the code it
-  /// issued itself — the old behaviour, kept for the tests.
+  /// issued itself, the old behaviour, kept for the tests.
   Future<String?> _verifyEmailCode(String code) {
     final api = context.read<AppState>().api;
     final draftId = _draft.draftId;
@@ -297,7 +297,7 @@ class _SignupFlowState extends State<SignupFlow> {
     //
     // The instance sleeps after fifteen idle minutes and takes the better part
     // of a minute to come back. Left alone, that whole wait lands on the first
-    // Continue — the customer fills in five fields, taps once, and watches
+    // Continue, the customer fills in five fields, taps once, and watches
     // nothing happen. Asking for something cheap now means the instance is
     // usually up by the time it is actually needed.
     unawaited(context.read<AppState>().warmUp());
@@ -344,7 +344,7 @@ class _SignupFlowState extends State<SignupFlow> {
                         },
                         draft: _draft,
                         // Absent offline, which leaves OtpStep checking the
-                        // code it issued itself — the old behaviour.
+                        // code it issued itself, the old behaviour.
                         onVerify: _online ? _verifyEmailCode : null,
                         onResend: _online ? _resendEmailCode : null,
                       ),

@@ -29,8 +29,8 @@ class _Kudi9jaAppState extends State<Kudi9jaApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Today's rates, before anybody signs in — the calculators and the
-    // agreements quote them — while the splash is still up.
+    // Today's rates, before anybody signs in, the calculators and the
+    // agreements quote them, while the splash is still up.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(context.read<AppState>().loadPublicSettings());
     });
@@ -63,7 +63,7 @@ class _Kudi9jaAppState extends State<Kudi9jaApp> with WidgetsBindingObserver {
                 Duration(minutes: settings.lockTimeoutMinutes)) {
           app.lock();
         } else if (app.stage == AuthStage.unlocked) {
-          // Back within the idle window, so no passcode — but the world moved
+          // Back within the idle window, so no passcode, but the world moved
           // while the app was away. An admin may have confirmed a payment, a
           // plan may have matured. Coming back to figures from two minutes ago
           // is how a customer decides the balance is wrong.
@@ -92,7 +92,7 @@ class _Kudi9jaAppState extends State<Kudi9jaApp> with WidgetsBindingObserver {
       darkTheme: AppTheme.dark,
       themeMode: mode.material,
       // Both themes are built above, and each build applies its palette
-      // globally as a side effect — so the last one built would win. Pin the
+      // globally as a side effect, so the last one built would win. Pin the
       // palette to whichever theme is actually being painted.
       builder: (context, child) {
         applyPalette(
@@ -107,8 +107,8 @@ class _Kudi9jaAppState extends State<Kudi9jaApp> with WidgetsBindingObserver {
           // them were right, only the whole was big.
           //
           // This replaces MediaQuery.withNoTextScaling, which pinned the scale
-          // at 1.0. It still ignores the platform setting — deliberately, as
-          // before — it just settles on a smaller number.
+          // at 1.0. It still ignores the platform setting, deliberately, as
+          // before, it just settles on a smaller number.
           data: MediaQuery.of(context).copyWith(
             textScaler: const TextScaler.linear(_textScale),
           ),
@@ -150,7 +150,7 @@ class _Gate extends StatelessWidget {
   }
 }
 
-/// Shared page transition — a soft slide used by every push in the app.
+/// Shared page transition, a soft slide used by every push in the app.
 Route<T> slideRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: const Duration(milliseconds: 320),
   reverseTransitionDuration: const Duration(milliseconds: 260),

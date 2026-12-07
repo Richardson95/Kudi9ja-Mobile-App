@@ -274,7 +274,7 @@ class LoanDetailScreen extends StatelessWidget {
   }
 
   /// Clears the whole loan from the wallet. It costs exactly what is still
-  /// owed, interest included — paying early earns no discount, and the
+  /// owed, interest included, paying early earns no discount, and the
   /// screen says so before the PIN rather than after.
   Future<void> _payOffEarly(BuildContext context, Loan loan) async {
     final app = context.read<AppState>();
@@ -286,7 +286,7 @@ class LoanDetailScreen extends StatelessWidget {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Pay off the whole loan'),
           content: Text(
-            'Clearing it needs ${due.asNaira} — everything still owed, interest '
+            'Clearing it needs ${due.asNaira}, everything still owed, interest '
             'included. Your wallet holds ${app.balance.asNaira}. Pay the rest '
             'with Paystack instead?',
           ),
@@ -484,7 +484,7 @@ class _OverdueNote extends StatelessWidget {
           child: Text(
             'This loan is overdue. Pay what is due as soon as you can. If '
             'something has changed, tell your loan officer or write to us from '
-            'Help & complaints — we would rather agree a plan.',
+            'Help & complaints, we would rather agree a plan.',
             style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary),
           ),
         ),
@@ -717,7 +717,7 @@ class _PayNote extends StatelessWidget {
         Expanded(
           child: Text(
             'Pay by card, bank transfer or USSD through Paystack. It comes off '
-            'what you owe the moment Paystack confirms it — no receipt, no '
+            'what you owe the moment Paystack confirms it, no receipt, no '
             'waiting.',
             style: TextStyle(
               fontSize: 11.5,

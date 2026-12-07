@@ -276,7 +276,7 @@ class _GroupSheetState extends State<_GroupSheet> {
           children: [
             Text(widget.group == null ? 'Open a group' : 'Edit the group', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: AppSpacing.lg),
-            KField(label: 'Name — the market it is in, say', controller: _name, onChanged: (_) => setState(() {})),
+            KField(label: 'Name, the market it is in, say', controller: _name, onChanged: (_) => setState(() {})),
             const SizedBox(height: AppSpacing.md),
             KField(label: 'Area (optional)', controller: _area),
             const SizedBox(height: AppSpacing.md),

@@ -27,7 +27,7 @@ const kDocumentLabels = [
   'Other',
 ];
 
-/// A repayment taken outside the app — cash at the shop, a transfer straight
+/// A repayment taken outside the app, cash at the shop, a transfer straight
 /// to the company account. Payments through Paystack are applied by
 /// themselves and never need this. Returns the entry, or null if cancelled.
 Future<RepaymentEntry?> askForRepayment(
@@ -348,7 +348,7 @@ Future<bool> confirmAction(
 
 /// Who looks after a borrower: at least one officer, one of them leading.
 ///
-/// For a customer with an account, or — before they sign up — for the paper
+/// For a customer with an account, or, before they sign up, for the paper
 /// loan they will be found by.
 class OfficersPanel extends StatefulWidget {
   const OfficersPanel({super.key, this.customerId, this.importId, this.canEdit = true})

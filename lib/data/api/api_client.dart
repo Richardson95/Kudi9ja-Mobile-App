@@ -49,7 +49,7 @@ class ApiClient {
   static const _timeout = Duration(seconds: 60);
 
   /// Serialises refreshes. Without this, six screens loading at once on a cold
-  /// start each notice the expired token and fire their own refresh — and since
+  /// start each notice the expired token and fire their own refresh, and since
   /// the server rotates the refresh token on use, five of them present a token
   /// that has already been spent and the session is destroyed.
   Future<void>? _refreshing;
@@ -86,7 +86,7 @@ class ApiClient {
   Future<dynamic> delete(String path, {Object? body}) =>
       _send('DELETE', path, body: body);
 
-  /// A multipart upload — used for the pay-in receipt, which is the only place
+  /// A multipart upload, used for the pay-in receipt, which is the only place
   /// the app sends a file.
   Future<dynamic> upload(
     String path, {
@@ -120,8 +120,8 @@ class ApiClient {
 
   /// A multipart upload carrying several files and a JSON part.
   ///
-  /// A loan application is four files — a bank statement and three photographs
-  /// of the business — alongside a form with a guarantor nested in it. The
+  /// A loan application is four files, a bank statement and three photographs
+  /// of the business, alongside a form with a guarantor nested in it. The
   /// form goes as one `application/json` part rather than as loose fields:
   /// flattening a repeated structure into `guarantor1Bvn`, `guarantor2Bvn`
   /// turns the shape into a naming convention both sides have to remember.
@@ -166,8 +166,8 @@ class ApiClient {
     return _withRefresh(attempt);
   }
 
-  /// Fetches a file with the session — a support attachment, a document on a
-  /// loan — and returns its bytes and type.
+  /// Fetches a file with the session, a support attachment, a document on a
+  /// loan, and returns its bytes and type.
   ///
   /// These are never public links: a photo of somebody's bank app is their
   /// account. The server wants the bearer as well as the path, so they cannot
@@ -298,14 +298,14 @@ class ApiClient {
 
   /// Runs an attempt, and tries once more if the server was not ready.
   ///
-  /// A sleeping instance does not refuse a request politely — it produces a
+  /// A sleeping instance does not refuse a request politely, it produces a
   /// timeout, a dropped connection, or the hosting proxy's own 502/503 while
   /// the container starts. All three are indistinguishable from being offline
   /// to the code that reads them, and all three are cured by asking again a
   /// moment later.
   ///
-  /// Only once, and only for those. A refusal from the application itself —
-  /// a wrong password, insufficient funds — is an answer, and asking again
+  /// Only once, and only for those. A refusal from the application itself,
+  /// a wrong password, insufficient funds, is an answer, and asking again
   /// would get the same answer more slowly.
   ///
   /// Safe for money, because every money-moving request carries an idempotency
@@ -335,7 +335,7 @@ class ApiClient {
   /// saying anything at all.
   ///
   /// Checked on the body as well as the status, because the application does
-  /// legitimately return 503 for maintenance mode — and that one is a real
+  /// legitimately return 503 for maintenance mode, and that one is a real
   /// answer, in the usual envelope, which must reach the customer rather than
   /// being retried behind their back.
   static bool _serverNotReady(http.Response response) {
@@ -395,7 +395,7 @@ class ApiClient {
       throw ApiException.offline(NetworkFailure.unreachable, e.message);
     } on http.ClientException catch (e) {
       // Was missing, so a connection that died on the attempt after a refresh
-      // escaped as a raw ClientException instead of an ApiException — and every
+      // escaped as a raw ClientException instead of an ApiException, and every
       // caller in the app catches ApiException.
       throw ApiException.offline(NetworkFailure.dropped, e.message);
     }
@@ -406,7 +406,7 @@ class ApiClient {
   /// Returns whether there is a usable session afterwards. Concurrent callers
   /// all wait on the same in-flight refresh rather than starting their own,
   /// because the server rotates the refresh token and a second use of a spent
-  /// one is treated as theft — it destroys the whole session.
+  /// one is treated as theft, it destroys the whole session.
   Future<bool> _refreshSession() {
     final running = _refreshing;
     if (running != null) return running.then((_) => _tokens.hasSession);
@@ -430,7 +430,7 @@ class ApiClient {
           )
           .timeout(_timeout);
     } catch (_) {
-      // Offline. The session may still be perfectly good, so it is left alone —
+      // Offline. The session may still be perfectly good, so it is left alone,
       // signing the customer out because their train went into a tunnel would
       // lose their place for no reason.
       return;
@@ -503,8 +503,8 @@ class ApiClient {
       body = jsonDecode(utf8.decode(response.bodyBytes));
     } catch (_) {
       // Not JSON. Almost always an infrastructure page rather than the
-      // application — a proxy's 502, or Render's own error while the service
-      // wakes — so it is reported as unreachable rather than as a server bug.
+      // application, a proxy's 502, or Render's own error while the service
+      // wakes, so it is reported as unreachable rather than as a server bug.
       if (ok) return null;
       throw ApiException.offline(
           NetworkFailure.notTheApp, 'server returned ${response.statusCode}');
@@ -572,7 +572,7 @@ class ServerEvent {
 
 /// One file on its way up, named by the form field it belongs to.
 ///
-/// Several parts can share a field name — the three business photographs all
+/// Several parts can share a field name, the three business photographs all
 /// arrive as `businessPhotos`, which is how a list of files is sent.
 class UploadPart {
   const UploadPart({

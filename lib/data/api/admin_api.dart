@@ -85,9 +85,6 @@ class AdminApi {
         adminWithdrawalFromApi,
       );
 
-  Future<List<SavingsPlan>> customerPlans(String id) async =>
-      plansFromApi(await _client.get('/admin/customers/$id/plans'));
-
   Future<List<Loan>> customerLoans(String id) async =>
       loansFromApi(await _client.get('/admin/customers/$id/loans'));
 
@@ -171,7 +168,7 @@ class AdminApi {
   /// A signed, expiring link to the receipt.
   ///
   /// Minted per view rather than stored, and every view is written to the audit
-  /// log — a receipt carries a customer's name and bank details, and the
+  /// log, a receipt carries a customer's name and bank details, and the
   /// Privacy Policy commits to being able to say who looked at one.
   Future<String?> receiptUrl(String claimId) async {
     final body = _obj(await _client.post('/admin/payins/$claimId/receipt'));
@@ -198,7 +195,7 @@ class AdminApi {
 
   /// One application in full, with signed links to every document on it.
   ///
-  /// The links expire, and opening one is written to the audit log — a bank
+  /// The links expire, and opening one is written to the audit log, a bank
   /// statement says more about somebody than anything else they send us.
   Future<LoanApplication> loanApplication(String id) async =>
       loanApplicationFromApi(
@@ -252,7 +249,7 @@ class AdminApi {
         body: {if (note != null) 'note': note},
       )));
 
-  /// Refuses a claim. The reason is required — it is what the customer is told,
+  /// Refuses a claim. The reason is required, it is what the customer is told,
   /// and "rejected" on its own leaves them with nothing to act on.
   Future<DepositClaim> rejectPayIn(String claimId, {required String note}) async =>
       adminClaimFromApi(_obj(await _client.post(
@@ -299,8 +296,8 @@ class AdminApi {
   /// Approves a withdrawal. With Paystack on, the server sends the transfer.
   ///
   /// [paidByHand] records a transfer an admin already made from the company
-  /// account instead: Paystack is not called, and [payoutReference] — the
-  /// bank's own reference for that transfer, required then — is what ties the
+  /// account instead: Paystack is not called, and [payoutReference], the
+  /// bank's own reference for that transfer, required then, is what ties the
   /// record to the statement if it is ever queried.
   Future<WithdrawalRequest> approveWithdrawal(
     String id, {
@@ -361,8 +358,8 @@ class AdminApi {
 
   /// Enters a loan written outside the app, with the borrower's file.
   ///
-  /// Opens an account for the borrower on the spot — waiting for them to
-  /// activate it by signing up with the BVN — or, with `customerId`, puts the
+  /// Opens an account for the borrower on the spot, waiting for them to
+  /// activate it by signing up with the BVN, or, with `customerId`, puts the
   /// loan on an account that already exists.
   Future<ImportedLoan> importLoan(Map<String, dynamic> input) async =>
       ImportedLoan.fromApi(_obj(await _client.post('/admin/loans/imports',
@@ -692,7 +689,7 @@ class AdminApi {
       _client.post('/admin/loans/$loanId/remind',
           body: {if (note != null) 'note': note});
 
-  /// Writes a loan off. The reason is required and permanent — it is the record
+  /// Writes a loan off. The reason is required and permanent, it is the record
   /// of why the business stopped expecting this money.
   Future<void> writeOffLoan(String loanId, {required String note}) =>
       _client.post('/admin/loans/$loanId/writeoff', body: {'note': note});

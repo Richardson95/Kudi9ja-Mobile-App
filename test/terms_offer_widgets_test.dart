@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Paid out'), findsOneWidget);
     // Unchanged from what was already offered, so there is nothing to send.
     expect(
-      find.text('Change at least one of the four to send an offer.'),
+      find.text('Change at least one of the five to send an offer.'),
       findsOneWidget,
     );
   });

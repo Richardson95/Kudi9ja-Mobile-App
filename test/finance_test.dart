@@ -4,112 +4,6 @@ import 'package:kudi9ja/data/models/models.dart';
 import 'package:kudi9ja/data/models/platform_settings.dart';
 
 void main() {
-  group('Savings — 17% paid upfront', () {
-    test('a full year on 100k pays exactly 17,000', () {
-      expect(Finance.savingsInterest(100000, 365), closeTo(17000, 0.001));
-      expect(Finance.effectiveYieldPct(365), closeTo(17, 0.001));
-    });
-
-    test('the 30-day minimum pays the rate pro-rated by day', () {
-      // 17% x 30/365
-      expect(Finance.savingsInterest(120000, 30), closeTo(1676.712, 0.001));
-      expect(Finance.effectiveYieldPct(30), closeTo(1.397, 0.001));
-    });
-
-    test('an odd number of days is priced exactly, not rounded to a month', () {
-      // The case that made this a day-based product: 171 days.
-      expect(Finance.savingsInterest(100000, 171), closeTo(7964.384, 0.001));
-      expect(Finance.effectiveYieldPct(171), closeTo(7.964, 0.001));
-
-      // And a day either side really does differ.
-      expect(
-        Finance.savingsInterest(100000, 172),
-        greaterThan(Finance.savingsInterest(100000, 171)),
-      );
-    });
-
-    test('the return grows evenly with every extra day', () {
-      final perDay = Finance.savingsInterest(100000, 1);
-      for (final days in [30, 171, 365, 1000, 1825]) {
-        expect(
-          Finance.savingsInterest(100000, days),
-          closeTo(perDay * days, 0.001),
-          reason: 'day $days should be exactly $days times one day',
-        );
-      }
-    });
-
-    test('the five-year maximum pays 85% of principal', () {
-      expect(Finance.savingsInterest(100000, 1825), closeTo(85000, 0.001));
-      expect(Finance.effectiveYieldPct(1825), closeTo(85, 0.001));
-    });
-
-    test('a savings month is 30 days, so 6 months is 180', () {
-      expect(Finance.targetDays(3), 90);
-      expect(Finance.targetDays(6), 180);
-      expect(Finance.targetDays(12), 360);
-    });
-
-    test('splits a goal into the right daily amount', () {
-      // The worked example: 100,000 over 6 months daily.
-      final perDay = Finance.targetPerDeposit(
-        100000,
-        AutoFrequency.daily,
-        6,
-      );
-      expect(perDay, closeTo(555.56, 0.01));
-      // The deposits add back up to the goal.
-      final runs = Finance.targetRuns(AutoFrequency.daily, 6);
-      expect(runs, 180);
-      expect(perDay * runs, closeTo(100000, 0.01));
-    });
-
-    test('splits a goal into the right weekly amount', () {
-      final runs = Finance.targetRuns(AutoFrequency.weekly, 6);
-      expect(runs, 25); // 180 days / 7, whole weeks only
-      final perWeek = Finance.targetPerDeposit(
-        100000,
-        AutoFrequency.weekly,
-        6,
-      );
-      expect(perWeek, closeTo(4000, 0.01));
-      expect(perWeek * runs, closeTo(100000, 0.01));
-    });
-
-    test('the bonus rate steps up with the term', () {
-      expect(Finance.targetRateFor(3), 0.025);
-      expect(Finance.targetRateFor(5), 0.025);
-      expect(Finance.targetRateFor(6), 0.05);
-      expect(Finance.targetRateFor(11), 0.05);
-      expect(Finance.targetRateFor(12), 0.10);
-      expect(Finance.targetRateFor(60), 0.10);
-    });
-
-    test('the published tier rates are 2.5, 5 and 10 percent', () {
-      expect(AppConfig.targetRateShort, 0.025);
-      expect(AppConfig.targetRateMedium, 0.05);
-      expect(AppConfig.targetRateLong, 0.10);
-      expect(AppConfig.targetTierMedium, 6);
-      expect(AppConfig.targetTierLong, 12);
-    });
-
-    test('bonus is the tier rate applied to what was saved', () {
-      expect(Finance.targetBonus(100000, 3), closeTo(2500, 0.001));
-      expect(Finance.targetBonus(100000, 6), closeTo(5000, 0.001));
-      expect(Finance.targetBonus(100000, 12), closeTo(10000, 0.001));
-      expect(Finance.targetBonus(100000, 24), closeTo(10000, 0.001));
-    });
-
-    test('Target Savings runs for at least 3 months', () {
-      expect(AppConfig.minTargetMonths, 3);
-    });
-
-    test('lock bounds match the product rules', () {
-      expect(AppConfig.minLockDays, 30);
-      expect(AppConfig.maxLockDays, 1825);
-      expect(AppConfig.savingsAnnualRate, 0.17);
-    });
-  });
 
   group('Lending', () {
     test('the ceiling is 5,000,000 naira', () {
@@ -280,7 +174,7 @@ void main() {
 
     test('the plan matches the server’s worked example', () {
       // ₦125,000 over 12 weeks at 2% is ₦10,417 + ₦209 a week, the last
-      // ₦10,413 + ₦209 — the example on Finance.instalmentPlan.
+      // ₦10,413 + ₦209, the example on Finance.instalmentPlan.
       final plan = Finance.instalmentPlan(125000, 12, 0.02);
       expect(plan.length, 12);
       expect(plan.first.base, 10417);
@@ -346,14 +240,14 @@ void main() {
 
     test('is 5,000 at the 250,000 threshold under either rule', () {
       // The flat fee and the 2% rule agree exactly here, so the curve
-      // is continuous — no jump at the boundary.
+      // is continuous, no jump at the boundary.
       expect(Finance.processingFee(250000), 5000);
       expect(250000 * AppConfig.loanProcessingFeeRate, 5000);
       expect(Finance.netDisbursed(250000), 245000);
     });
 
     test('switches to 2% the moment the threshold is passed', () {
-      // 250,001 is already above it — there is no grace band.
+      // 250,001 is already above it, there is no grace band.
       expect(Finance.processingFee(250001), closeTo(5000.02, 0.0001));
       expect(Finance.processingFee(600000), 12000);
       expect(Finance.processingFee(1000000), 20000);
@@ -362,7 +256,7 @@ void main() {
 
     test('the 2% is of the whole amount, never of the excess', () {
       // The excess reading would make a 1,000,000 loan cost 15,000 instead
-      // of what it actually costs — so this is worth pinning down.
+      // of what it actually costs, so this is worth pinning down.
       expect(Finance.processingFee(1000000), 20000);
       expect(
         Finance.processingFee(1000000),
@@ -481,22 +375,4 @@ void main() {
     });
   });
 
-  group('SavingsPlan model', () {
-    test('total value is principal plus the interest already paid', () {
-      final now = DateTime.now();
-      final plan = SavingsPlan(
-        id: 'p1',
-        title: 'Rent',
-        principal: 300000,
-        lockDays: 365,
-        interestPaid: Finance.savingsInterest(300000, 365),
-        startDate: now,
-        maturityDate: Finance.addMonths(now, 12),
-      );
-      expect(plan.interestPaid, closeTo(51000, 0.001));
-      expect(plan.totalValue, closeTo(351000, 0.001));
-      expect(plan.isMature, isFalse);
-      expect(plan.progress, lessThan(0.01));
-    });
-  });
 }

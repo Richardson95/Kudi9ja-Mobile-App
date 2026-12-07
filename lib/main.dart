@@ -38,14 +38,14 @@ Future<void> main() async {
   late final AppState state;
   final api = Kudi9jaApi(ApiClient(
     tokens: tokens,
-    // Fires when the refresh token is refused — expired, rotated away, or
+    // Fires when the refresh token is refused, expired, rotated away, or
     // signed out from another device. The customer has to sign in again, and
     // the app should say so rather than failing every request in silence.
     onSessionLost: () => state.handleSessionLost(),
   ));
 
   // Push is optional. A build without Firebase configured, a customer who
-  // declines permission, a device without Play Services — all normal, and all
+  // declines permission, a device without Play Services, all normal, and all
   // leave the app working: notifications are written on the server regardless
   // and appear the moment Kudi9ja is opened.
   final push = PushService(api);

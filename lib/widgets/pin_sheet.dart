@@ -13,7 +13,7 @@ import 'primitives.dart';
 /// Returns the PIN the customer entered, or null if they backed out.
 ///
 /// It deliberately does **not** check the PIN. The server does, as part of the
-/// operation itself — every money endpoint takes the PIN in the same request
+/// operation itself, every money endpoint takes the PIN in the same request
 /// that moves the money. Checking here as well would be theatre: the hash is on
 /// the device, anyone running a modified build skips the check entirely, and a
 /// failed-attempt counter kept on the phone is reset by reinstalling the app.
@@ -22,7 +22,7 @@ import 'primitives.dart';
 /// "money moved", which is the window an attacker with the unlocked phone wants.
 ///
 /// The cost is that a wrong PIN is reported after a round trip rather than
-/// instantly. That is the honest trade — immediate feedback from a check that
+/// instantly. That is the honest trade, immediate feedback from a check that
 /// proves nothing is not worth keeping.
 Future<String?> confirmWithPin(
   BuildContext context, {

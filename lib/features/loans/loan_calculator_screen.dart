@@ -13,7 +13,7 @@ import 'tenure_slider.dart';
 import 'loan_request_screen.dart';
 import '../../data/models/platform_settings.dart';
 
-/// Model a loan before committing to one — full schedule, no application.
+/// Model a loan before committing to one, full schedule, no application.
 class LoanCalculatorScreen extends StatefulWidget {
   const LoanCalculatorScreen({super.key});
 
@@ -36,7 +36,7 @@ class _LoanCalculatorScreenState extends State<LoanCalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // This customer's own terms — a member of a loan group is priced on the
+    // This customer's own terms, a member of a loan group is priced on the
     // group's.
     final terms = context.watch<AppState>().lendingTerms;
     if (!terms.allows(_frequency) && terms.frequencies.isNotEmpty) {

@@ -30,7 +30,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   late PlatformSettings _draft = settings;
 
   /// The settings the draft was taken from. While nothing has been edited,
-  /// a fresher copy from the server replaces both — the screen must not
+  /// a fresher copy from the server replaces both, the screen must not
   /// open on figures the server has since moved past.
   late PlatformSettings _base = settings;
   bool _saving = false;
@@ -52,15 +52,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   }
 
   bool get _dirty =>
-      _draft.savingsAnnualRate != settings.savingsAnnualRate ||
-      _draft.minLockDays != settings.minLockDays ||
-      _draft.maxLockDays != settings.maxLockDays ||
-      _draft.daysPerYear != settings.daysPerYear ||
-      _draft.minSavingsAmount != settings.minSavingsAmount ||
-      _draft.targetRateShort != settings.targetRateShort ||
-      _draft.targetRateMedium != settings.targetRateMedium ||
-      _draft.targetRateLong != settings.targetRateLong ||
-      _draft.minTargetMonths != settings.minTargetMonths ||
       _draft.minLoanAmount != settings.minLoanAmount ||
       _draft.maxLoanAmount != settings.maxLoanAmount ||
       !_draft.sameLoanRatesAs(settings) ||
@@ -68,17 +59,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       _draft.flatProcessingFee != settings.flatProcessingFee ||
       _draft.processingFeeThreshold != settings.processingFeeThreshold ||
       _draft.loanProcessingFeeRate != settings.loanProcessingFeeRate ||
-      _draft.savingsEnabled != settings.savingsEnabled ||
       _draft.lendingEnabled != settings.lendingEnabled ||
-      _draft.thriftEnabled != settings.thriftEnabled ||
       _draft.maintenanceMode != settings.maintenanceMode ||
       _draft.companyAccountName != settings.companyAccountName ||
       _draft.companyAccountNumber != settings.companyAccountNumber ||
       _draft.companyBank != settings.companyBank ||
-      _draft.maxSavingsAmount != settings.maxSavingsAmount ||
-      _draft.targetTierMedium != settings.targetTierMedium ||
-      _draft.targetTierLong != settings.targetTierLong ||
-      _draft.daysPerSavingsMonth != settings.daysPerSavingsMonth ||
       _draft.loanRepaymentFeeRate != settings.loanRepaymentFeeRate ||
       _draft.loanWeeklyAllowed != settings.loanWeeklyAllowed ||
       _draft.loanMonthlyAllowed != settings.loanMonthlyAllowed ||
@@ -87,63 +72,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       _draft.lockTimeoutMinutes != settings.lockTimeoutMinutes ||
       _draft.minDepositAmount != settings.minDepositAmount ||
       _draft.minWithdrawalAmount != settings.minWithdrawalAmount ||
-      _draft.minCircleContribution != settings.minCircleContribution ||
-      _draft.minCircleMembers != settings.minCircleMembers ||
-      _draft.maxCircleMembers != settings.maxCircleMembers ||
       _draft.otpResendSeconds != settings.otpResendSeconds;
 
-  /// Human-readable list of what this save will change — goes to the audit log.
+  /// Human-readable list of what this save will change, goes to the audit log.
   List<String> get _changes {
     final out = <String>[];
     void cmp(String label, Object before, Object after) {
       if (before != after) out.add('$label: $before → $after');
     }
 
-    cmp(
-      'Savings rate',
-      '${settings.savingsRatePct.toStringAsFixed(2)}%',
-      '${_draft.savingsRatePct.toStringAsFixed(2)}%',
-    );
-    cmp(
-      'Min lock',
-      '${settings.minLockDays}d',
-      '${_draft.minLockDays}d',
-    );
-    cmp(
-      'Max lock',
-      '${settings.maxLockDays}d',
-      '${_draft.maxLockDays}d',
-    );
-    cmp(
-      'Days per year',
-      '${settings.daysPerYear}',
-      '${_draft.daysPerYear}',
-    );
-    cmp(
-      'Min savings',
-      settings.minSavingsAmount.asNairaFlat,
-      _draft.minSavingsAmount.asNairaFlat,
-    );
-    cmp(
-      'Target bonus 3-5m',
-      '${settings.targetShortPct.toStringAsFixed(2)}%',
-      '${_draft.targetShortPct.toStringAsFixed(2)}%',
-    );
-    cmp(
-      'Target bonus 6-11m',
-      '${settings.targetMediumPct.toStringAsFixed(2)}%',
-      '${_draft.targetMediumPct.toStringAsFixed(2)}%',
-    );
-    cmp(
-      'Target bonus 12m+',
-      '${settings.targetLongPct.toStringAsFixed(2)}%',
-      '${_draft.targetLongPct.toStringAsFixed(2)}%',
-    );
-    cmp(
-      'Target minimum',
-      '${settings.minTargetMonths}m',
-      '${_draft.minTargetMonths}m',
-    );
     cmp(
       'Min loan',
       settings.minLoanAmount.asNairaFlat,
@@ -183,9 +120,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       '${settings.feeRatePct.toStringAsFixed(2)}%',
       '${_draft.feeRatePct.toStringAsFixed(2)}%',
     );
-    cmp('Savings', settings.savingsEnabled, _draft.savingsEnabled);
     cmp('Lending', settings.lendingEnabled, _draft.lendingEnabled);
-    cmp('Ajo circles', settings.thriftEnabled, _draft.thriftEnabled);
     cmp('Maintenance', settings.maintenanceMode, _draft.maintenanceMode);
     cmp(
       'Collection account',
@@ -194,26 +129,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
     cmp('Account name', settings.companyAccountName, _draft.companyAccountName);
     cmp('Collection bank', settings.companyBank, _draft.companyBank);
-    cmp(
-      'Max savings plan',
-      settings.maxSavingsAmount.asNairaFlat,
-      _draft.maxSavingsAmount.asNairaFlat,
-    );
-    cmp(
-      'Target middle tier',
-      '${settings.targetTierMedium}m',
-      '${_draft.targetTierMedium}m',
-    );
-    cmp(
-      'Target top tier',
-      '${settings.targetTierLong}m',
-      '${_draft.targetTierLong}m',
-    );
-    cmp(
-      'Days per Target month',
-      '${settings.daysPerSavingsMonth}d',
-      '${_draft.daysPerSavingsMonth}d',
-    );
     cmp(
       'Passcode attempts',
       '${settings.maxPasscodeAttempts} tries',
@@ -243,21 +158,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       _draft.minWithdrawalAmount.asNairaFlat,
     );
     cmp(
-      'Minimum circle contribution',
-      settings.minCircleContribution.asNairaFlat,
-      _draft.minCircleContribution.asNairaFlat,
-    );
-    cmp(
-      'Smallest circle',
-      '${settings.minCircleMembers}',
-      '${_draft.minCircleMembers}',
-    );
-    cmp(
-      'Largest circle',
-      '${settings.maxCircleMembers}',
-      '${_draft.maxCircleMembers}',
-    );
-    cmp(
       'OTP resend delay',
       '${settings.otpResendSeconds}s',
       '${_draft.otpResendSeconds}s',
@@ -267,14 +167,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   }
 
   String? get _validationError {
-    if (_draft.minLockDays >= _draft.maxLockDays) {
-      return 'The minimum lock must be shorter than the maximum.';
-    }
     if (_draft.minLoanAmount >= _draft.maxLoanAmount) {
       return 'The minimum loan must be below the maximum.';
-    }
-    if (_draft.savingsAnnualRate <= 0) {
-      return 'The savings rate has to be above zero.';
     }
     if (!_draft.loanWeeklyAllowed && !_draft.loanMonthlyAllowed) {
       return 'Offer weekly repayment, monthly repayment, or both.';
@@ -428,259 +322,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 child: _ReadOnlyNote(),
               ),
 
-            // Savings and Ajo circles are switched off for now.
-            // const AdminSectionLabel('SAVINGS'),
-            // _RateCard(
-            //   label: 'Fixed Savings rate',
-            //   helper:
-            //       'Paid to the customer upfront, pro-rated over the lock period',
-            //   value: _draft.savingsRatePct,
-            //   min: 1,
-            //   max: 40,
-            //   divisions: 78,
-            //   enabled: canEdit,
-            //   onChanged: (v) => setState(
-            //     () => _draft = _draft.copyWith(savingsAnnualRate: v / 100),
-            //   ),
-            //   example:
-            //       '₦100,000 for a year pays ${(100000 * _draft.savingsAnnualRate).asNairaFlat} on day one',
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _RateCard(
-            //   label: 'Target bonus — 3 to 5 months',
-            //   helper: 'Paid on the final day, forfeited if the plan is broken',
-            //   value: _draft.targetShortPct,
-            //   min: 0.5,
-            //   max: 20,
-            //   divisions: 39,
-            //   enabled: canEdit,
-            //   onChanged: (v) => setState(
-            //     () => _draft = _draft.copyWith(targetRateShort: v / 100),
-            //   ),
-            //   example:
-            //       '₦100,000 saved over 3 months pays ${(100000 * _draft.targetRateShort).asNairaFlat}',
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _RateCard(
-            //   label: 'Target bonus — 6 to 11 months',
-            //   helper: 'The middle tier',
-            //   value: _draft.targetMediumPct,
-            //   min: 0.5,
-            //   max: 30,
-            //   divisions: 59,
-            //   enabled: canEdit,
-            //   onChanged: (v) => setState(
-            //     () => _draft = _draft.copyWith(targetRateMedium: v / 100),
-            //   ),
-            //   example:
-            //       '₦100,000 saved over 6 months pays ${(100000 * _draft.targetRateMedium).asNairaFlat}',
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _RateCard(
-            //   label: 'Target bonus — 1 year and above',
-            //   helper: 'The top tier, however long the term runs',
-            //   value: _draft.targetLongPct,
-            //   min: 0.5,
-            //   max: 40,
-            //   divisions: 79,
-            //   enabled: canEdit,
-            //   onChanged: (v) => setState(
-            //     () => _draft = _draft.copyWith(targetRateLong: v / 100),
-            //   ),
-            //   example:
-            //       '₦100,000 saved over a year pays ${(100000 * _draft.targetRateLong).asNairaFlat}',
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Target Savings minimum term',
-            //   value:
-            //       '${_draft.minTargetMonths} ${_draft.minTargetMonths == 1 ? 'month' : 'months'}',
-            //   enabled: canEdit,
-            //   onMinus: _draft.minTargetMonths > 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             minTargetMonths: _draft.minTargetMonths - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       minTargetMonths: _draft.minTargetMonths + 1,
-            //     ),
-            //   ),
-            //   typedValue: _draft.minTargetMonths,
-            //   unit: ' months',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(minTargetMonths: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Minimum lock',
-            //   value: lockPeriodLabel(_draft.minLockDays),
-            //   enabled: canEdit,
-            //   onMinus: _draft.minLockDays > 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             minLockDays: _draft.minLockDays - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       minLockDays: _draft.minLockDays + 1,
-            //     ),
-            //   ),
-            //   typedValue: _draft.minLockDays,
-            //   unit: ' days',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(minLockDays: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Maximum lock',
-            //   value: lockPeriodLabel(_draft.maxLockDays),
-            //   enabled: canEdit,
-            //   onMinus: _draft.maxLockDays > _draft.minLockDays + 30
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             maxLockDays: _draft.maxLockDays - 30,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       maxLockDays: _draft.maxLockDays + 30,
-            //     ),
-            //   ),
-            //   typedValue: _draft.maxLockDays,
-            //   unit: ' days',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(maxLockDays: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Days the annual rate spreads over',
-            //   value: '${_draft.daysPerYear} days',
-            //   enabled: canEdit,
-            //   onMinus: _draft.daysPerYear > 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             daysPerYear: _draft.daysPerYear - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       daysPerYear: _draft.daysPerYear + 1,
-            //     ),
-            //   ),
-            //   typedValue: _draft.daysPerYear,
-            //   unit: ' days',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(daysPerYear: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _AmountCard(
-            //   label: 'Minimum to open a plan',
-            //   value: _draft.minSavingsAmount,
-            //   enabled: canEdit,
-            //   onChanged: (v) =>
-            //       setState(() => _draft = _draft.copyWith(minSavingsAmount: v)),
-            // ),
-            //
-            // const SizedBox(height: AppSpacing.md),
-            // _AmountCard(
-            //   label: 'Maximum for a single plan',
-            //   value: _draft.maxSavingsAmount,
-            //   step: 1000000,
-            //   enabled: canEdit,
-            //   onChanged: (v) =>
-            //       setState(() => _draft = _draft.copyWith(maxSavingsAmount: v)),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Target bonus: middle tier starts at',
-            //   value: '${_draft.targetTierMedium} months',
-            //   enabled: canEdit,
-            //   onMinus: _draft.targetTierMedium > _draft.minTargetMonths + 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             targetTierMedium: _draft.targetTierMedium - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: _draft.targetTierMedium < _draft.targetTierLong - 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             targetTierMedium: _draft.targetTierMedium + 1,
-            //           ),
-            //         )
-            //       : null,
-            //   typedValue: _draft.targetTierMedium,
-            //   unit: ' months',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(targetTierMedium: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Target bonus: top tier starts at',
-            //   value: '${_draft.targetTierLong} months',
-            //   enabled: canEdit,
-            //   onMinus: _draft.targetTierLong > _draft.targetTierMedium + 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             targetTierLong: _draft.targetTierLong - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       targetTierLong: _draft.targetTierLong + 1,
-            //     ),
-            //   ),
-            //   typedValue: _draft.targetTierLong,
-            //   unit: ' months',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(targetTierLong: v.toInt()),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Days counted as a Target month',
-            //   value: '${_draft.daysPerSavingsMonth} days',
-            //   enabled: canEdit,
-            //   onMinus: _draft.daysPerSavingsMonth > 1
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             daysPerSavingsMonth: _draft.daysPerSavingsMonth - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       daysPerSavingsMonth: _draft.daysPerSavingsMonth + 1,
-            //     ),
-            //   ),
-            //   typedValue: _draft.daysPerSavingsMonth,
-            //   unit: ' days',
-            //   min: 0,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(daysPerSavingsMonth: v.toInt()),
-            //   ),
-            // ),
-            //
-            // const SizedBox(height: AppSpacing.xxl),
             const AdminSectionLabel('LENDING'),
             KCard(
               child: Column(
@@ -798,8 +439,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             _RateCard(
               label: 'Rate above the threshold',
               helper:
-                  'Charged on the whole loan amount — not on the part above '
-                  'the threshold — the moment a loan exceeds it',
+                  'Charged on the whole loan amount, not on the part above '
+                  'the threshold, the moment a loan exceeds it',
               value: _draft.feeRatePct,
               min: 0,
               max: 5,
@@ -989,66 +630,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               ),
             ),
 
-            // Savings and Ajo circles are switched off for now.
-            // const SizedBox(height: AppSpacing.xxl),
-            // const AdminSectionLabel('THRIFT CIRCLES'),
-            // _AmountCard(
-            //   label: 'Minimum contribution per cycle',
-            //   value: _draft.minCircleContribution,
-            //   step: 500,
-            //   enabled: canEdit,
-            //   onChanged: (v) => setState(
-            //     () => _draft = _draft.copyWith(minCircleContribution: v),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Smallest circle',
-            //   value: '${_draft.minCircleMembers} members',
-            //   enabled: canEdit,
-            //   typedValue: _draft.minCircleMembers,
-            //   unit: ' members',
-            //   min: 2,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(minCircleMembers: v.toInt()),
-            //   ),
-            //   onMinus: _draft.minCircleMembers > 2
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             minCircleMembers: _draft.minCircleMembers - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       minCircleMembers: _draft.minCircleMembers + 1,
-            //     ),
-            //   ),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
-            // _StepperCard(
-            //   label: 'Largest circle',
-            //   value: '${_draft.maxCircleMembers} members',
-            //   enabled: canEdit,
-            //   typedValue: _draft.maxCircleMembers,
-            //   unit: ' members',
-            //   min: 2,
-            //   onTyped: (v) => setState(
-            //     () => _draft = _draft.copyWith(maxCircleMembers: v.toInt()),
-            //   ),
-            //   onMinus: _draft.maxCircleMembers > _draft.minCircleMembers
-            //       ? () => setState(
-            //           () => _draft = _draft.copyWith(
-            //             maxCircleMembers: _draft.maxCircleMembers - 1,
-            //           ),
-            //         )
-            //       : null,
-            //   onPlus: () => setState(
-            //     () => _draft = _draft.copyWith(
-            //       maxCircleMembers: _draft.maxCircleMembers + 1,
-            //     ),
-            //   ),
-            // ),
             const SizedBox(height: AppSpacing.md),
             _StepperCard(
               label: 'One-time code resend delay',
@@ -1128,16 +709,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
 
             const SizedBox(height: AppSpacing.xxl),
             const AdminSectionLabel('PRODUCT SWITCHES'),
-            // Savings and Ajo circles are switched off for now.
-            // _SwitchCard(
-            //   label: 'Savings',
-            //   helper: 'Customers can open new savings plans',
-            //   value: _draft.savingsEnabled,
-            //   enabled: canEdit,
-            //   onChanged: (v) =>
-            //       setState(() => _draft = _draft.copyWith(savingsEnabled: v)),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
             _SwitchCard(
               label: 'Lending',
               helper: 'Customers can request new loans',
@@ -1147,16 +718,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   setState(() => _draft = _draft.copyWith(lendingEnabled: v)),
             ),
             const SizedBox(height: AppSpacing.md),
-            // Savings and Ajo circles are switched off for now.
-            // _SwitchCard(
-            //   label: 'Ajo circles',
-            //   helper: 'Customers can create or join savings circles',
-            //   value: _draft.thriftEnabled,
-            //   enabled: canEdit,
-            //   onChanged: (v) =>
-            //       setState(() => _draft = _draft.copyWith(thriftEnabled: v)),
-            // ),
-            // const SizedBox(height: AppSpacing.md),
             _SwitchCard(
               label: 'Maintenance mode',
               helper: 'Pauses every new loan across the app',
@@ -1394,7 +955,7 @@ class _StepperCard extends StatelessWidget {
 
   final String label;
 
-  /// The value as it reads — '30 days (1 month)', '15 min idle'. Shown under
+  /// The value as it reads, '30 days (1 month)', '15 min idle'. Shown under
   /// the field when it says more than the number and its unit.
   final String value;
 
@@ -1554,7 +1115,7 @@ class _FeePreview extends StatelessWidget {
       draft.minLoanAmount,
       draft.processingFeeThreshold / 2,
       draft.processingFeeThreshold,
-      // One naira over is already on the percentage — worth seeing.
+      // One naira over is already on the percentage, worth seeing.
       draft.processingFeeThreshold + 1,
       draft.processingFeeThreshold * 2,
     ];

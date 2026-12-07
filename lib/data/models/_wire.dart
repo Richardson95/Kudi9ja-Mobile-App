@@ -52,7 +52,7 @@ List<Map<String, dynamic>> list(Object? value) => value is List
     ? value.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList()
     : const [];
 
-/// The server's enum names — `BANK_TRANSFER` — from a Dart one —
+/// The server's enum names, `BANK_TRANSFER`, from a Dart one,
 /// `bankTransfer`.
 String toWire(Enum value) => value.name
     .replaceAllMapped(RegExp(r'[A-Z]'), (m) => '_${m[0]}')

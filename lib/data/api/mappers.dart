@@ -5,13 +5,13 @@
 /// would mean one parser guessing which it had been handed:
 ///
 ///   * **Enums.** On disk they are integer indices; on the wire they are names.
-///     Indices are the app's own bad habit — reordering an enum silently
-///     reinterprets every stored record — so nothing here reads one. Wire names
+///     Indices are the app's own bad habit, reordering an enum silently
+///     reinterprets every stored record, so nothing here reads one. Wire names
 ///     are matched by name, and an unrecognised name falls back to a safe value
 ///     rather than throwing, because a server that grows a new state must not
 ///     crash an app that has not been updated.
 ///   * **Field names.** `date` on disk, `occurredAt` on the wire, and so on.
-///   * **Reach.** The server sends far more than the app models hold —
+///   * **Reach.** The server sends far more than the app models hold,
 ///     `statusLabel`, `progress`, `daysRemaining`, whole schedules. What the app
 ///     already computes for itself is ignored here; what only the server knows
 ///     is what these read.
@@ -28,7 +28,6 @@ import '../models/app_notification.dart';
 import '../models/deposit.dart';
 import '../models/loan_application.dart';
 import '../models/models.dart';
-import '../models/thrift.dart';
 import '../models/withdrawal.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +56,7 @@ String _str(Object? value, [String fallback = '']) =>
 
 /// Parses a timestamp, falling back to now.
 ///
-/// A record with an unreadable date is still worth showing — a transaction that
+/// A record with an unreadable date is still worth showing, a transaction that
 /// vanishes because its timestamp was malformed is worse than one dated today,
 /// since the customer can see the amount either way.
 DateTime _date(Object? value, [DateTime? fallback]) {
@@ -75,7 +74,7 @@ DateTime? _dateOrNull(Object? value) {
 
 /// Matches a wire name against an enum, by name, tolerantly.
 ///
-/// The server writes `SAVINGS_LOCK`; the app calls it `savingsLock`. Rather than
+/// The server writes `LOAN_REPAYMENT`; the app calls it `loanRepayment`. Rather than
 /// keep a table that has to be edited in two places every time a state is added,
 /// both sides are reduced to letters and digits and compared.
 T _enum<T extends Enum>(Object? value, List<T> values, T fallback) {
@@ -100,7 +99,7 @@ List<Map<String, dynamic>> _list(Object? value) => value is List
 
 /// Reads a `ProfileResponse`.
 ///
-/// The BVN and NIN arrive as their last four digits and nothing more — the
+/// The BVN and NIN arrive as their last four digits and nothing more, the
 /// server never returns them in full, and the app has no reason to hold them.
 /// They are kept in the model's `bvn`/`nin` fields as those four digits so the
 /// profile screen can show `••••••• 1234` without a second field.
@@ -162,67 +161,31 @@ List<Transaction> transactionsFromApi(Object? value) =>
     _list(value).map(transactionFromApi).toList();
 
 /// What the wallet endpoint reports. These are the server's figures, not the
-/// app's — the app used to add them up itself, and two totals that disagree is
+/// app's, the app used to add them up itself, and two totals that disagree is
 /// worse than one that is occasionally stale.
 class WalletSnapshot {
   const WalletSnapshot({
     required this.balance,
-    required this.totalSaved,
     required this.totalOwed,
     required this.netWorth,
-    required this.totalInterestEarned,
     required this.pendingWithdrawals,
     this.customerRef = '',
   });
 
   final double balance;
-  final double totalSaved;
   final double totalOwed;
   final double netWorth;
-  final double totalInterestEarned;
   final double pendingWithdrawals;
   final String customerRef;
 
   static WalletSnapshot fromApi(Map<String, dynamic> j) => WalletSnapshot(
         balance: _money(j['balance']),
-        totalSaved: _money(j['totalSaved']),
         totalOwed: _money(j['totalOwed']),
         netWorth: _money(j['netWorth']),
-        totalInterestEarned: _money(j['totalInterestEarned']),
         pendingWithdrawals: _money(j['pendingWithdrawals']),
         customerRef: _str(j['customerRef']),
       );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Savings
-// ─────────────────────────────────────────────────────────────────────────────
-
-SavingsPlan planFromApi(Map<String, dynamic> j) => SavingsPlan(
-      id: _str(j['id']),
-      title: _str(j['title']),
-      principal: _money(j['principal']),
-      lockDays: _int(j['lockDays']),
-      interestPaid: _money(j['interestPaid']),
-      startDate: _date(j['startDate']),
-      maturityDate: _date(j['maturityDate']),
-      status: _enum(j['status'], SavingsStatus.values, SavingsStatus.active),
-      type: _enum(j['type'], SavingsType.values, SavingsType.fixed),
-      targetAmount: _moneyOrNull(j['targetAmount']),
-      emoji: _str(j['emoji'], '🎯'),
-      autoFrequency: j['autoFrequency'] == null
-          ? null
-          : _enum(j['autoFrequency'], AutoFrequency.values, AutoFrequency.monthly),
-      autoAmount: _moneyOrNull(j['autoAmount']),
-      nextAutoRun: _dateOrNull(j['nextAutoRun']),
-      autoEnabled: _bool(j['autoEnabled']),
-      contributions: _int(j['contributions'], 1),
-      bonusRate: _money(j['bonusRate']),
-      bonusPaid: _bool(j['bonusPaid']),
-    );
-
-List<SavingsPlan> plansFromApi(Object? value) =>
-    _list(value).map(planFromApi).toList();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lending
@@ -230,7 +193,7 @@ List<SavingsPlan> plansFromApi(Object? value) =>
 
 /// Reads a `LoanResponse`.
 ///
-/// A pending loan has no disbursement date and no due date — it has not been
+/// A pending loan has no disbursement date and no due date, it has not been
 /// approved, so neither exists yet. Both fall back to the request date rather
 /// than to now, so a loan requested last week does not appear to have been
 /// disbursed today while it sits in the queue.
@@ -306,12 +269,12 @@ List<Loan> loansFromApi(Object? value) => _list(value).map(loanFromApi).toList()
 /// Whether this customer may apply, and the range they may ask within.
 ///
 /// There is no offer and no score. The server says whether an application
-/// can be made at all — identity verified, account not frozen, lending open
-/// — and the smallest and largest loan the company writes. Everything
+/// can be made at all, identity verified, account not frozen, lending open
+/// and the smallest and largest loan the company writes. Everything
 /// between is the customer's to ask for and a person's to decide.
 ///
 /// It also says what this customer borrows **on**. A member of a loan group
-/// is priced on the group's terms — their own rate card, fees and limits —
+/// is priced on the group's terms, their own rate card, fees and limits,
 /// and quoting them the standard terms is quoting a price they will not be
 /// charged.
 class LoanEligibility {
@@ -365,8 +328,8 @@ class LoanEligibility {
 ///
 /// `receiptPath` is left empty on purpose: on the server the receipt is a
 /// private object, not a file, so there is no path the app can hold. What comes
-/// back instead is `receiptUrl` — signed, expiring, and still refused without a
-/// live panel session — which is what an admin opens. The customer's own view
+/// back instead is `receiptUrl`, signed, expiring, and still refused without a
+/// live panel session, which is what an admin opens. The customer's own view
 /// of a claim carries `hasReceipt` and no URL, since a customer has no reason
 /// to be handed a link to a document they attached themselves.
 DepositClaim claimFromApi(Map<String, dynamic> j, {String customerName = '', String customerRef = ''}) =>
@@ -456,34 +419,6 @@ class PaymentInstruction {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Thrift
-// ─────────────────────────────────────────────────────────────────────────────
-
-ThriftMember memberFromApi(Map<String, dynamic> j) => ThriftMember(
-      customerRef: _str(j['customerRef']),
-      name: _str(j['displayName']),
-      initials: _str(j['initials']),
-      isMe: _bool(j['isMe']),
-    );
-
-ThriftCircle circleFromApi(Map<String, dynamic> j) => ThriftCircle(
-      id: _str(j['id']),
-      name: _str(j['name']),
-      contribution: _money(j['contribution']),
-      frequency: _enum(j['frequency'], AutoFrequency.values, AutoFrequency.monthly),
-      members: _list(j['members']).map(memberFromApi).toList(),
-      startDate: _date(j['startDate']),
-      createdByMe: _bool(j['createdByMe']),
-      currentRound: _int(j['currentRound'], 1),
-      roundsPaid: (j['myRoundsPaid'] as List?)?.map((e) => _int(e)).toList() ?? const [],
-      inviteCode: _str(j['inviteCode']),
-      emoji: _str(j['emoji'], '🤝'),
-    );
-
-List<ThriftCircle> circlesFromApi(Object? value) =>
-    _list(value).map(circleFromApi).toList();
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Notifications
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -556,7 +491,7 @@ class Page<T> {
 
 /// A row in the customer list.
 ///
-/// The list endpoint is deliberately thin — it carries what a list shows and
+/// The list endpoint is deliberately thin, it carries what a list shows and
 /// nothing more. Balances beyond the wallet, identity numbers and scores come
 /// from the detail endpoint, so browsing a page of customers does not spray
 /// everyone's BVN across the wire.
@@ -570,10 +505,7 @@ CustomerRecord customerRowFromApi(Map<String, dynamic> j) => CustomerRecord(
       accountNumber: _str(j['customerRef']),
       joinedAt: _date(j['createdAt']),
       balance: _money(j['balance']),
-      totalSaved: 0,
       totalOwed: 0,
-      interestPaid: 0,
-      plansCount: 0,
       loansCount: 0,
       verified: _str(j['kycTier']) != 'TIER0',
       frozen: _str(j['accountStatus']) == 'FROZEN',
@@ -591,13 +523,10 @@ PlatformBook platformBookFromApi(Map<String, dynamic> j) {
   return PlatformBook(
     customers: _int(people['customers']),
     fundsHeld: _money(j['customerFundsHeld']),
-    saved: _money(book['totalSaved']),
     lent: _money(book['totalLent']),
-    interestPaid: _money(book['totalInterestPaid']),
     interestCharged: _money(book['totalInterestCharged']),
     feesCharged: _money(book['totalFeesCharged']),
     overdue: _money(book['totalOverdue']),
-    activePlans: _int(book['activePlans']),
     activeLoans: _int(book['activeLoans']),
     overdueLoans: _int(book['overdueLoans']),
     repaidLoans: _int(book['repaidLoans']),
@@ -657,10 +586,7 @@ CustomerRecord customerDetailFromApi(Map<String, dynamic> j) {
     accountNumber: _str(j['customerRef']),
     joinedAt: _date(j['createdAt']),
     balance: _money(money['balance']),
-    totalSaved: _money(money['totalSaved']),
     totalOwed: _money(money['totalOwed']),
-    interestPaid: _money(money['totalInterestEarned']),
-    plansCount: _int(money['totalPlans']),
     loansCount: _int(money['totalLoans']),
     state: _str(j['state']),
     // Four digits, which is all the server will ever return. The panel shows
@@ -678,7 +604,7 @@ CustomerRecord customerDetailFromApi(Map<String, dynamic> j) {
   );
 }
 
-/// A pay-in claim as the panel sees it — with the customer attached, which the
+/// A pay-in claim as the panel sees it, with the customer attached, which the
 /// customer's own view of the same claim has no need of.
 DepositClaim adminClaimFromApi(Map<String, dynamic> j) => claimFromApi(
       j,
@@ -781,7 +707,7 @@ Guarantor guarantorFromApi(Map<String, dynamic> j) => Guarantor(
 /// A signed link to one document, resolved to something fetchable.
 ///
 /// The server sends the path without a host, for the same reason a receipt
-/// arrives that way — see [AppConfig.absoluteUrl].
+/// arrives that way, see [AppConfig.absoluteUrl].
 ApplicationDocument applicationDocumentFromApi(Map<String, dynamic> j) =>
     ApplicationDocument(
       label: _str(j['label']),
@@ -822,7 +748,7 @@ AuditEntry auditRowFromApi(Map<String, dynamic> j) => AuditEntry(
 ///
 /// The server holds the binding wording and decides which version is in
 /// force. A copy bundled into the app goes stale the day a new version takes
-/// effect — and then a customer is shown one wording and asked to accept a
+/// effect, and then a customer is shown one wording and asked to accept a
 /// version number the server refuses. Null when the body cannot be read, so
 /// the bundled copy is shown instead of a blank page.
 LegalDocument? legalDocumentFromApi(Map<String, dynamic> j) {

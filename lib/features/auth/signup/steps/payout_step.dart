@@ -11,9 +11,8 @@ import 'step_scaffold.dart';
 
 /// Where money leaves Kudi9ja to.
 ///
-/// Kudi9ja does not issue account numbers. Savings returns, loan
-/// disbursements and anything else a customer withdraws go to a bank account
-/// they already hold, in their own name — this step is where they name it.
+/// Kudi9ja does not issue account numbers. Loan disbursements and anything else a customer withdraws go to a bank account
+/// they already hold, in their own name, this step is where they name it.
 class PayoutStep extends StatefulWidget {
   const PayoutStep({
     super.key,

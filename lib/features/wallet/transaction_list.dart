@@ -11,16 +11,12 @@ import 'receipt_screen.dart';
 IconData iconForTx(TxKind kind) => switch (kind) {
   TxKind.deposit => Icons.add_rounded,
   TxKind.withdrawal => Icons.north_east_rounded,
-  TxKind.savingsLock => Icons.lock_rounded,
-  TxKind.interestPayout => Icons.trending_up_rounded,
-  TxKind.savingsRelease => Icons.lock_open_rounded,
   TxKind.loanDisbursement => Icons.bolt_rounded,
   TxKind.loanRepayment => Icons.receipt_long_rounded,
   TxKind.fee => Icons.remove_circle_outline_rounded,
 };
 
 Color colorForTx(Transaction tx) {
-  if (tx.kind == TxKind.interestPayout) return AppColors.success;
   if (tx.kind == TxKind.fee) return AppColors.danger;
   return tx.isCredit ? AppColors.success : AppColors.textSecondary;
 }

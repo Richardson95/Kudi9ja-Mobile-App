@@ -1,7 +1,7 @@
 // Talks to the real Kudi9ja server through the app's own ApiClient.
 //
 // The unit tests prove the client behaves correctly against a fake server. This
-// proves the fake and the real one agree — the base URL is right, the paths
+// proves the fake and the real one agree, the base URL is right, the paths
 // exist, the JSON decodes, and a refused request comes back in the envelope the
 // app expects. Those are exactly the mistakes a mock cannot catch.
 //
@@ -153,7 +153,7 @@ Future<void> _run() async {
   // ── Every path the app calls exists on the server ──────────────────────────
   //
   // The single highest-value check here. A mistyped path compiles, passes every
-  // mocked test, and fails only when a customer taps the button — and the app
+  // mocked test, and fails only when a customer taps the button, and the app
   // calls seventy-odd of them. Comparing the source against the server's own
   // OpenAPI document catches the whole class at once.
   await check('every path Kudi9jaApi calls exists on the server', () async {
@@ -165,7 +165,7 @@ Future<void> _run() async {
     ).allMatches(source).map((m) => m.group(1)!).toSet();
 
     if (used.length < 80) {
-      throw StateError('only found ${used.length} paths in the source — the '
+      throw StateError('only found ${used.length} paths in the source, the '
           'pattern has probably stopped matching, which would make this test '
           'pass by finding nothing');
     }

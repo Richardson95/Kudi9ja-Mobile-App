@@ -106,7 +106,7 @@ class _PasswordStepState extends State<PasswordStep> {
         loading: widget.busy,
         headline: 'Create your\npassword',
         subhead:
-            'This is your account password — the key you use if you ever sign out completely. Day to day, you will use your passcode instead.',
+            'This is your account password, the key you use if you ever sign out completely. Day to day, you will use your passcode instead.',
         actionLabel: 'Continue',
         onAction: _submit,
         children: [

@@ -13,8 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `AppState` when there is a server.
 ///
 /// The point of these is that the server is the authority. Every figure the
-/// customer sees must come from it, and every decision — is this passcode
-/// right, may this money move — must be its decision, not one the phone makes
+/// customer sees must come from it, and every decision, is this passcode
+/// right, may this money move, must be its decision, not one the phone makes
 /// and the server is told about afterwards.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -304,7 +304,7 @@ void main() {
       expect(withdrawal.headers['Idempotency-Key'], isNotEmpty);
     });
 
-    /// The balance after a withdrawal is the ledger's, read back — not the old
+    /// The balance after a withdrawal is the ledger's, read back, not the old
     /// balance with the amount subtracted on the phone.
     test('the balance is read back rather than computed', () async {
       final app = await build((request) async {

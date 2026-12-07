@@ -26,8 +26,8 @@ LegalDocument lendingAgreement() {
         const LegalText(
           'This Lending Agreement is between **${AppConfig.legalEntity}** '
           '(**${AppConfig.rcNumber}**) of ${AppConfig.registeredAddress}, '
-          'trading as Kudi9ja — "the Lender", "we", "us" — and the customer '
-          'who accepts it — "the Borrower", "you".',
+          'trading as Kudi9ja, "the Lender", "we", "us", and the customer '
+          'who accepts it, "the Borrower", "you".',
         ),
         const LegalText(
           'It applies every time you take a loan through Kudi9ja. You accept '
@@ -106,7 +106,7 @@ LegalDocument lendingAgreement() {
         const LegalText(
           'A loan request is an offer from you. There is no loan until we '
           'accept it and the money reaches your wallet. We may approve less '
-          'than you asked for, offer a different tenure, or decline outright — '
+          'than you asked for, offer a different tenure, or decline outright, '
           'and we do not have to give reasons, though we will where we can.',
         ),
         const LegalText(
@@ -133,9 +133,9 @@ LegalDocument lendingAgreement() {
             'Processing fee (management fee)',
             'A flat **${s.flatProcessingFee.asNairaFlat}** on every loan from '
                 '${s.minLoanAmount.asNairaFlat} up to and including '
-                '${s.processingFeeThreshold.asNairaFlat}. Above that figure — '
+                '${s.processingFeeThreshold.asNairaFlat}. Above that figure, '
                 'and ${(s.processingFeeThreshold + 1).asNairaFlat} is already '
-                'above it — the fee is '
+                'above it, the fee is '
                 '**${s.feeRatePct.toStringAsFixed(0)}% of the whole amount '
                 'borrowed**, not of the part above the threshold. It is '
                 'deducted from the money we send you, never added to what you '
@@ -153,7 +153,7 @@ LegalDocument lendingAgreement() {
           for (final months in _anchorTenures(s.maxLoanTenureMonths))
             (
               months == 1 ? 'Over 1 month' : 'Over $months months',
-              '**${s.loanRateLabelFor(months)} flat** — the equivalent of '
+              '**${s.loanRateLabelFor(months)} flat**, the equivalent of '
                   '${(s.loanRatePctFor(months) / months).toStringAsFixed(2)}% '
                   'a month. Borrow ${_naira(200000)} and you repay '
                   '${_naira(Finance.loanTotal(200000, months))}.',
@@ -163,12 +163,12 @@ LegalDocument lendingAgreement() {
           'The tenures not listed above sit between these points and are '
           'published in the app in exactly the same way. The rate that binds '
           'you is the one displayed on the screen you confirm, and it is fixed '
-          'for the life of that loan — a later change to our rate card never '
+          'for the life of that loan, a later change to our rate card never '
           'touches a loan already running.',
         ),
         const LegalNote(
           'Each tenure is priced separately, so compare the cost per month as '
-          'well as the total — the table above gives you both, and the app '
+          'well as the total, the table above gives you both, and the app '
           'shows the exact figures for your own loan before you confirm.',
           title: 'Compare the tenures',
         ),
@@ -177,7 +177,7 @@ LegalDocument lendingAgreement() {
         ),
         const LegalList([
           'an application fee, an insurance premium or a "management" charge;',
-          'a fee for repaying early — early settlement earns you a **rebate**, '
+          'a fee for repaying early, early settlement earns you a **rebate**, '
               'not a penalty; or',
           'any charge that was not on the screen you confirmed.',
         ]),
@@ -186,7 +186,7 @@ LegalDocument lendingAgreement() {
           'a late charge of **0.18% of the amount you borrowed** is added to '
           'what you owe **every day**, starting the day after that date, until '
           'the loan is repaid in full. It is worked out on the original amount '
-          'borrowed, not on what is left, so it is the same every day — on a '
+          'borrowed, not on what is left, so it is the same every day, on a '
           '₦100,000 loan it is ₦180 a day. There is no cap: it continues for as '
           'long as the loan remains unpaid. Your repayments clear your '
           'instalments first and the late charges last.',
@@ -208,7 +208,7 @@ LegalDocument lendingAgreement() {
           'Flat interest is easy to understand but easy to underestimate, so '
           'here is the same pricing expressed several ways. The **equivalent '
           'annual rate** shows what the loan would cost if you borrowed at the '
-          'same cost per month for a whole year — it is the fairest way to '
+          'same cost per month for a whole year, it is the fairest way to '
           'compare us against any other lender.',
         ),
         _example(s.minLoanAmount, 1),
@@ -239,7 +239,7 @@ LegalDocument lendingAgreement() {
         const LegalText(
           'We may withhold disbursement, or cancel an approval before the '
           'money leaves, if something material changes between approval and '
-          'payout — for example we discover the information you gave us was '
+          'payout, for example we discover the information you gave us was '
           'wrong, or your account is frozen for a fraud check.',
         ),
       ]),
@@ -254,7 +254,7 @@ LegalDocument lendingAgreement() {
         ),
         const LegalText('You can repay in either of two ways:'),
         const LegalList([
-          '**From your wallet** — the fastest way, and it settles '
+          '**From your wallet**, the fastest way, and it settles '
               'immediately.',
           '**By bank transfer** to our collection account, quoting the '
               'reference the app gives you and submitting the claim with your '
@@ -320,7 +320,7 @@ LegalDocument lendingAgreement() {
         ),
         const LegalText(
           'Where you are in genuine difficulty we will look at your situation '
-          'and, where we reasonably can, agree a way forward — a revised '
+          'and, where we reasonably can, agree a way forward, a revised '
           'schedule, a short pause, or a reduced settlement. Any arrangement '
           'we reach will be confirmed to you in writing.',
         ),
@@ -346,8 +346,7 @@ LegalDocument lendingAgreement() {
         const LegalList([
           'demand the whole outstanding balance immediately, rather than by '
               'instalments;',
-          '**set off** what you owe against money in your wallet, and against '
-              'money released from a savings plan when it matures;',
+          '**set off** what you owe against money in your wallet;',
           'suspend your access to further credit;',
           'report the default to licensed credit bureaux, which will affect '
               'your ability to borrow anywhere in Nigeria;',
@@ -404,8 +403,8 @@ LegalDocument lendingAgreement() {
 
       LegalSection('Credit reporting', [
         const LegalText(
-          'You agree that we may share information about this loan — that it '
-          'exists, how it is performing, and how it ended — with credit '
+          'You agree that we may share information about this loan, that it '
+          'exists, how it is performing, and how it ended, with credit '
           'bureaux licensed by the Central Bank of Nigeria, and that we may '
           'obtain your credit report from them when assessing you.',
         ),
@@ -439,21 +438,14 @@ LegalDocument lendingAgreement() {
         ),
       ]),
 
-      LegalSection('Set-off and recovery from your Kudi9ja balances', [
+      LegalSection('Set-off and recovery from your Kudi9ja wallet', [
         const LegalText(
-          'You authorise us, where an amount is due and unpaid, to apply '
-          'against it:',
+          'You authorise us, where an amount is due and unpaid, to apply money '
+          'in your Kudi9ja wallet against it.',
         ),
-        const LegalList([
-          'money in your Kudi9ja wallet;',
-          'money released from a Target Savings plan you end early; and',
-          'the principal of a Fixed Savings plan **when it matures** — not '
-              'before.',
-        ]),
         const LegalText(
           'We will tell you before or at the time we do this, and we will '
-          'leave your wallet no worse than the debt requires. We will not '
-          'break a Fixed Savings plan early to recover a debt.',
+          'leave your wallet no worse than the debt requires.',
         ),
       ]),
 
@@ -479,9 +471,9 @@ LegalDocument lendingAgreement() {
 
       LegalSection('Complaints and disputes', [
         const LegalText(
-          'If something about your loan is wrong — a payment not credited, a '
+          'If something about your loan is wrong, a payment not credited, a '
           'schedule that looks incorrect, a collections contact that crossed a '
-          'line — raise it with support in the app, on WhatsApp, or at '
+          'line, raise it with support in the app, on WhatsApp, or at '
           '${AppConfig.supportEmail}. We acknowledge within 24 hours and answer '
           'within 10 working days.',
         ),
@@ -493,7 +485,7 @@ LegalDocument lendingAgreement() {
         const LegalText(
           'This agreement is governed by the laws of the **Federal Republic of '
           'Nigeria**. Disputes are resolved as set out in the Terms of Service '
-          '— arbitration seated in Lagos, with the courts of Lagos State '
+          'arbitration seated in Lagos, with the courts of Lagos State '
           'having jurisdiction over anything not arbitrated. Nothing here '
           'prevents you from complaining to a regulator at any time.',
         ),
@@ -529,7 +521,7 @@ List<int> _anchorTenures(int max) =>
     [1, 2, 3, 6, 12, 18, 24].where((m) => m <= max).toList()
       ..addAll(max > 24 ? [max] : const []);
 
-/// The tenures the worked examples cover — the short end, a year, and the
+/// The tenures the worked examples cover, the short end, a year, and the
 /// longest loan we write.
 List<int> _exampleTenures(int max) =>
     {1, 3, if (max >= 12) 12, max}.where((m) => m <= max).toList()..sort();
@@ -541,7 +533,7 @@ String _money(double v) => v == v.roundToDouble() ? v.asNairaFlat : v.asNaira;
 String _naira(double v) => v.asNairaFlat;
 
 /// A worked cost example, priced by the same [Finance] code that prices a
-/// real loan — so these figures cannot drift away from what we charge.
+/// real loan, so these figures cannot drift away from what we charge.
 LegalExample _example(double principal, int months) {
   final fee = Finance.processingFee(principal);
   final net = Finance.netDisbursed(principal);
@@ -587,7 +579,7 @@ LegalExample _payoffExample() {
   final total = Finance.loanTotal(principal, months);
   final instalment = total / months;
 
-  // One month elapsed, so one of the three has not yet started — the same
+  // One month elapsed, so one of the three has not yet started, the same
   // arithmetic Finance.earlyPayoffRebate performs on a live loan.
   const remainingMonths = 1;
   final rebate = interest * (remainingMonths / months) * 0.5;

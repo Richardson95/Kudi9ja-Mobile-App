@@ -17,7 +17,7 @@ import 'support_thread_screen.dart';
 
 /// Help and complaints: conversations with the Kudi9ja team.
 ///
-/// A question or a complaint, by topic, and the team answers here — live, so
+/// A question or a complaint, by topic, and the team answers here, live, so
 /// a reply appears while the customer is looking at the thread. Complaints
 /// are acknowledged and resolved within the times the Terms promise.
 class SupportScreen extends StatefulWidget {
@@ -151,7 +151,7 @@ class _SupportScreenState extends State<SupportScreen> {
   }
 }
 
-/// One conversation in a list — the customer's, or the team's queue.
+/// One conversation in a list, the customer's, or the team's queue.
 class ConversationRow extends StatelessWidget {
   const ConversationRow({
     super.key,
@@ -284,10 +284,6 @@ class _NewConversationSheetState extends State<_NewConversationSheet> {
     'Paying in',
     'Withdrawals',
     'Loans',
-    // Savings and Ajo circles are switched off for now.
-    // 'Savings',
-    // Savings and Ajo circles are switched off for now.
-    // 'Ajo circles',
     'My account',
     'Something else',
   ];

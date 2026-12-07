@@ -27,7 +27,7 @@ class SignupDraft {
   String faceTurn = '';
   String faceMouth = '';
 
-  /// The customer's own bank account — where Kudi9ja pays money out to.
+  /// The customer's own bank account, where Kudi9ja pays money out to.
   /// Kudi9ja issues no account numbers of its own.
   String payoutBank = '';
   String payoutAccountNumber = '';

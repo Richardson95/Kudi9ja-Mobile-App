@@ -20,7 +20,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    // Opening the centre is what marks everything as seen — after reading
+    // Opening the centre is what marks everything as seen, after reading
     // what is there now, so a decision made a minute ago is on the list
     // rather than waiting for the next refresh.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -78,12 +78,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 (IconData, Color) styleFor(NotifyKind kind) => switch (kind) {
-  NotifyKind.interest => (Icons.trending_up_rounded, AppColors.success),
-  NotifyKind.maturity => (Icons.lock_open_rounded, AppColors.gold),
   NotifyKind.repaymentDue => (Icons.event_rounded, AppColors.danger),
   NotifyKind.repaymentPaid => (Icons.check_circle_rounded, AppColors.success),
-  NotifyKind.autoSave => (Icons.autorenew_rounded, AppColors.info),
-  NotifyKind.thrift => (Icons.groups_rounded, AppColors.gold),
   NotifyKind.security => (Icons.shield_rounded, AppColors.info),
   NotifyKind.general => (Icons.info_outline_rounded, AppColors.textSecondary),
   NotifyKind.support => (Icons.support_agent_rounded, AppColors.gold),

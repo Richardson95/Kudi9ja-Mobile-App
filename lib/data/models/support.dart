@@ -70,7 +70,7 @@ class SupportConversation {
   final String lastMessagePreview;
   final SupportAuthor? lastMessageBy;
 
-  /// Messages the reader has not seen yet — the customer's replies on the
+  /// Messages the reader has not seen yet, the customer's replies on the
   /// panel's view, the team's on the customer's.
   final int unread;
 
@@ -148,7 +148,7 @@ class SupportMessage {
   final SupportAuthor author;
   final String authorName;
 
-  /// Written by whoever is reading — the customer on their view, any of the
+  /// Written by whoever is reading, the customer on their view, any of the
   /// team on the panel's.
   final bool mine;
   final String body;
@@ -185,7 +185,7 @@ class SupportThread {
   final SupportConversation conversation;
   final List<SupportMessage> messages;
 
-  /// The same thread with [message] in it, once — the stream and the reply
+  /// The same thread with [message] in it, once, the stream and the reply
   /// call can both deliver the same message.
   SupportThread withMessage(SupportMessage message, [SupportConversation? now]) =>
       SupportThread(

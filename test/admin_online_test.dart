@@ -134,7 +134,7 @@ void main() {
     });
 
     /// The panel hides controls a person cannot use. That is courtesy, not
-    /// security — the server checks again on every call — but showing a support
+    /// security, the server checks again on every call, but showing a support
     /// user an owner's buttons wastes their time and looks broken.
     test("the role is the server's, not one stored on the device", () async {
       final app = await panel(role: 'SUPPORT');
@@ -200,8 +200,8 @@ void main() {
           reason: 'the queue is re-read, not guessed at');
     });
 
-    /// Confirming credits a real wallet. If the request is sent twice — a tap
-    /// on a slow connection, a retry — the server must recognise the second.
+    /// Confirming credits a real wallet. If the request is sent twice, a tap
+    /// on a slow connection, a retry, the server must recognise the second.
     test('carries an idempotency key', () async {
       final app = await panel(override: (request) async {
         if (request.url.path.endsWith('/confirm')) {
@@ -218,7 +218,7 @@ void main() {
       expect(confirm.headers['Idempotency-Key'], isNotNull);
     });
 
-    /// A refusal — already reviewed by another admin, or no permission — is
+    /// A refusal, already reviewed by another admin, or no permission, is
     /// reported rather than swallowed, and the queue is left alone.
     test('a refusal is surfaced', () async {
       final app = await panel(override: (request) async {

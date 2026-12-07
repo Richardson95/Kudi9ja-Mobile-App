@@ -51,7 +51,7 @@ class _TermsOfferCardState extends State<TermsOfferCard> {
     showToast(
       context,
       ok
-          ? 'Agreed — it is back with our team for approval'
+          ? 'Agreed, it is back with our team for approval'
           : app.lastError ?? 'That could not be sent. Try again.',
       error: !ok,
     );

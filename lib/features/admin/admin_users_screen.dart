@@ -31,7 +31,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   String _query = '';
   String _filter = 'All';
 
-  static const _filters = ['All', /* 'Savers', */ 'Borrowers', 'Overdue risk']; // savings is switched off for now
+  static const _filters = ['All', 'Borrowers', 'Overdue risk'];
 
   @override
   void dispose() {
@@ -50,8 +50,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (!hit) return false;
     }
     return switch (_filter) {
-      // Savings and Ajo circles are switched off for now.
-      // 'Savers' => c.totalSaved > 0,
       'Borrowers' => c.totalOwed > 0,
       'Overdue risk' => c.totalOwed > c.netWorth,
       _ => true,
@@ -280,7 +278,7 @@ class _AdminCustomerDetailScreenState
   /// The full record, once it arrives.
   ///
   /// The row this screen is opened from comes out of the customer list, which
-  /// carries a name, an email and a balance and nothing else — identity numbers
+  /// carries a name, an email and a balance and nothing else, identity numbers
   /// and totals are deliberately not sent for two hundred people because
   /// somebody scrolled. So the row alone renders a record with no date of
   /// birth, no address and no BVN, which reads as "we never asked" rather than
@@ -289,7 +287,6 @@ class _AdminCustomerDetailScreenState
 
   /// This customer's own records, fetched for the person being looked at.
   List<Loan> _loans = const [];
-  final List<SavingsPlan> _plans = const []; // savings plans are switched off for now
   List<Transaction> _ledger = const [];
   List<DepositClaim> _payIns = const [];
   bool _loaded = false;
@@ -381,15 +378,11 @@ class _AdminCustomerDetailScreenState
     if (mounted && detail != null) setState(() => _full = detail);
 
     final loans = await app.loadCustomerLoans(id);
-    // Savings and Ajo circles are switched off for now.
-    // final plans = await app.loadCustomerPlans(id);
     final ledger = await app.loadCustomerTransactions(id);
     final payIns = await app.loadCustomerPayIns(id);
     if (!mounted) return;
     setState(() {
       _loans = loans;
-      // Savings and Ajo circles are switched off for now.
-      // _plans = plans;
       _ledger = ledger;
       _payIns = payIns;
       _loaded = true;
@@ -430,16 +423,6 @@ class _AdminCustomerDetailScreenState
                       icon: Icons.account_balance_wallet_outlined,
                     ),
                   ),
-                  // Savings and Ajo circles are switched off for now.
-                  // const SizedBox(width: AppSpacing.md),
-                  // Expanded(
-                  //   child: MetricTile(
-                  //     label: 'Locked away',
-                  //     value: c.totalSaved.asNaira,
-                  //     icon: Icons.lock_outline_rounded,
-                  //     tint: AppColors.info,
-                  //   ),
-                  // ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -455,16 +438,6 @@ class _AdminCustomerDetailScreenState
                           : AppColors.textTertiary,
                     ),
                   ),
-                  // Savings and Ajo circles are switched off for now.
-                  // const SizedBox(width: AppSpacing.md),
-                  // Expanded(
-                  //   child: MetricTile(
-                  //     label: 'Interest paid to them',
-                  //     value: c.interestPaid.asNaira,
-                  //     icon: Icons.trending_up_rounded,
-                  //     tint: AppColors.success,
-                  //   ),
-                  // ),
                 ],
               ),
 
@@ -503,13 +476,13 @@ class _AdminCustomerDetailScreenState
                       _Detail(
                         'Account',
                         c.awaitingActivation
-                            ? '${c.accountStatusLabel} — opened by the team; '
+                            ? '${c.accountStatusLabel}, opened by the team; '
                                   'they activate it by signing up with the BVN'
                             : c.accountStatusLabel,
                       ),
                     _Detail(
                       'KYC',
-                      c.verified ? 'Tier 2 — fully verified' : 'Incomplete',
+                      c.verified ? 'Tier 2, fully verified' : 'Incomplete',
                       last: true,
                     ),
                   ],
@@ -521,8 +494,6 @@ class _AdminCustomerDetailScreenState
               KCard(
                 child: Column(
                   children: [
-                    // Savings and Ajo circles are switched off for now.
-                    // _Detail('Savings plans', '${c.plansCount}'),
                     _Detail('Loans taken', '${c.loansCount}', last: true),
                   ],
                 ),
@@ -530,7 +501,7 @@ class _AdminCustomerDetailScreenState
 
               // Shown for every customer. These sections were fenced behind
               // "is this the account on this device", because that was the
-              // only account whose records the panel held — so an admin
+              // only account whose records the panel held, so an admin
               // opening a real borrower saw no loans, no pay-ins and an empty
               // ledger, and nothing said why.
               if (payIns.isNotEmpty) ...[
@@ -538,10 +509,10 @@ class _AdminCustomerDetailScreenState
                 const AdminSectionLabel('PAY-INS'),
                 _PayIns(claims: payIns),
               ],
-              if (_loans.isNotEmpty || !_loaded) ...[ // savings plans are switched off for now
+              if (_loans.isNotEmpty || !_loaded) ...[
                 const SizedBox(height: AppSpacing.xl),
                 const AdminSectionLabel('LOANS'),
-                _LiveRecords(plans: _plans, loans: _loans),
+                _LiveRecords(loans: _loans),
               ],
 
               const SizedBox(height: AppSpacing.xl),
@@ -737,7 +708,7 @@ class _Header extends StatelessWidget {
 /// This customer's pay-ins, newest first.
 ///
 /// Every deposit carries its own K9 reference, so an admin reading a
-/// narration off the bank statement can match it to exactly one claim — and
+/// narration off the bank statement can match it to exactly one claim, and
 /// see straight away whether it is still waiting on them.
 class _PayIns extends StatelessWidget {
   const _PayIns({required this.claims});
@@ -817,7 +788,7 @@ class _PayInRow extends StatelessWidget {
         Text(
           [
             claim.purpose == DepositPurpose.loanRepayment
-                ? 'Loan repayment${claim.loanPurpose.isEmpty ? '' : ' — ${claim.loanPurpose}'}'
+                ? 'Loan repayment${claim.loanPurpose.isEmpty ? '' : ', ${claim.loanPurpose}'}'
                 : 'Wallet top-up',
             claim.claimedAt.asDayTime,
             if (claim.senderName.isNotEmpty) 'from ${claim.senderName}',
@@ -885,17 +856,16 @@ class _PayInRow extends StatelessWidget {
   }
 }
 
-/// What this customer holds: their plans, and their loans with what falls due
-/// next. Both are fetched for the customer being looked at — reading them off
+/// What this customer holds: their loans with what falls due next. They are
+/// fetched for the customer being looked at, reading them off
 /// the signed-in admin showed one person's money under another's name.
 class _LiveRecords extends StatelessWidget {
-  const _LiveRecords({required this.plans, required this.loans});
-  final List<SavingsPlan> plans;
+  const _LiveRecords({required this.loans});
   final List<Loan> loans;
 
   /// The next instalment in words: which one, how much, and when.
   ///
-  /// Instalments are monthly — the tenure is a number of months and the nth
+  /// Instalments are monthly, the tenure is a number of months and the nth
   /// falls due a calendar month after disbursement. There is no weekly
   /// schedule in this product, so nothing here has to choose between them.
   static String _nextDue(Loan l) {
@@ -903,7 +873,7 @@ class _LiveRecords extends StatelessWidget {
     if (next == null) {
       return l.status.isOpen
           ? 'Nothing scheduled'
-          : 'Closed — ${l.status.label.toLowerCase()}';
+          : 'Closed, ${l.status.label.toLowerCase()}';
     }
     final of = 'Instalment ${next.number} of ${l.tenureMonths}';
     final due = '${next.outstanding.asNaira} due ${next.dueDate.asDay}';
@@ -915,42 +885,6 @@ class _LiveRecords extends StatelessWidget {
   Widget build(BuildContext context) => KCard(
     child: Column(
       children: [
-        for (final p in plans.take(4)) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.savings_outlined,
-                  size: 16,
-                  color: AppColors.info,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    p.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
-                Text(
-                  p.principal.asNaira,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                StatusPill(
-                  label: p.status.label.toUpperCase(),
-                  color: p.isOpen ? AppColors.gold : AppColors.textTertiary,
-                  dense: true,
-                ),
-              ],
-            ),
-          ),
-        ],
         for (final l in loans.take(4)) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1013,9 +947,9 @@ class _LiveRecords extends StatelessWidget {
             ),
           ),
         ],
-        if (plans.isEmpty && loans.isEmpty)
+        if (loans.isEmpty)
           Text(
-            'No plans or loans on this account yet.',
+            'No loans on this account yet.',
             style: TextStyle(fontSize: 12.5, color: AppColors.textTertiary),
           ),
       ],

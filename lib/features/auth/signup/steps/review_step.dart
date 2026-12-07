@@ -47,7 +47,7 @@ class _ReviewStepState extends State<ReviewStep> {
     super.initState();
     _pad.addListener(_changed);
     // The documents in force, from the server, so the versions accepted are
-    // the ones it holds — a bundled copy can be a version behind.
+    // the ones it holds, a bundled copy can be a version behind.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<AppState>().loadLegalDocuments();
     });
@@ -297,8 +297,8 @@ class _SignatureCard extends StatelessWidget {
                     'I agree that my electronic signature above is the legal '
                     'equivalent of my handwritten signature, and that '
                     '${AppConfig.legalEntity} may keep a record of this '
-                    'agreement — the version of each document, the date, the '
-                    'time and this device — as evidence of it under section 93 '
+                    'agreement, the version of each document, the date, the '
+                    'time and this device, as evidence of it under section 93 '
                     'of the Evidence Act 2011.',
                     style: TextStyle(
                       fontSize: 12,
@@ -478,7 +478,7 @@ class _SecurityChecklist extends StatelessWidget {
   }
 }
 
-/// The acceptance box. Each of the three documents is a live link — a
+/// The acceptance box. Each of the three documents is a live link, a
 /// customer must be able to read what they are agreeing to before they agree
 /// to it, not after.
 class _TermsBox extends StatefulWidget {

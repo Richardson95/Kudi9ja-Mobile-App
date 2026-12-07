@@ -7,8 +7,8 @@
 /// It exists as a copy at all because a customer opening the app on a bad
 /// connection should still see something to choose from. It is deliberately the
 /// server's exact names, not friendlier short ones: the server matches the bank
-/// by name when it validates a payout account, so "OPay" and "GTBank" — which
-/// is what this list used to say — were refused with "Choose a bank from the
+/// by name when it validates a payout account, so "OPay" and "GTBank", which
+/// is what this list used to say, were refused with "Choose a bank from the
 /// list" on a screen where the customer had just chosen one from the list.
 ///
 /// Six of the fourteen names here were wrong that way. If you edit this list,

@@ -500,7 +500,7 @@ class _AdminLoanTile extends StatelessWidget {
                   label: overdue ? 'Overdue by' : 'Due',
                   value: overdue
                       ? '${loan.daysOverdue}d'
-                      : (loan.dueDate?.asDay ?? '—'),
+                      : (loan.dueDate?.asDay ?? '-'),
                 ),
               ),
             ],

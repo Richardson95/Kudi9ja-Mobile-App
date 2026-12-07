@@ -35,7 +35,7 @@ class OtpStep extends StatefulWidget {
   ///
   /// When absent the code is checked on the device, which is what the app did
   /// before there was a server and what the tests still exercise. A code the
-  /// device both issues and checks verifies nothing about the email address —
+  /// device both issues and checks verifies nothing about the email address,
   /// it only proves the customer can read their own screen.
   final Future<String?> Function(String code)? onVerify;
 
@@ -60,7 +60,7 @@ class _OtpStepState extends State<OtpStep> {
   int _secondsLeft = settings.otpResendSeconds;
   Timer? _timer;
 
-  /// Read at build time — the draft may have been edited after this step
+  /// Read at build time, the draft may have been edited after this step
   /// was first constructed.
   String get _destination => widget.draft.email;
 

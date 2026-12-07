@@ -31,7 +31,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final app = context.watch<AppState>();
     final txns = app.transactions.where(_filter.matches).toList();
     final grouped = _groupByDay(txns);
-    // Withdrawals still on their way — or turned back — say so up front; the
+    // Withdrawals still on their way, or turned back, say so up front; the
     // ledger shows only that money left. On the Withdrawals filter, all of them.
     final payouts = _filter == TxFilter.withdrawals
         ? app.myWithdrawals

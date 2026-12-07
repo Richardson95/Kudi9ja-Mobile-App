@@ -121,7 +121,7 @@ class AdminTeamScreen extends StatelessWidget {
 }
 
 /// The permission matrix, read straight off the getters that gate the real
-/// screens — so what this table says is what the panel actually does.
+/// screens, so what this table says is what the panel actually does.
 class _RoleMatrix extends StatelessWidget {
   const _RoleMatrix();
 
@@ -198,7 +198,7 @@ class _RoleMatrix extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           'Nobody can change their own role, suspend themselves or remove '
-          'their own access — each of those would revoke the permission '
+          'their own access, each of those would revoke the permission '
           'needed to undo it.',
           style: TextStyle(
             fontSize: 11,
@@ -562,7 +562,7 @@ class _AddAdminSheetState extends State<_AddAdminSheet> {
                   app.customers.isEmpty
                       ? 'Nobody has signed up yet.'
                       : 'No account matches that. They have to sign up first '
-                            '— access cannot be granted to an address that '
+                            'access cannot be granted to an address that '
                             'belongs to nobody.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -627,8 +627,8 @@ class _AddAdminSheetState extends State<_AddAdminSheet> {
   }
 }
 
-/// One searchable account. The email is the identity — it is what access is
-/// matched on at sign-in — so it leads, with the name under it to confirm who
+/// One searchable account. The email is the identity, it is what access is
+/// matched on at sign-in, so it leads, with the name under it to confirm who
 /// is being granted the panel.
 class _CandidateTile extends StatelessWidget {
   const _CandidateTile({

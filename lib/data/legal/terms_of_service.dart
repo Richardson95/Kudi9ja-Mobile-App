@@ -3,7 +3,7 @@ import '../../core/utils/formatters.dart';
 import '../models/platform_settings.dart';
 import 'legal_models.dart';
 
-/// The Terms of Service — the master agreement between a customer and
+/// The Terms of Service, the master agreement between a customer and
 /// [AppConfig.legalEntity]. Rates and limits are read from [settings] so the
 /// document can never quote a number the app is not actually applying.
 LegalDocument termsOfService() {
@@ -15,7 +15,7 @@ LegalDocument termsOfService() {
     shortTitle: 'Terms of Service',
     summary:
         'The agreement that governs your Kudi9ja account, your wallet, your '
-        'savings and everything else you do in the app.',
+        'loans and everything else you do in the app.',
     version: '1.1',
     effective: DateTime(2026, 9, 15),
     readMinutes: 18,
@@ -50,8 +50,8 @@ LegalDocument termsOfService() {
         ),
         const LegalText('Three documents make up your agreement with us:'),
         const LegalList([
-          '**These Terms of Service**, which cover your account, your wallet, '
-              'savings and thrift circles.',
+          '**These Terms of Service**, which cover your account and your '
+              'wallet.',
           '**The Privacy Policy**, which explains what we do with your '
               'personal data.',
           '**The Lending Agreement**, which applies only if you borrow from '
@@ -66,8 +66,8 @@ LegalDocument termsOfService() {
         const LegalNote(
           'You are entering into a legally binding contract electronically. '
           'Under the Evidence Act 2011, the electronic record we keep of your '
-          'acceptance — the version accepted, the date, the time and the '
-          'device — is admissible evidence of this agreement, and you agree '
+          'acceptance, the version accepted, the date, the time and the '
+          'device, is admissible evidence of this agreement, and you agree '
           'not to dispute it on the ground that it was not signed on paper.',
           title: 'Electronic acceptance',
         ),
@@ -104,7 +104,7 @@ LegalDocument termsOfService() {
         const LegalText(
           'You promise that everything you tell us is true, complete and '
           'current, and that you will update us within **7 days** if any of it '
-          'changes — particularly your phone number, email address or home '
+          'changes, particularly your phone number, email address or home '
           'address.',
         ),
         const LegalText(
@@ -123,13 +123,13 @@ LegalDocument termsOfService() {
       LegalSection('Your wallet, and what it is not', [
         const LegalText(
           'Your Kudi9ja wallet is a record of what we owe you. It shows the '
-          'money you have paid in, the returns we have credited, the loans we '
-          'have disbursed to you and everything you have moved out.',
+          'money you have paid in, the loans we have disbursed to you and '
+          'everything you have moved out.',
         ),
         const LegalNote(
           '${AppConfig.legalEntity} is not a bank. Your wallet is not a bank '
           'account, and money held in it is not insured by the Nigeria Deposit '
-          'Insurance Corporation. **We do not issue account numbers** — the '
+          'Insurance Corporation. **We do not issue account numbers**, the '
           'code shown in the app is a reference for matching your payments to '
           'you, and nobody can pay into it. Money leaves Kudi9ja to a bank '
           'account you already hold in your own name.',
@@ -143,14 +143,13 @@ LegalDocument termsOfService() {
           'customer.',
         ),
         const LegalText(
-          'We do not pay interest on money that is simply sitting in your '
-          'wallet. Returns are earned by placing money into a savings plan.',
+          'We do not pay interest on money in your wallet.',
         ),
       ]),
 
       LegalSection('Paying money in', [
         LegalText(
-          'You fund your wallet, open a savings plan or repay a loan by '
+          'You fund your wallet or repay a loan by '
           'transferring from your own bank account to our collection account '
           '(${s.companyBank}, ${s.companyAccountNumber}, '
           '${s.companyAccountName}), quoting the reference the app gives you, '
@@ -159,7 +158,7 @@ LegalDocument termsOfService() {
         ),
         const LegalText('So that your money reaches you and not somebody else:'),
         const LegalList([
-          'transfer only from a bank account **in your own name** — third '
+          'transfer only from a bank account **in your own name**, third '
               'party transfers may be returned to source;',
           'quote **the exact reference** shown in the app on that transfer;',
           'submit the claim in the app with a legible receipt; and',
@@ -187,8 +186,8 @@ LegalDocument termsOfService() {
 
       LegalSection('Taking money out', [
         const LegalText(
-          'Everything you earn or receive through Kudi9ja — a savings return, '
-          'a loan we disburse, a thrift payout — lands in your wallet. You '
+          'Everything you receive through Kudi9ja, such as a loan we disburse, '
+          'lands in your wallet. You '
           'move it out by asking us to pay it to **a Nigerian bank account in '
           'your own name**, which you nominate when you open your account. It '
           'is the only account we will ever pay you into.',
@@ -206,8 +205,6 @@ LegalDocument termsOfService() {
               'different one while making a request, so a payout cannot be '
               'redirected by a slip of the finger or by anyone who gets hold '
               'of your phone.',
-          'Money committed to a running savings plan or a thrift circle is not '
-              'available to withdraw.',
         ]),
         const LegalText(
           'Changing your payout account is a deliberate step of its own. We '
@@ -225,131 +222,21 @@ LegalDocument termsOfService() {
         ),
       ]),
 
-      LegalSection('Fixed Savings', [
-        LegalText(
-          'A Fixed Savings plan locks a sum of money for a period you choose '
-          'in **days** — anything from ${s.minLockDays} days to '
-          '${s.maxLockDays.asPlain} days (${humanPeriod(s.maxLockDays)}) — and '
-          'pays **${s.savingsRatePct.toStringAsFixed(0)}% per annum**, '
-          'pro-rated to the exact number of days you lock for.',
-        ),
-        LegalText(
-          'The return is worked out as **the amount locked, times '
-          '${s.savingsRatePct.toStringAsFixed(0)}%, times the number of days '
-          'divided by ${s.daysPerYear}**. Nothing is rounded to whole months: '
-          'a ${s.daysPerYear}-day lock earns the full '
-          '${s.savingsRatePct.toStringAsFixed(0)}%, and a 171-day lock earns '
-          '${(s.savingsAnnualRate * 171 / s.daysPerYear * 100).toStringAsFixed(3)}%.',
-        ),
-        LegalExample('What ${(100000).asNairaFlat} earns, by lock period', [
-          for (final days in const [30, 90, 171, 365, 730, 1825])
-            (
-              lockPeriodLabel(days),
-              '${(100000 * s.savingsAnnualRate * days / s.daysPerYear).asNaira} '
-                  '(${(s.savingsAnnualRate * days / s.daysPerYear * 100).toStringAsFixed(2)}%)',
-            ),
-        ]),
-        LegalList([
-          'The minimum amount is ${s.minSavingsAmount.asNairaFlat}.',
-          'The return is **paid into your wallet at the moment the plan is '
-              'created**, not at maturity.',
-          'The exact figure is shown to you before you confirm, and it is the '
-              'figure you are paid.',
-          'The rate that applies to your plan is the rate displayed when you '
-              'create it. Later rate changes do not touch a running plan.',
-          'On maturity, the principal is returned to your wallet in full.',
-        ]),
-        const LegalNote(
-          'A Fixed Savings plan cannot be broken before maturity. You are paid '
-          'the return upfront precisely because the money stays where it is, '
-          'so choose a lock period you can live with.',
-          title: 'Fixed means fixed',
-          tone: LegalTone.caution,
-        ),
-        const LegalText(
-          'If you die or become permanently incapacitated during a lock '
-          'period, the plan is released early, in full and without penalty, to '
-          'you or to whoever is legally entitled to it, on production of the '
-          'documents the law requires.',
-        ),
-      ]),
-
-      LegalSection('Target Savings', [
-        LegalText(
-          'A Target Savings plan is a goal you fund over time, either manually '
-          'or by an automatic schedule you set. The minimum term is '
-          '**${s.minTargetMonths} months**, and a month counts as 30 days.',
-        ),
-        const LegalText(
-          'A bonus is paid on the final day of the term, calculated on the '
-          'total you actually saved, at a rate that depends on how long you '
-          'committed for:',
-        ),
-        LegalDefs([
-          ('3 to 5 months', '${s.targetShortPct.toStringAsFixed(1)}% bonus'),
-          ('6 to 11 months', '${s.targetMediumPct.toStringAsFixed(1)}% bonus'),
-          (
-            '12 months and above',
-            '${s.targetLongPct.toStringAsFixed(1)}% bonus',
-          ),
-        ]),
-        const LegalText(
-          'You may end a Target Savings plan early. If you do, **every naira '
-          'you saved comes back to your wallet in full**, and the bonus is '
-          'forfeited. We do not charge a break fee and we do not keep any part '
-          'of your principal.',
-        ),
-        const LegalText(
-          'If you turn on automatic saving, you are instructing us to move the '
-          'scheduled amount from your wallet on each due date. Where the '
-          'wallet is short, the run is skipped, we tell you, and we try again '
-          'on the next scheduled date. Repeated shortfalls will leave you '
-          'short of your goal — the bonus is paid on what you saved, not on '
-          'what you intended to save.',
-        ),
-      ]),
-
-      LegalSection('Thrift circles (ajo, esusu, adashe)', [
-        const LegalText(
-          'A thrift circle is a rotating savings group. Every member '
-          'contributes the same amount each cycle and one member collects the '
-          'whole pot each round, until everyone has had a turn.',
-        ),
-        const LegalNote(
-          'In a thrift circle we are the record-keeper and the rails, not a '
-          'guarantor. We do not underwrite the members of your circle, and we '
-          'do not make good a round that another member fails to pay into.',
-          title: 'What our role is',
-        ),
-        const LegalList([
-          'By joining a circle you commit to contributing on every round of '
-              'that circle, including the rounds that come after you have '
-              'already collected.',
-          'Collection order is set when the circle is created and is visible '
-              'to every member.',
-          'If you leave a circle, or stop contributing, before you have paid '
-              'into every round, you may forfeit contributions already made, '
-              'and we may recover what you owe the circle from your wallet.',
-          'Only invite people you actually know and trust. A circle is only as '
-              'sound as the people in it.',
-        ]),
-      ]),
-
       LegalSection('Loans', [
         LegalText(
           'We lend from ${s.minLoanAmount.asNairaFlat} to '
           '${s.maxLoanAmount.asNairaFlat}, over any period from **1 month to '
           '${s.maxLoanTenureMonths} months**. Interest is a single flat charge '
           'on the amount borrowed, and every one of those tenures carries its '
-          'own published rate — ${s.loanRateLabelFor(1)} over 1 month, '
+          'own published rate, ${s.loanRateLabelFor(1)} over 1 month, '
           '${s.loanRateLabelFor(3)} over 3, '
           '${s.loanRateLabelFor(s.maxLoanTenureMonths)} over '
           '${s.maxLoanTenureMonths}. The rate for the tenure you pick is shown '
           'before you borrow, and is fixed for the life of that loan.',
         ),
         const LegalText(
-          'Everything else about borrowing — the processing fee, how a loan is '
-          'repaid, what happens if you do not repay, and the rights you have — '
+          'Everything else about borrowing, the processing fee, how a loan is '
+          'repaid, what happens if you do not repay, and the rights you have, '
           'is in the **Lending Agreement**, which you accept separately each '
           'time you take a loan.',
         ),
@@ -370,7 +257,6 @@ LegalDocument termsOfService() {
           ('Wallet maintenance', 'Free'),
           ('Kudi9ja to Kudi9ja transfers', 'Free'),
           ('Withdrawals to your bank', 'Free'),
-          ('Opening or breaking a savings plan', 'Free'),
           (
             'Loan processing fee (management fee)',
             'Flat ${s.flatProcessingFee.asNairaFlat} on loans up to and '
@@ -386,14 +272,14 @@ LegalDocument termsOfService() {
         ),
         const LegalText(
           'Where Nigerian tax law requires it, we will deduct withholding tax '
-          'or any other statutory levy from returns we pay you, and remit it '
+          'or any other statutory levy from any amount we pay you, and remit it '
           'to the relevant authority. Anything you owe us is payable free of '
           'any deduction you might otherwise make.',
         ),
         const LegalText(
           'We will give you at least **30 days\' notice** in the app and by '
           'email before introducing a new charge or increasing an existing '
-          'one. A change never applies retrospectively to a plan or a loan '
+          'one. A change never applies retrospectively to a loan '
           'already running.',
         ),
       ]),
@@ -401,13 +287,12 @@ LegalDocument termsOfService() {
       LegalSection('Bonuses and promotions', [
         const LegalNote(
           'There is no sign-up bonus and no free credit. Opening an account '
-          'gives you nothing to spend — every naira in your wallet got there '
-          'because you paid it in, earned it on a savings plan, or borrowed '
-          'it.',
+          'gives you nothing to spend, every naira in your wallet got there '
+          'because you paid it in or borrowed it.',
           title: 'Nothing is given away',
         ),
         const LegalText(
-          'We may run promotions in future — a referral reward, a seasonal '
+          'We may run promotions in future, a referral reward, a seasonal '
           'bonus. Any such offer is discretionary, is subject to whatever '
           'specific rules we publish for it at the time, and can be withdrawn '
           'at any time for the future. None is running today.',
@@ -428,7 +313,7 @@ LegalDocument termsOfService() {
         ),
         const LegalText('You agree to:'),
         const LegalList([
-          'keep your passcode, PIN, password and one-time codes secret — we '
+          'keep your passcode, PIN, password and one-time codes secret, we '
               'will **never** ask you for any of them, and anybody who does is '
               'not from Kudi9ja;',
           'not choose an obvious code, and not reuse one from elsewhere;',
@@ -436,8 +321,8 @@ LegalDocument termsOfService() {
               'install Kudi9ja on a rooted or jailbroken device;',
           'only enable biometric sign-in on a device where **your** biometrics '
               'are the only ones enrolled; and',
-          'tell us **immediately** — by phone, WhatsApp or '
-              '${AppConfig.supportEmail} — if your phone is lost or stolen, or '
+          'tell us **immediately**, by phone, WhatsApp or '
+              '${AppConfig.supportEmail}, if your phone is lost or stolen, or '
               'if you think somebody else knows your codes or has used your '
               'account.',
         ]),
@@ -465,7 +350,7 @@ LegalDocument termsOfService() {
         ),
         const LegalText(
           'You can opt out of marketing at any time without affecting your '
-          'account. You cannot opt out of service messages — a repayment '
+          'account. You cannot opt out of service messages, a repayment '
           'reminder or a security alert has to reach you.',
         ),
       ]),
@@ -506,9 +391,8 @@ LegalDocument termsOfService() {
           'that case our silence is not a choice.',
         ),
         const LegalText(
-          'We may **set off** money in your wallet, and money released from a '
-          'matured savings plan, against any amount you owe us that is due and '
-          'unpaid. We will tell you when we do.',
+          'We may **set off** money in your wallet against any amount you owe '
+          'us that is due and unpaid. We will tell you when we do.',
         ),
         const LegalText(
           'We may close your account on **30 days\' notice**, or without notice '
@@ -522,8 +406,8 @@ LegalDocument termsOfService() {
       LegalSection('Closing your account yourself', [
         const LegalText(
           'You can close your account at any time, provided you have no '
-          'running loan and no unfinished obligation to a thrift circle. Any '
-          'balance goes back to a bank account in your own name.',
+          'running loan. Any balance goes back to a bank account in your own '
+          'name.',
         ),
         const LegalText(
           'Deleting the app does not close your account. Ask us at '
@@ -531,7 +415,7 @@ LegalDocument termsOfService() {
         ),
         const LegalText(
           'After closure we keep your records for as long as the law requires '
-          '— generally **five years** — as explained in the Privacy Policy.',
+          'generally **five years**, as explained in the Privacy Policy.',
         ),
       ]),
 
@@ -582,7 +466,7 @@ LegalDocument termsOfService() {
               'identity service or other third party we do not control;',
           'loss of profit, loss of opportunity, or loss that was not a '
               'reasonably foreseeable result of what went wrong; or',
-          'events outside our reasonable control — power failure, network '
+          'events outside our reasonable control, power failure, network '
               'outage, flood, fire, epidemic, civil unrest, strike, act of '
               'government or war. While such an event lasts our obligations '
               'are paused, not cancelled, and we will tell you what is '
@@ -628,7 +512,7 @@ LegalDocument termsOfService() {
           (
             'Step 4',
             'If we still have not resolved it, you may take the matter to the '
-                'appropriate regulator — the Central Bank of Nigeria consumer '
+                'appropriate regulator, the Central Bank of Nigeria consumer '
                 'protection department, the Federal Competition and Consumer '
                 'Protection Commission, or, for a data matter, the Nigeria '
                 'Data Protection Commission.',
@@ -663,7 +547,7 @@ LegalDocument termsOfService() {
 
       LegalSection('Changes to these Terms', [
         const LegalText(
-          'We may update these Terms — to reflect a change in the law, a new '
+          'We may update these Terms, to reflect a change in the law, a new '
           'feature, or a clearer way of saying something.',
         ),
         const LegalList([
@@ -702,7 +586,7 @@ LegalDocument termsOfService() {
           ),
           (
             'Whole agreement',
-            'These Terms, the Privacy Policy and — where you borrow — the '
+            'These Terms, the Privacy Policy and, where you borrow, the '
                 'Lending Agreement are the entire agreement between us, and '
                 'replace anything said beforehand.',
           ),

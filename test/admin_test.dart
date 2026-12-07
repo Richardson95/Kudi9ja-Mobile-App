@@ -54,10 +54,7 @@ CustomerRecord _candidate(String fullName, String email) => CustomerRecord(
   accountNumber: 'K9-TEST01',
   joinedAt: DateTime(2026, 1, 1),
   balance: 0,
-  totalSaved: 0,
   totalOwed: 0,
-  interestPaid: 0,
-  plansCount: 0,
   loansCount: 0,
 );
 
@@ -238,14 +235,6 @@ void main() {
   group('Platform settings', () {
     test('default to the compiled-in product rules', () {
       applySettings(const PlatformSettings());
-      expect(settings.savingsAnnualRate, 0.17);
-      expect(settings.targetRateShort, 0.025);
-      expect(settings.targetRateMedium, 0.05);
-      expect(settings.targetRateLong, 0.10);
-      expect(settings.minTargetMonths, 3);
-      expect(settings.targetRateFor(4), 0.025);
-      expect(settings.targetRateFor(6), 0.05);
-      expect(settings.targetRateFor(12), 0.10);
       expect(settings.minLoanAmount, 50000);
       expect(settings.maxLoanAmount, 5000000);
       expect(settings.flatProcessingFee, 5000);
@@ -308,29 +297,6 @@ void main() {
       expect(app.admins.any((a) => a.name == 'No Email'), isFalse);
     });
 
-    test('the savings rate is spread evenly across the year, by day', () {
-      // 17% a year, pro-rated by day: 1 year is the full rate, 2 years is
-      // double it, 30 days is a twelfth of a year's worth.
-      const p = 100000.0;
-      expect(Finance.effectiveYieldPct(365), closeTo(17.0, 0.001));
-      expect(Finance.effectiveYieldPct(730), closeTo(34.0, 0.001));
-      expect(Finance.effectiveYieldPct(1825), closeTo(85.0, 0.001));
-
-      // The short end, to one decimal as a customer would read it.
-      expect(Finance.effectiveYieldPct(30), closeTo(1.4, 0.05));
-      expect(Finance.effectiveYieldPct(60), closeTo(2.8, 0.05));
-      expect(Finance.effectiveYieldPct(90), closeTo(4.2, 0.05));
-
-      // Every extra day is worth exactly one day's interest, at any length.
-      final perDay = Finance.savingsInterest(p, 1);
-      for (final days in [31, 173, 400, 1000]) {
-        expect(
-          Finance.savingsInterest(p, days) - Finance.savingsInterest(p, days - 1),
-          closeTo(perDay, 0.0001),
-          reason: 'day $days should add exactly one day of interest',
-        );
-      }
-    });
 
     test('only an owner may touch the team', () {
       for (final role in AdminRole.values) {
@@ -355,24 +321,11 @@ void main() {
       expect(support.canEditSettings, isFalse);
     });
 
-    test('every setting survives storage — none is dropped in transit', () {
+    test('every setting survives storage, none is dropped in transit', () {
       // Change every field away from its default, round trip it, and compare
       // the encoded forms. A setting added without a toJson or fromJson entry
       // fails here rather than silently reverting on the next app start.
       const tuned = PlatformSettings(
-        savingsAnnualRate: 0.19,
-        minLockDays: 45,
-        maxLockDays: 1500,
-        daysPerYear: 360,
-        minSavingsAmount: 7500,
-        maxSavingsAmount: 90000000,
-        targetRateShort: 0.03,
-        targetRateMedium: 0.06,
-        targetRateLong: 0.11,
-        minTargetMonths: 4,
-        targetTierMedium: 5,
-        targetTierLong: 11,
-        daysPerSavingsMonth: 31,
         minLoanAmount: 60000,
         maxLoanAmount: 6000000,
         loanRates: {1: 0.13, 2: 0.18, 3: 0.26},
@@ -400,13 +353,8 @@ void main() {
         lockTimeoutMinutes: 15,
         minDepositAmount: 250,
         minWithdrawalAmount: 750,
-        minCircleContribution: 2500,
-        minCircleMembers: 3,
-        maxCircleMembers: 20,
         otpResendSeconds: 60,
-        savingsEnabled: false,
         lendingEnabled: false,
-        thriftEnabled: false,
         maintenanceMode: true,
         companyAccountName: 'Test Ltd',
         companyAccountNumber: '0000000000',
@@ -429,15 +377,14 @@ void main() {
 
     test('a rate change flows straight into the finance engine', () async {
       final app = await _account();
-      expect(Finance.savingsInterest(100000, 365), closeTo(17000, 0.001));
+      expect(settings.loanRateFor(3), 0.25);
 
       await app.updatePlatformSettings(
-        settings.copyWith(savingsAnnualRate: 0.20),
-        ['Savings rate: 17% → 20%'],
+        settings.withLoanRate(3, 0.30),
+        ['3-month rate: 25% → 30%'],
       );
 
-      expect(Finance.savingsInterest(100000, 365), closeTo(20000, 0.001));
-      expect(settings.savingsRatePct, 20);
+      expect(settings.loanRateFor(3), 0.30);
     });
 
     test('a fee change flows into new loans', () async {
@@ -506,8 +453,8 @@ void main() {
         role: AdminRole.support,
       );
       await app.updatePlatformSettings(
-        settings.copyWith(savingsAnnualRate: 0.18),
-        ['Savings rate: 17% → 18%'],
+        settings.copyWith(minWithdrawalAmount: 600),
+        ['Minimum withdrawal: ₦500 → ₦600'],
       );
 
       expect(app.auditLog.length, greaterThan(before));
@@ -536,8 +483,8 @@ void main() {
       // Fabricated rows in a panel that also freezes accounts and releases
       // money are a standing invitation to act on one by mistake.
       final app = await _account();
-      // The list holds exactly the accounts that exist — here, the one on
-      // this device — and there is no flag for anything else.
+      // The list holds exactly the accounts that exist, here, the one on
+      // this device, and there is no flag for anything else.
       expect(app.customers.single.isThisDevice, isTrue);
     });
 
@@ -546,8 +493,8 @@ void main() {
       final m = app.platformMetrics;
       expect(m.customers, app.customers.length);
       expect(
-        m.saved,
-        app.customers.fold(0.0, (s, c) => s + c.totalSaved),
+        m.deposits,
+        app.customers.fold(0.0, (s, c) => s + c.balance),
       );
     });
   });
@@ -555,8 +502,8 @@ void main() {
 
 /// A disbursed loan on a device with no server: apply, then approve.
 ///
-/// Borrowing is two steps now — an application with evidence, and a person
-/// deciding it — so a test that merely needs a loan on the books has to walk
+/// Borrowing is two steps now, an application with evidence, and a person
+/// deciding it, so a test that merely needs a loan on the books has to walk
 /// both. The paths are not read in this mode; nothing uploads.
 Future<Loan> _borrowLocally(
   AppState app, {

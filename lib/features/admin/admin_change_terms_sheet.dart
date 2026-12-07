@@ -25,7 +25,7 @@ Future<LoanApplication?> showChangeTermsSheet(
     );
 
 /// Change the amount, the rate, the management fee, the transaction fee or the months,
-/// and send them to the customer to agree to or turn down — the web panel's
+/// and send them to the customer to agree to or turn down, the web panel's
 /// "Change the terms".
 ///
 /// Starts from what the application is priced on now: an earlier offer, or

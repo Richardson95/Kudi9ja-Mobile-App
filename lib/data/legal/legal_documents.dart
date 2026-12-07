@@ -8,8 +8,8 @@ export 'legal_models.dart';
 /// The versions in force, as the server last sent them, by id.
 ///
 /// The server decides which wording binds and from when. The copies compiled
-/// into the app are what a customer reads when the server has not answered —
-/// offline, or on the very first open — and nothing else: a bundled copy
+/// into the app are what a customer reads when the server has not answered,
+/// offline, or on the very first open, and nothing else: a bundled copy
 /// stays at the version it was built with, and the day a new one takes effect
 /// it would be showing one wording and asking for acceptance of a version the
 /// server refuses.
@@ -36,7 +36,7 @@ List<LegalDocument> allLegalDocuments() => [
   _fromServer['lending'] ?? lendingAgreement(),
 ];
 
-/// Looks a document up by [LegalDocument.id] — 'terms', 'privacy' or
+/// Looks a document up by [LegalDocument.id], 'terms', 'privacy' or
 /// 'lending'.
 LegalDocument legalDocumentById(String id) =>
     allLegalDocuments().firstWhere((d) => d.id == id);

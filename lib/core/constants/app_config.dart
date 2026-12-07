@@ -7,7 +7,7 @@ abstract final class AppConfig {
   ///
   /// **Empty in any real build**, and deliberately so. Panel access is a grant
   /// the server makes, and the first person to sign up on a server is a
-  /// stranger — so nobody becomes an admin by being early. It exists at all
+  /// stranger, so nobody becomes an admin by being early. It exists at all
   /// because a brand-new deployment needs a first owner, and that owner is
   /// named in deployment configuration rather than discovered.
   ///
@@ -34,7 +34,7 @@ abstract final class AppConfig {
 
   /// Turns a link the server hands back into one that can actually be fetched.
   ///
-  /// Signed receipt URLs arrive root-relative — `/api/v1/admin/receipts/...` —
+  /// Signed receipt URLs arrive root-relative, `/api/v1/admin/receipts/...`,
   /// because the backend does not know what hostname it is being reached on and
   /// should not guess. `Image.network` cannot open that: there is no host to
   /// connect to, so every receipt in the panel failed to its error builder and
@@ -62,47 +62,11 @@ abstract final class AppConfig {
   /// stolen session can be recognised and signed out from the security screen.
   static const deviceLabel = 'Kudi9ja mobile';
 
-  // Savings ----------------------------------------------------------------
-  /// Annual return on locked savings, paid to the wallet the moment the
-  /// plan is created.
-  static const savingsAnnualRate = 0.17;
-
-  /// The year the annual rate is spread over. A lock of any length earns
-  /// [savingsAnnualRate] x days / [daysPerYear], so 365 days pays the full
-  /// 17% and 171 days pays 7.96%.
-  static const daysPerYear = 365;
-
-  /// Fixed Savings locks in **days**, from 30 days to five years. A customer
-  /// who wants 171 days gets 171 days, priced exactly.
-  static const minLockDays = 30;
-  static const maxLockDays = 1825; // 5 years
-  static const minSavingsAmount = 5000.0;
-  static const maxSavingsAmount = 50000000.0;
-
-  /// Target Savings pays a bonus on the final day, and the rate depends on
-  /// how long the customer committed for. Longer terms are rewarded.
-  ///   3 - 5 months   2.5%
-  ///   6 - 11 months  5%
-  ///   12 months up   10%
-  static const targetRateShort = 0.025;
-  static const targetRateMedium = 0.05;
-  static const targetRateLong = 0.10;
-
-  /// The month boundaries those three rates switch at.
-  static const targetTierMedium = 6;
-  static const targetTierLong = 12;
-
-  /// Target Savings must run for at least this long.
-  static const minTargetMonths = 3;
-
-  /// Target Savings counts a month as 30 days, so 6 months is 180 days.
-  static const daysPerSavingsMonth = 30;
-
   // Lending ----------------------------------------------------------------
   static const maxLoanAmount = 5000000.0;
   static const minLoanAmount = 50000.0;
   /// Flat interest by tenure, in months. Every tenure the app offers has its
-  /// own rate here, and an admin can change any of them from the panel — the
+  /// own rate here, and an admin can change any of them from the panel, the
   /// rate for a 7-month loan is as editable as the rate for a 1-month one.
   ///
   /// The charge is flat: it is worked out once on the amount borrowed, never
@@ -112,8 +76,8 @@ abstract final class AppConfig {
   ///
   ///   * **The total always rises with the tenure**, so nobody is ever better
   ///     off borrowing for longer than they need.
-  ///   * **The cost per month always falls** — 12.50 a month at one month,
-  ///     8.33 at three, 6.50 at twelve, 5.58 at twenty-four — because the
+  ///   * **The cost per month always falls**, 12.50 a month at one month,
+  ///     8.33 at three, 6.50 at twelve, 5.58 at twenty-four, because the
   ///     fixed cost of writing a loan spreads over more months.
   ///
   /// Months 1 to 3 are the published rate card. Months 4 to 24 continue its
@@ -153,11 +117,11 @@ abstract final class AppConfig {
 
   /// Processing fee, also called the management fee: a flat
   /// [flatProcessingFee] on every loan from [minLoanAmount] up to and
-  /// including [processingFeeThreshold]. The moment a loan goes past that —
-  /// ₦250,001 counts — the fee becomes [loanProcessingFeeRate] of the **whole
+  /// including [processingFeeThreshold]. The moment a loan goes past that,
+  /// ₦250,001 counts, the fee becomes [loanProcessingFeeRate] of the **whole
   /// principal**, not of the excess over the threshold.
   ///
-  /// The two rules meet exactly at the threshold — 2% of ₦250,000 is ₦5,000 —
+  /// The two rules meet exactly at the threshold, 2% of ₦250,000 is ₦5,000,
   /// so the fee curve is continuous and never jumps. It is always deducted
   /// from the disbursement, never added to what is owed.
   static const flatProcessingFee = 5000.0;
@@ -167,7 +131,7 @@ abstract final class AppConfig {
   /// The transaction fee on every repayment, as a fraction of the instalment.
   ///
   /// It pays for what the payment provider charges to move the money, so it
-  /// rides on each instalment — weekly or monthly — rounded up to the naira,
+  /// rides on each instalment, weekly or monthly, rounded up to the naira,
   /// rather than coming off the payout. Nothing but the management fee is
   /// taken from what a borrower receives.
   static const loanRepaymentFeeRate = 0.02;
@@ -189,23 +153,17 @@ abstract final class AppConfig {
   static const lockTimeoutMinutes = 10;
   static const minLockTimeoutMinutes = 10;
 
-  // Pay-in, payout and thrift ----------------------------------------------
+  // Pay-in and payout ----------------------------------------------
   /// The smallest pay-in we will match against the bank statement, and the
   /// smallest payout worth a bank transfer.
   static const minDepositAmount = 100.0;
   static const minWithdrawalAmount = 500.0;
 
-  /// Thrift circles: what a round must be worth, and how many people a
-  /// circle can carry before it stops being a group anyone can keep track of.
-  static const minCircleContribution = 1000.0;
-  static const minCircleMembers = 2;
-  static const maxCircleMembers = 12;
-
   /// Seconds before a one-time code can be sent again.
   static const otpResendSeconds = 45;
 
   // Collection account ------------------------------------------------------
-  /// Where customers pay in — to fund a wallet, open savings or repay a loan.
+  /// Where customers pay in, to fund a wallet or repay a loan.
   /// Money only reaches a wallet once an admin has matched the transfer
   /// against this account's statement.
   static const companyAccountName = 'Quadrilateral Technologies Ltd';
@@ -216,7 +174,7 @@ abstract final class AppConfig {
   /// Empty on purpose.
   ///
   /// The number that used to be here did not answer. A published contact line
-  /// that rings out is worse than none at all — a customer trying to report
+  /// that rings out is worse than none at all, a customer trying to report
   /// fraud spends their one good minute on it and reaches support angrier than
   /// they started. Support is by email and by the WhatsApp lines below, both of
   /// which are real, and every screen that showed this now hides the row when
@@ -240,23 +198,3 @@ abstract final class AppConfig {
     '+234 803 630 0582': 'https://wa.me/2348036300582',
   };
 }
-
-/// A curated lock-period preset surfaced in the savings flow. Presets are a
-/// shortcut, not a constraint — any number of days between the platform
-/// minimum and maximum can be typed in.
-class LockPreset {
-  const LockPreset(this.days, this.label, this.note);
-  final int days;
-  final String label;
-  final String note;
-}
-
-const kLockPresets = <LockPreset>[
-  LockPreset(30, '30 days', 'Short & flexible'),
-  LockPreset(90, '90 days', 'Quarterly goal'),
-  LockPreset(180, '180 days', 'Half-year builder'),
-  LockPreset(365, '1 year', 'Most popular'),
-  LockPreset(730, '2 years', 'Serious growth'),
-  LockPreset(1095, '3 years', 'Long horizon'),
-  LockPreset(1825, '5 years', 'Maximum yield'),
-];

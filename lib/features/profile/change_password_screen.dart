@@ -12,7 +12,7 @@ import '../../widgets/primitives.dart';
 /// Changing the account password.
 ///
 /// The password is the credential that gets a customer back in on a new phone,
-/// which makes it the one worth changing after a scare — and the first thing an
+/// which makes it the one worth changing after a scare, and the first thing an
 /// attacker changes if they can. So the current one is required, and it is the
 /// server that checks it: a device deciding for itself whether the old password
 /// was right is a device that can be told to say yes.

@@ -126,7 +126,7 @@ class LoansScreen extends StatelessWidget {
                 icon: Icons.bolt_rounded,
                 title: 'No active loans',
                 message:
-                    'Borrow ${terms.minAmount.asNairaFlat} to ${terms.maxAmount.asNairaFlat} over 1 to ${terms.maxTenureMonths} months, and repay weekly or monthly. Interest is flat and set by the tenure — ${PlatformSettings.ratePct(terms.rateFor(1) * 100)} over 1 month, ${PlatformSettings.ratePct(terms.rateFor(3) * 100)} over 3. A ${terms.flatProcessingFee.asNairaFlat} management fee comes out of the amount you receive, and each repayment carries a ${terms.repaymentFeeLabel} transaction fee.',
+                    'Borrow ${terms.minAmount.asNairaFlat} to ${terms.maxAmount.asNairaFlat} over 1 to ${terms.maxTenureMonths} months, and repay weekly or monthly. Interest is flat and set by the tenure, ${PlatformSettings.ratePct(terms.rateFor(1) * 100)} over 1 month, ${PlatformSettings.ratePct(terms.rateFor(3) * 100)} over 3. A ${terms.flatProcessingFee.asNairaFlat} management fee comes out of the amount you receive, and each repayment carries a ${terms.repaymentFeeLabel} transaction fee.',
                 action: SizedBox(
                   width: 220,
                   child: GoldButton(
@@ -206,8 +206,8 @@ class _CreditCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            // The range, not an offer. There is no score and no limit worked
-            // out from savings: a customer asks for what they need and a
+            // The range, not an offer. There is no score and no worked-out
+            // limit: a customer asks for what they need and a
             // person reads the application and decides.
             Text(
               '${terms.minAmount.asNairaFlat} – ${terms.maxAmount.asNairaFlat}',

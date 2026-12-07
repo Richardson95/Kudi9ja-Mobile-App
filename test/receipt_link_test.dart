@@ -7,7 +7,7 @@ import 'package:kudi9ja/data/models/admin.dart';
 /// back rather than about what it does.
 ///
 /// A receipt arrived as a path with no host on it, so every one of them drew as
-/// a broken image over the words "Receipt image unavailable" — and enlarging
+/// a broken image over the words "Receipt image unavailable", and enlarging
 /// one blamed an expired link, which was never the problem. A role arrived only
 /// once the panel had been opened, so an owner's own dashboard called them a
 /// Viewer until they had been somewhere else and come back.
@@ -22,7 +22,7 @@ void main() {
       expect(url.scheme, base.scheme);
       expect(url.host, base.host);
       expect(url.path, '/api/v1/admin/receipts/a2V5');
-      // The query is what makes the link openable at all — dropping either
+      // The query is what makes the link openable at all, dropping either
       // half of it turns every receipt into a 403.
       expect(url.queryParameters['expires'], '99');
       expect(url.queryParameters['signature'], 'sig');

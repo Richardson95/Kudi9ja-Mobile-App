@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Two decisions the web panel gained, against a server: recording a payout
 /// already made by hand, and changing a loan's terms for the customer to
-/// answer. In both, a wrong field on the wire costs money — Paystack sending
+/// answer. In both, a wrong field on the wire costs money, Paystack sending
 /// a payout a second time, or a loan lent on terms nobody agreed to.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

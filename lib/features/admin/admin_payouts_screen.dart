@@ -95,7 +95,7 @@ class _AdminPayoutsScreenState extends State<AdminPayoutsScreen> {
               child: MetricTile(
                 label: 'Collected to date',
                 value: collected.asNaira,
-                icon: Icons.savings_rounded,
+                icon: Icons.account_balance_wallet_rounded,
                 tint: AppColors.success,
               ),
             ),
@@ -194,7 +194,7 @@ class _AdminPayoutsScreenState extends State<AdminPayoutsScreen> {
             const _Footnote(
               text:
                   'Card, transfer and USSD payments through Paystack. Each is '
-                  'credited the moment Paystack confirms it — there is nothing '
+                  'credited the moment Paystack confirms it, there is nothing '
                   'to approve here.',
             ),
           ] else ...[
@@ -620,7 +620,7 @@ class _RequestCard extends StatelessWidget {
       showToast(context, error, error: true);
       return;
     }
-    showToast(context, 'Approved — Paystack is sending it');
+    showToast(context, 'Approved, Paystack is sending it');
   }
 
   /// Records a transfer an admin already made from the company account.

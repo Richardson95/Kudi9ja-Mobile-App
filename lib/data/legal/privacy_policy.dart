@@ -40,7 +40,7 @@ LegalDocument privacyPolicy() => LegalDocument(
       ]),
       const LegalText(
         'Write to ${AppConfig.privacyEmail} with anything at all about your '
-        'data — a question, a correction, a request, or a complaint. That '
+        'data, a question, a correction, a request, or a complaint. That '
         'inbox reaches the person accountable for privacy at Kudi9ja.',
       ),
     ]),
@@ -69,7 +69,7 @@ LegalDocument privacyPolicy() => LegalDocument(
     LegalSection('What we collect', [
       const LegalText(
         'We group the data into the categories below. Not all of it applies to '
-        'every customer — what we hold depends on what you use.',
+        'every customer, what we hold depends on what you use.',
       ),
       const LegalDefs([
         (
@@ -89,9 +89,8 @@ LegalDocument privacyPolicy() => LegalDocument(
         ),
         (
           'Financial data',
-          'Your wallet balance, savings plans, target goals, thrift circle '
-              'membership and contributions, loans, repayments and the full '
-              'history of your transactions.',
+          'Your wallet balance, loans, repayments and the full history of '
+              'your transactions.',
         ),
         (
           'Payment evidence',
@@ -141,19 +140,19 @@ LegalDocument privacyPolicy() => LegalDocument(
 
     LegalSection('Where the data comes from', [
       const LegalList([
-        '**From you** — when you sign up, verify your identity, transact, '
+        '**From you**, when you sign up, verify your identity, transact, '
             'attach a receipt or contact support.',
-        '**From your device** — the technical data above, generated as you use '
+        '**From your device**, the technical data above, generated as you use '
             'the app.',
-        '**From verification partners** — the institutions that issued your '
+        '**From verification partners**, the institutions that issued your '
             'BVN and NIN confirm to us that the number you gave matches the '
             'name and date of birth on record.',
-        '**From banks and payment partners** — confirmation that a transfer '
+        '**From banks and payment partners**, confirmation that a transfer '
             'reached our collection account, and that a payout to you '
             'succeeded.',
-        '**From licensed credit bureaux** — your credit history, where you '
+        '**From licensed credit bureaux**, your credit history, where you '
             'have applied to borrow.',
-        '**From public and official sources** — sanctions lists, politically '
+        '**From public and official sources**, sanctions lists, politically '
             'exposed person lists and public registers we are required to '
             'screen against.',
       ]),
@@ -173,13 +172,12 @@ LegalDocument privacyPolicy() => LegalDocument(
         (
           'Verifying your identity, screening for money laundering and '
               'terrorist financing, and reporting where required',
-          'Basis: compliance with a legal obligation — including the Money '
+          'Basis: compliance with a legal obligation, including the Money '
               'Laundering (Prevention and Prohibition) Act 2022 and the '
               'know-your-customer rules that apply to us.',
         ),
         (
-          'Processing your payments in and out, and running your savings, '
-              'thrift and loan products',
+          'Processing your payments in and out, and running your loans',
           'Basis: performance of our contract with you.',
         ),
         (
@@ -191,7 +189,7 @@ LegalDocument privacyPolicy() => LegalDocument(
           'Preventing, detecting and investigating fraud, and keeping accounts '
               'secure',
           'Basis: our legitimate interest in protecting you, other customers '
-              'and ourselves — and, in places, a legal obligation.',
+              'and ourselves, and, in places, a legal obligation.',
         ),
         (
           'Recovering money you owe us',
@@ -275,7 +273,7 @@ LegalDocument privacyPolicy() => LegalDocument(
         ),
         (
           'Regulators, law enforcement and courts',
-          'Where we are required to report or to respond — for example to a '
+          'Where we are required to report or to respond, for example to a '
               'court order, or to a financial intelligence request.',
         ),
         (
@@ -314,7 +312,7 @@ LegalDocument privacyPolicy() => LegalDocument(
         'Nigeria. Where that happens we transfer data only to a country the '
         'Nigeria Data Protection Commission recognises as providing adequate '
         'protection, or under a written contract that imposes the same '
-        'standards this policy sets out — or with your explicit consent.',
+        'standards this policy sets out, or with your explicit consent.',
       ),
       const LegalText(
         'You can ask us at ${AppConfig.privacyEmail} where your data is held '
@@ -409,7 +407,7 @@ LegalDocument privacyPolicy() => LegalDocument(
       const LegalDefs([
         (
           'Be informed',
-          'To know what we hold and what we do with it — that is what this '
+          'To know what we hold and what we do with it, that is what this '
               'policy is for.',
         ),
         ('Access', 'To get a copy of the personal data we hold about you.'),
@@ -475,8 +473,8 @@ LegalDocument privacyPolicy() => LegalDocument(
       ),
       const LegalText(
         'Opting out of marketing does not stop the messages we must send about '
-        'your account — a repayment reminder, a maturity notice, a security '
-        'alert or a change to these documents.',
+        'your account, a repayment reminder, a security alert or a change '
+        'to these documents.',
       ),
     ]),
 
@@ -494,7 +492,7 @@ LegalDocument privacyPolicy() => LegalDocument(
       const LegalText(
         'The Kudi9ja app does not use advertising cookies or third-party '
         'trackers. Our website uses cookies that are strictly necessary to '
-        'make it work, and — only with your consent — cookies that help us '
+        'make it work, and, only with your consent, cookies that help us '
         'understand which pages are useful. You can refuse the optional ones '
         'without losing access to anything.',
       ),
@@ -515,7 +513,7 @@ LegalDocument privacyPolicy() => LegalDocument(
 
     LegalSection('Contact and complaints', [
       const LegalText(
-        'Talk to us first — most concerns are resolved quickly. Write to '
+        'Talk to us first, most concerns are resolved quickly. Write to '
         '**${AppConfig.privacyEmail}** and we will acknowledge within 24 hours '
         'and respond substantively within 30 days.',
       ),
