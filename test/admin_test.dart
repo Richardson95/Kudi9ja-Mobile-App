@@ -334,6 +334,7 @@ void main() {
         processingFeeThreshold: 750000,
         loanProcessingFeeRate: 0.012,
         loanRepaymentFeeRate: 0.03,
+        lateChargeDailyRate: 0.0025,
         loanWeeklyAllowed: false,
         loanMonthlyAllowed: false,
         groupLending: LendingTerms(

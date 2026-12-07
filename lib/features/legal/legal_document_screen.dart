@@ -1,3 +1,4 @@
+import '../../data/legal/agreement_pdf.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -51,6 +52,15 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
       appBar: AppBar(
         title: Text(doc.shortTitle),
         actions: [
+          IconButton(
+            tooltip: 'Download PDF',
+            icon: Icon(Icons.picture_as_pdf_outlined, color: AppColors.gold),
+            onPressed: () async {
+              final bytes = await legalDocumentPdf(doc);
+              if (!context.mounted) return;
+              await savePdfAndOpen(context, bytes, 'kudi9ja-${doc.id}-v${doc.version}.pdf');
+            },
+          ),
           IconButton(
             tooltip: 'Contents',
             icon: Icon(

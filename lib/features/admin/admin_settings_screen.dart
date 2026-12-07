@@ -65,6 +65,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       _draft.companyAccountNumber != settings.companyAccountNumber ||
       _draft.companyBank != settings.companyBank ||
       _draft.loanRepaymentFeeRate != settings.loanRepaymentFeeRate ||
+      _draft.lateChargeDailyRate != settings.lateChargeDailyRate ||
       _draft.loanWeeklyAllowed != settings.loanWeeklyAllowed ||
       _draft.loanMonthlyAllowed != settings.loanMonthlyAllowed ||
       !_draft.groupLending.sameAs(settings.groupLending) ||
@@ -143,6 +144,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       'Transaction fee on each repayment',
       '${(settings.loanRepaymentFeeRate * 100).toStringAsFixed(2)}%',
       '${(_draft.loanRepaymentFeeRate * 100).toStringAsFixed(2)}%',
+    );
+    cmp(
+      'Late charge per missed repayment',
+      '${(settings.lateChargeDailyRate * 100).toStringAsFixed(2)}%',
+      '${(_draft.lateChargeDailyRate * 100).toStringAsFixed(2)}%',
     );
     cmp('Weekly repayment', settings.loanWeeklyAllowed, _draft.loanWeeklyAllowed);
     cmp('Monthly repayment', settings.loanMonthlyAllowed, _draft.loanMonthlyAllowed);
@@ -478,6 +484,23 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 return '₦125,000 over 3 months, weekly: ${p.count} payments of '
                     '${p.base.asNairaFlat} + ${p.instalmentFee.asNairaFlat} fee';
               }(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _RateCard(
+              label: 'Late charge per missed repayment',
+              helper:
+                  'Added to each missed instalment 48 hours after it was due, '
+                  'then every 24 hours until it is paid. Applies to all loans.',
+              value: (_draft.lateChargeDailyRate * 100).clamp(0, 2),
+              min: 0,
+              max: 2,
+              divisions: 200,
+              enabled: canEdit,
+              onChanged: (v) => setState(
+                () => _draft = _draft.copyWith(lateChargeDailyRate: v / 100),
+              ),
+              example: 'On a missed ₦100,000 repayment: '
+                  '${(100000 * _draft.lateChargeDailyRate).ceil().asNairaFlat} every 24 hours',
             ),
             const SizedBox(height: AppSpacing.md),
             _SwitchCard(

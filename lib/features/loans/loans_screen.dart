@@ -9,6 +9,8 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
 import '../../widgets/application_banner.dart';
+import '../../data/models/loan_application.dart';
+import 'application_detail_screen.dart';
 import '../../widgets/pin_sheet.dart';
 import '../../widgets/primitives.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -158,6 +160,56 @@ class LoansScreen extends StatelessWidget {
                   ).push(slideRoute(LoanDetailScreen(loanId: closed[i].id))),
                 ),
               ),
+            ),
+          ],
+          if (app.loanApplications.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: SectionHeader(title: 'Your applications'),
+              ),
+            ),
+            SliverList.separated(
+              itemCount: app.loanApplications.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (_, i) {
+                final a = app.loanApplications[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                  child: KCard(
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        slideRoute(ApplicationDetailScreen(application: a)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.assignment_outlined, size: 18, color: applicationColor(a.status)),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${a.amount.asNaira} · ${a.tenureMonths} months',
+                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                                ),
+                                Text(
+                                  '${a.purpose} · sent ${a.submittedAt.asDay}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          StatusPill(label: a.status.label.toUpperCase(), color: applicationColor(a.status), dense: true),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.huge)),

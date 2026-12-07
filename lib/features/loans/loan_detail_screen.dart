@@ -46,8 +46,8 @@ class LoanDetailScreen extends StatelessWidget {
               _Hero(loan: loan),
               const SizedBox(height: AppSpacing.xl),
 
-              if (loan.status == LoanStatus.overdue) ...[
-                const _OverdueNote(),
+              if (loan.status == LoanStatus.overdue || loan.lateChargePerDay > 0) ...[
+                _OverdueNote(loan: loan),
                 const SizedBox(height: AppSpacing.lg),
               ],
 
@@ -427,6 +427,14 @@ class _Hero extends StatelessWidget {
               ),
             ],
           ),
+          if (loan.isOpen && loan.lateCharges > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Includes ${loan.lateCharges.asNaira} in late charges · '
+              '${loan.lateChargePerDay.asNaira} more every 24 hours until paid',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger),
+            ),
+          ],
           if (loan.nextInstallment != null) ...[
             const SizedBox(height: AppSpacing.lg),
             const HairLine(),
@@ -465,7 +473,8 @@ class _Hero extends StatelessWidget {
 
 /// Said plainly at the top of an overdue loan, with what to do about it.
 class _OverdueNote extends StatelessWidget {
-  const _OverdueNote();
+  const _OverdueNote({required this.loan});
+  final Loan loan;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -482,8 +491,12 @@ class _OverdueNote extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(
-            'This loan is overdue. Pay what is due as soon as you can. If '
-            'something has changed, tell your loan officer or write to us from '
+            '${loan.status == LoanStatus.overdue ? 'This loan is overdue.' : 'A repayment is overdue.'} '
+            'Pay what is due as soon as you can. A late charge of '
+            '${PlatformSettings.ratePct(settings.lateChargeDailyRate * 100)} of each missed repayment '
+            'is added 48 hours after it was due, then every 24 hours until it is paid'
+            '${loan.lateChargePerDay > 0 ? ', ${loan.lateChargePerDay.asNaira} a day right now' : ''}. '
+            'If something has changed, tell your loan officer or write to us from '
             'Help & complaints, we would rather agree a plan.',
             style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary),
           ),

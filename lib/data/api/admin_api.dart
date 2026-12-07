@@ -181,12 +181,14 @@ class AdminApi {
   /// The application queue. `status` null means every application ever made.
   Future<Page<LoanApplication>> loanApplications({
     LoanApplicationStatus? status,
+    String? customerId,
     int page = 0,
     int size = 50,
   }) async =>
       Page.fromApi(
         await _client.get('/admin/loan-applications', query: {
           if (status != null) 'status': status.wire,
+          if (customerId != null) 'customerId': customerId,
           'page': page,
           'size': size,
         }),

@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import '../../data/api/mappers.dart' as wire show Page;
+import '../loans/application_detail_screen.dart' show applicationColor;
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,14 +40,29 @@ class AdminLoanApplicationsSection extends StatelessWidget {
       ...app.adminLoanApplications.where((a) => a.isOffered),
     ];
 
+    void openAll() => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const AdminAllApplicationsScreen()),
+        );
+
     if (pending.isEmpty) {
-      return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        child: SectionHeader(
+          title: 'Applications to borrow',
+          actionLabel: 'See all',
+          onAction: openAll,
+        ),
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'Applications to borrow (${pending.length})'),
+        SectionHeader(
+          title: 'Applications to borrow (${pending.length})',
+          actionLabel: 'See all',
+          onAction: openAll,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           'Read the statement and the pictures before you decide. Approving '
@@ -150,9 +167,13 @@ class _ApplicationRow extends StatelessWidget {
 /// On demand rather than with the queue, deliberately: a signed link to every
 /// customer's bank statement minted because somebody scrolled past their row is
 /// exactly what signing the links is meant to prevent.
-Future<void> _openFile(BuildContext context, LoanApplication row) async {
+Future<void> _openFile(BuildContext context, LoanApplication row) =>
+    openAdminApplication(context, row.id);
+
+/// Fetches one application in full and opens it for deciding.
+Future<void> openAdminApplication(BuildContext context, String id) async {
   final app = context.read<AppState>();
-  final full = await app.loadLoanApplication(row.id);
+  final full = await app.loadLoanApplication(id);
   if (!context.mounted) return;
   if (full == null) {
     showToast(context, app.lastError ?? 'That application could not be opened.',
@@ -914,6 +935,145 @@ class _Row extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Every application, any status, a page at a time, as the website lists them.
+class AdminAllApplicationsScreen extends StatefulWidget {
+  const AdminAllApplicationsScreen({super.key});
+
+  @override
+  State<AdminAllApplicationsScreen> createState() => _AdminAllApplicationsScreenState();
+}
+
+class _AdminAllApplicationsScreenState extends State<AdminAllApplicationsScreen> {
+  static const _filters = <(String, LoanApplicationStatus?)>[
+    ('To decide', LoanApplicationStatus.pending),
+    ('With customer', LoanApplicationStatus.offered),
+    ('Approved', LoanApplicationStatus.approved),
+    ('Declined', LoanApplicationStatus.rejected),
+    ('Terms turned down', LoanApplicationStatus.termsDeclined),
+    ('Withdrawn', LoanApplicationStatus.cancelled),
+    ('All', null),
+  ];
+
+  LoanApplicationStatus? _status = LoanApplicationStatus.pending;
+  int _page = 0;
+  wire.Page<LoanApplication>? _data;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final data = await context.read<AppState>().loadAdminApplications(status: _status, page: _page);
+    if (!mounted) return;
+    setState(() {
+      _data = data;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _data?.items ?? const <LoanApplication>[];
+    final data = _data;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Loan applications')),
+      body: Container(
+        decoration: BoxDecoration(gradient: AppColors.nightGradient),
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final (label, status) in _filters)
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _status == status,
+                      onSelected: (_) {
+                        _status = status;
+                        _page = 0;
+                        _load();
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(AppSpacing.xl),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (items.isEmpty)
+                Text('Nothing here.', style: TextStyle(fontSize: 12.5, color: AppColors.textTertiary))
+              else
+                for (final a in items) ...[
+                  KCard(
+                    child: InkWell(
+                      onTap: () => openAdminApplication(context, a.id),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${a.customerName}  ${a.customerRef}',
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                                Text(
+                                  '${a.purpose} · ${a.businessName} · ${a.tenureMonths} months · sent ${a.submittedAt.asDay}'
+                                  '${a.reviewedBy.isNotEmpty ? ' · by ${a.reviewedBy}' : ''}',
+                                  style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(a.amount.asNaira, style: const TextStyle(fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 4),
+                              StatusPill(label: a.status.label.toUpperCase(), color: applicationColor(a.status), dense: true),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              if (data != null && data.totalPages > 1)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('Page ${data.page + 1} of ${data.totalPages} · ${data.totalElements} applications',
+                          style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+                    ),
+                    TextButton(
+                      onPressed: data.page == 0 ? null : () { _page = data.page - 1; _load(); },
+                      child: const Text('Newer'),
+                    ),
+                    TextButton(
+                      onPressed: data.hasMore ? () { _page = data.page + 1; _load(); } : null,
+                      child: const Text('Older'),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

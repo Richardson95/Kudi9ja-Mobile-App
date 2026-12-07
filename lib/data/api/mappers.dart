@@ -247,6 +247,8 @@ Loan loanFromApi(Map<String, dynamic> j) {
             repaymentProgress: _money(j['repaymentProgress']),
             rebateGranted: _money(j['rebateGranted']),
             decisionReasons: _str(j['decisionReasons']),
+            lateCharges: _money(j['lateCharges']),
+            lateChargePerDay: _money(j['lateChargePerDay']),
             schedule: schedule,
           )
         : null,
@@ -676,6 +678,7 @@ LoanApplication loanApplicationFromApi(Map<String, dynamic> j) => LoanApplicatio
           ? termsOfferFromApi((j['offer'] as Map).cast<String, dynamic>())
           : null,
       termsAgreed: _bool(j['termsAgreed']),
+      ownDocuments: _list(j['documents']).map(applicationDocumentFromApi).toList(),
     );
 
 /// Changed terms on an application. Rates arrive as fractions: 0.3 for 30%.

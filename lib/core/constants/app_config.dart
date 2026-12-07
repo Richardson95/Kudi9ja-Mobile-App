@@ -136,6 +136,10 @@ abstract final class AppConfig {
   /// taken from what a borrower receives.
   static const loanRepaymentFeeRate = 0.02;
 
+  /// Added to each missed instalment 48 hours after it was due, then every
+  /// 24 hours, as a fraction of that instalment.
+  static const lateChargeDailyRate = 0.0018;
+
   // Security ---------------------------------------------------------------
   /// Code lengths are deliberately **not** tunable. Every passcode and PIN
   /// is stored as a hash of a code of this length; changing it would lock out

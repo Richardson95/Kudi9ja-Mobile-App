@@ -11,7 +11,10 @@ import '../../core/utils/formatters.dart';
 
 import '../../data/models/admin.dart';
 import '../../data/models/deposit.dart';
+import '../../data/models/loan_application.dart';
 import '../../data/models/models.dart';
+import '../loans/application_detail_screen.dart' show applicationColor;
+import 'admin_loan_applications_section.dart' show openAdminApplication;
 import '../wallet/transaction_list.dart';
 import '../../state/app_state.dart';
 import '../../widgets/company_account.dart';
@@ -287,6 +290,7 @@ class _AdminCustomerDetailScreenState
 
   /// This customer's own records, fetched for the person being looked at.
   List<Loan> _loans = const [];
+  List<LoanApplication> _applications = const [];
   List<Transaction> _ledger = const [];
   List<DepositClaim> _payIns = const [];
   bool _loaded = false;
@@ -378,11 +382,13 @@ class _AdminCustomerDetailScreenState
     if (mounted && detail != null) setState(() => _full = detail);
 
     final loans = await app.loadCustomerLoans(id);
+    final applications = await app.loadCustomerApplications(id);
     final ledger = await app.loadCustomerTransactions(id);
     final payIns = await app.loadCustomerPayIns(id);
     if (!mounted) return;
     setState(() {
       _loans = loans;
+      _applications = applications;
       _ledger = ledger;
       _payIns = payIns;
       _loaded = true;
@@ -513,6 +519,45 @@ class _AdminCustomerDetailScreenState
                 const SizedBox(height: AppSpacing.xl),
                 const AdminSectionLabel('LOANS'),
                 _LiveRecords(loans: _loans),
+              ],
+              if (_applications.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xl),
+                const AdminSectionLabel('APPLICATIONS'),
+                KCard(
+                  child: Column(
+                    children: [
+                      for (final a in _applications)
+                        InkWell(
+                          onTap: () => openAdminApplication(context, a.id),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${a.amount.asNaira} · ${a.tenureMonths} months · ${a.purpose}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                      ),
+                                      Text(
+                                        '${a.businessName} · sent ${a.submittedAt.asDay}',
+                                        style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                StatusPill(label: a.status.label.toUpperCase(), color: applicationColor(a.status), dense: true),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
 
               const SizedBox(height: AppSpacing.xl),
@@ -877,7 +922,7 @@ class _LiveRecords extends StatelessWidget {
     }
     final of = 'Instalment ${next.number} of ${l.tenureMonths}';
     final due = '${next.outstanding.asNaira} due ${next.dueDate.asDay}';
-    final late = next.dueDate.isBefore(DateTime.now());
+    final late = isOverdue(next.dueDate);
     return late ? '$of • $due (overdue)' : '$of • $due';
   }
 
@@ -933,7 +978,9 @@ class _LiveRecords extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 28, top: 3),
                   child: Text(
-                    _nextDue(l),
+                    l.lateCharges > 0
+                        ? '${_nextDue(l)} • late charges ${l.lateCharges.asNaira}'
+                        : _nextDue(l),
                     style: TextStyle(
                       fontSize: 11.5,
                       height: 1.4,

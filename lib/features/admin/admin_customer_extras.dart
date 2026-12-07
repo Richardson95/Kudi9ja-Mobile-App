@@ -12,6 +12,7 @@ import '../../data/models/lending_admin.dart';
 import '../../state/app_state.dart';
 import '../../widgets/file_opener.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/signed_copy.dart';
 import 'admin_groups_screen.dart';
 import 'admin_lending_widgets.dart';
 import 'admin_new_offline_loan_screen.dart';
@@ -271,7 +272,16 @@ class _CustomerExtrasState extends State<CustomerExtras> {
                     title: Text(s.typedName),
                     subtitle: Text('${s.documents}\n${s.signedAt.asDayTime}'),
                     isThreeLine: true,
-                    trailing: s.url.isEmpty ? null : const Icon(Icons.open_in_new_rounded, size: 18),
+                    trailing: IconButton(
+                      tooltip: 'Download PDF',
+                      icon: Icon(Icons.picture_as_pdf_outlined, color: AppColors.gold),
+                      onPressed: () => downloadSignedCopy(
+                        context,
+                        record: s,
+                        customerName: c.fullName,
+                        customerRef: c.accountNumber,
+                      ),
+                    ),
                     // The link is signed and every view of it is audited.
                     onTap: s.url.isEmpty
                         ? null

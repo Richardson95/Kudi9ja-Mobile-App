@@ -11,6 +11,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/lending_admin.dart';
 import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/signed_copy.dart';
 
 /// The signature this customer gave when they accepted their agreements,
 /// and which versions they signed, their own copy of the record.
@@ -127,6 +128,21 @@ class _Record extends StatelessWidget {
           _Line('Typed name', record.typedName),
           _Line('Agreements', _documents(record.documents)),
           if (record.device.isNotEmpty) _Line('Device', record.device),
+          const SizedBox(height: AppSpacing.md),
+          GhostButton(
+            label: 'Download PDF',
+            icon: Icons.picture_as_pdf_outlined,
+            onPressed: () {
+              final user = context.read<AppState>().user;
+              downloadSignedCopy(
+                context,
+                record: record,
+                customerName: user?.fullName ?? record.typedName,
+                customerRef: user?.customerRef ?? '',
+                signaturePng: png,
+              );
+            },
+          ),
         ],
       ),
     );

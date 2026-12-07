@@ -328,6 +328,7 @@ class PlatformSettings {
     this.processingFeeThreshold = AppConfig.processingFeeThreshold,
     this.loanProcessingFeeRate = AppConfig.loanProcessingFeeRate,
     this.loanRepaymentFeeRate = AppConfig.loanRepaymentFeeRate,
+    this.lateChargeDailyRate = AppConfig.lateChargeDailyRate,
     this.loanWeeklyAllowed = true,
     this.loanMonthlyAllowed = true,
     this.groupLending = const LendingTerms(group: true),
@@ -357,6 +358,10 @@ class PlatformSettings {
 
   /// The transaction fee on every repayment, as a fraction of the instalment.
   final double loanRepaymentFeeRate;
+
+  /// The late charge on each missed instalment, as a fraction of it: added
+  /// 48 hours after it was due, then every 24 hours.
+  final double lateChargeDailyRate;
 
   /// Whether borrowers may repay weekly, and monthly. At least one is on.
   final bool loanWeeklyAllowed;
@@ -470,6 +475,7 @@ class PlatformSettings {
     double? processingFeeThreshold,
     double? loanProcessingFeeRate,
     double? loanRepaymentFeeRate,
+    double? lateChargeDailyRate,
     bool? loanWeeklyAllowed,
     bool? loanMonthlyAllowed,
     LendingTerms? groupLending,
@@ -495,6 +501,7 @@ class PlatformSettings {
     loanProcessingFeeRate:
         loanProcessingFeeRate ?? this.loanProcessingFeeRate,
     loanRepaymentFeeRate: loanRepaymentFeeRate ?? this.loanRepaymentFeeRate,
+    lateChargeDailyRate: lateChargeDailyRate ?? this.lateChargeDailyRate,
     loanWeeklyAllowed: loanWeeklyAllowed ?? this.loanWeeklyAllowed,
     loanMonthlyAllowed: loanMonthlyAllowed ?? this.loanMonthlyAllowed,
     groupLending: groupLending ?? this.groupLending,
@@ -519,6 +526,7 @@ class PlatformSettings {
     ...groupLending.toSettingsJson(),
     'lendingEnabled': lendingEnabled,
     'maintenanceMode': maintenanceMode,
+    'lateChargeDailyRate': lateChargeDailyRate,
     'maxPasscodeAttempts': maxPasscodeAttempts,
     'lockTimeoutMinutes': lockTimeoutMinutes,
     'minDepositAmount': minDepositAmount,
@@ -553,6 +561,9 @@ class PlatformSettings {
     loanRepaymentFeeRate:
         (j['loanRepaymentFeeRate'] as num?)?.toDouble() ??
         AppConfig.loanRepaymentFeeRate,
+    lateChargeDailyRate:
+        (j['lateChargeDailyRate'] as num?)?.toDouble() ??
+        AppConfig.lateChargeDailyRate,
     loanWeeklyAllowed: j['loanWeeklyAllowed'] as bool? ?? true,
     loanMonthlyAllowed: j['loanMonthlyAllowed'] as bool? ?? true,
     groupLending:
@@ -614,6 +625,7 @@ class PlatformSettings {
         AppConfig.minLockTimeoutMinutes,
       ),
       otpResendSeconds: _intOr(security['otpResendSeconds'], AppConfig.otpResendSeconds),
+      lateChargeDailyRate: _numOr(obj(j['lending'])['lateChargeDailyRate'], AppConfig.lateChargeDailyRate),
       version: (j['version'] as num?)?.toInt(),
     ).withLending(lending);
   }

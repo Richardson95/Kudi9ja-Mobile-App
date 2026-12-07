@@ -164,6 +164,15 @@ class AppUser {
   );
 }
 
+/// Overdue only from midnight in Lagos (UTC+1) after the due day: the whole
+/// due day is on time. The same rule the server and the website use.
+bool isOverdue(DateTime due, [DateTime? now]) {
+  const lagos = Duration(hours: 1);
+  final local = due.toUtc().add(lagos);
+  final endOfDueDay = DateTime.utc(local.year, local.month, local.day).add(const Duration(days: 1)).subtract(lagos);
+  return !(now ?? DateTime.now()).toUtc().isBefore(endOfDueDay);
+}
+
 // ── Loans ─────────────────────────────────────────────────────────────────
 
 enum LoanStatus {
@@ -224,6 +233,8 @@ class LoanFigures {
     required this.schedule,
     this.rebateGranted = 0,
     this.decisionReasons = '',
+    this.lateCharges = 0,
+    this.lateChargePerDay = 0,
   });
 
   final double totalInterest;
@@ -252,6 +263,12 @@ class LoanFigures {
   final double rebateGranted;
   final String decisionReasons;
 
+  /// Late charges added so far, included in [outstanding].
+  final double lateCharges;
+
+  /// What is added every 24 hours right now while a repayment stays missed.
+  final double lateChargePerDay;
+
   Map<String, dynamic> toJson() => {
     'totalInterest': totalInterest,
     'totalRepayable': totalRepayable,
@@ -266,6 +283,8 @@ class LoanFigures {
     'repaymentProgress': repaymentProgress,
     'rebateGranted': rebateGranted,
     'decisionReasons': decisionReasons,
+    'lateCharges': lateCharges,
+    'lateChargePerDay': lateChargePerDay,
     'schedule': schedule.map((i) => i.toJson()).toList(),
   };
 
@@ -287,6 +306,8 @@ class LoanFigures {
       repaymentProgress: n('repaymentProgress'),
       rebateGranted: n('rebateGranted'),
       decisionReasons: j['decisionReasons'] as String? ?? '',
+      lateCharges: n('lateCharges'),
+      lateChargePerDay: n('lateChargePerDay'),
       schedule: (j['schedule'] as List? ?? const [])
           .whereType<Map>()
           .map((e) => Installment.fromJson(e.cast<String, dynamic>()))
@@ -411,6 +432,10 @@ class Loan {
     return left < 0.01 ? 0 : left;
   }
 
+  /// Late charges added so far, and what another 24 hours adds now.
+  double get lateCharges => figures?.lateCharges ?? 0;
+  double get lateChargePerDay => figures?.lateChargePerDay ?? 0;
+
   /// What clears the loan today. Paying early earns no discount: it costs
   /// exactly what is still owed.
   double get settlementAmount => figures?.settlementAmount ?? outstanding;
@@ -448,7 +473,7 @@ class Loan {
         fee: plan[i].fee,
         status: settled
             ? InstallmentStatus.paid
-            : (now.isAfter(due)
+            : (isOverdue(due, now)
                   ? InstallmentStatus.overdue
                   : (paidHere > 0
                         ? InstallmentStatus.partial

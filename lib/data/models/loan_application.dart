@@ -283,6 +283,7 @@ class LoanApplication {
     this.groupPricing = false,
     this.offer,
     this.termsAgreed = false,
+    this.ownDocuments = const [],
   });
 
   final String id;
@@ -339,6 +340,10 @@ class LoanApplication {
   final ApplicationDocument? selfie;
   final List<ApplicationDocument> businessPhotos;
 
+  /// The files a customer sent, as their own view of the application lists
+  /// them. Opened with their session through their own endpoint.
+  final List<ApplicationDocument> ownDocuments;
+
   bool get isPending => status == LoanApplicationStatus.pending;
   bool get wasDeclined => status == LoanApplicationStatus.rejected;
 
@@ -360,6 +365,7 @@ class LoanApplication {
         if (bankStatement != null) bankStatement!,
         if (selfie != null) selfie!,
         ...businessPhotos,
+        if (bankStatement == null && selfie == null && businessPhotos.isEmpty) ...ownDocuments,
       ];
 
   LoanApplication copyWith({

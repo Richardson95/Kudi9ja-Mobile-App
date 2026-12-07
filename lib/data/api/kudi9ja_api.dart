@@ -663,6 +663,10 @@ class Kudi9jaApi {
   Future<List<LoanApplication>> loanApplications() async =>
       loanApplicationsFromApi(await _client.get('/loans/applications'));
 
+  /// One of this customer's applications, everything sent with it included.
+  Future<LoanApplication> loanApplication(String id) async =>
+      loanApplicationFromApi(_asMap(await _client.get('/loans/applications/$id')));
+
   Future<LoanApplication> withdrawLoanApplication(String id) async =>
       loanApplicationFromApi(
           _asMap(await _client.post('/loans/applications/$id/withdraw')));
@@ -802,6 +806,10 @@ class Kudi9jaApi {
 
   Future<Map<String, dynamic>> legalDocument(String kind) async =>
       _asMap(await _client.get('/legal/$kind'));
+
+  /// One document at a given version, for a copy of what was signed.
+  Future<LegalDocument?> legalDocumentVersion(String kind, String version) async =>
+      legalDocumentFromApi(_asMap(await _client.get('/legal/$kind', query: {'version': version})));
 
   /// Every document in force, as the server holds it.
   ///

@@ -390,7 +390,7 @@ class AppState extends ChangeNotifier {
     for (var i = 0; i < _loans.length; i++) {
       final l = _loans[i];
       if (l.status == LoanStatus.active &&
-          DateTime.now().isAfter(l.dueDate) &&
+          isOverdue(l.dueDate) &&
           l.outstanding > 0) {
         _loans[i] = l.copyWith(status: LoanStatus.overdue);
         changed = true;
@@ -2248,6 +2248,53 @@ class AppState extends ChangeNotifier {
   /// Fetched on demand rather than with the queue: signing a link to every
   /// customer's bank statement because somebody scrolled past their row is
   /// exactly what the signing is meant to prevent.
+  /// One of this customer's own applications, in full.
+  Future<LoanApplication?> loadMyApplication(String id) async {
+    final api = _api;
+    if (api == null) {
+      for (final a in _applications) {
+        if (a.id == id) return a;
+      }
+      return null;
+    }
+    try {
+      return await api.loanApplication(id);
+    } on ApiException catch (e) {
+      _lastError = e.message;
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// A page of the application queue for the panel, any status or one.
+  Future<Page<LoanApplication>?> loadAdminApplications({
+    LoanApplicationStatus? status,
+    int page = 0,
+  }) async {
+    final admin = _admin;
+    if (admin == null) return null;
+    try {
+      return await admin.loanApplications(status: status, page: page, size: 50);
+    } on ApiException catch (e) {
+      _lastError = e.message;
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// Every application one customer has made, for their record.
+  Future<List<LoanApplication>> loadCustomerApplications(String customerId) async {
+    final admin = _admin;
+    if (admin == null) return const [];
+    try {
+      return (await admin.loanApplications(customerId: customerId, size: 100)).items;
+    } on ApiException catch (e) {
+      _lastError = e.message;
+      notifyListeners();
+      return const [];
+    }
+  }
+
   Future<LoanApplication?> loadLoanApplication(String id) async {
     final admin = _admin;
     if (admin == null) {
@@ -2734,6 +2781,21 @@ class AppState extends ChangeNotifier {
   // ── Signed agreements ───────────────────────────────────────────────────
 
   /// The signatures this customer gave, with the image, their own copy.
+  /// The documents a signature covers, at the versions signed. The record
+  /// names them as "terms 1.4, privacy 1.4, lending 1.3".
+  Future<List<LegalDocument>> loadSignedDocuments(String documents) async {
+    final api = _api;
+    if (api == null) return const [];
+    final out = <LegalDocument>[];
+    for (final part in documents.split(',')) {
+      final bits = part.trim().split(RegExp(r'\s+'));
+      if (bits.length < 2) continue;
+      final doc = await api.legalDocumentVersion(bits[0], bits[1]);
+      if (doc != null) out.add(doc);
+    }
+    return out;
+  }
+
   Future<List<SignatureRecord>> loadMySignatures() async {
     final api = _api;
     if (api == null) return const [];
