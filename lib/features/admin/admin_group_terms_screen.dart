@@ -349,13 +349,6 @@ class _Percent extends StatelessWidget {
             ),
           ],
         ),
-        Slider(
-          value: value.clamp(0, max),
-          min: 0,
-          max: max,
-          divisions: divisions,
-          onChanged: enabled ? onChanged : null,
-        ),
       ],
     ),
   );

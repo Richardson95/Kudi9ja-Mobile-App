@@ -884,13 +884,6 @@ class _RateCard extends StatelessWidget {
             ),
           ),
         ],
-        Slider(
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          divisions: divisions,
-          onChanged: enabled ? onChanged : null,
-        ),
         if (example != null)
           Text(
             example!,

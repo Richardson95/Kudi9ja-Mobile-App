@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -10,6 +12,8 @@ import '../../../core/utils/validators.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/api/api_exception.dart';
 import '../../../data/api/kudi9ja_api.dart';
+import '../../../core/constants/app_config.dart';
+import '../../../data/legal/agreement_pdf.dart';
 import '../../../data/legal/legal_documents.dart';
 import '../../../data/models/models.dart';
 import '../../../data/services/security_service.dart';
@@ -192,12 +196,59 @@ class _SignupFlowState extends State<SignupFlow> {
     );
   }
 
+  /// The account is open. Offers a PDF of what was just signed, as the
+  /// website does on its welcome screen.
+  Future<void> _offerSignedCopy(List<LegalDocument> signed) async {
+    final app = context.read<AppState>();
+    final raw = _draft.signatureImage;
+    Uint8List? png;
+    try {
+      png = base64Decode(raw.contains(',') ? raw.substring(raw.indexOf(',') + 1) : raw);
+    } catch (_) {
+      png = null;
+    }
+    final signedAt = DateTime.now();
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Welcome to Kudi9ja'),
+        content: const Text('Your account is open and your agreements are signed.'),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              final bytes = await signedAgreementsPdf(
+                documents: signed,
+                customerName: _draft.fullName.trim(),
+                customerRef: app.user?.customerRef ?? '',
+                typedName: _draft.typedName,
+                signedAt: signedAt,
+                device: AppConfig.deviceLabel,
+                signaturePng: png,
+              );
+              if (!dialogContext.mounted) return;
+              await savePdfAndOpen(dialogContext, bytes,
+                  'kudi9ja-signed-agreements-${signedAt.toIso8601String().substring(0, 10)}.pdf');
+            },
+            child: const Text('Download a copy of what I signed (PDF)'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Go to my dashboard'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _finish() async {
     setState(() => _submitting = true);
 
     final app = context.read<AppState>();
     final api = app.api;
     if (api != null) {
+      // The documents as shown at review: what is about to be signed.
+      final signed = allLegalDocuments();
       try {
         await app.completeSignupFromDraft(
           api,
@@ -210,6 +261,8 @@ class _SignupFlowState extends State<SignupFlow> {
           signatureImage: _draft.signatureImage,
           typedName: _draft.typedName,
         );
+        if (!mounted) return;
+        await _offerSignedCopy(signed);
         if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
       } on ApiException catch (e) {
         if (!mounted) return;

@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/platform_settings.dart';
 import '../../widgets/primitives.dart';
+import '../admin/admin_number_field.dart';
 
 /// Picks a repayment period anywhere from one month to the platform maximum.
 ///
-/// Every tenure is priced separately, so the rate for the tenure under the
-/// thumb is shown as it moves: choosing a period is choosing a price, and a
-/// borrower should never make that choice blind. Chips would not fit two
-/// years of options on a phone, which is why this is a slider.
+/// Every tenure is priced separately, so the rate for the tenure typed is
+/// shown beside it: choosing a period is choosing a price, and a borrower
+/// should never make that choice blind. Months are typed into a box, as on
+/// the website; there are no sliders anywhere in Kudi9ja.
 class TenureSlider extends StatelessWidget {
   const TenureSlider({
     super.key,
@@ -63,36 +64,26 @@ class TenureSlider extends StatelessWidget {
               color: AppColors.textTertiary,
             ),
           ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-              activeTrackColor: AppColors.gold,
-              inactiveTrackColor: AppColors.surfaceHigh,
-              thumbColor: AppColors.gold,
-              overlayColor: AppColors.goldWash,
-            ),
-            child: Slider(
-              value: months.toDouble(),
-              min: 1,
-              max: max.toDouble(),
-              divisions: max > 1 ? max - 1 : null,
-              onChanged: (v) => onChanged(v.round()),
-            ),
-          ),
+          const SizedBox(height: 10),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '1 month',
-                style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
+              SizedBox(
+                width: 120,
+                child: AdminNumberField(
+                  value: months.toDouble(),
+                  min: 1,
+                  suffix: 'months',
+                  onChanged: (v) {
+                    final n = v.round();
+                    if (n >= 1 && n <= max) onChanged(n);
+                  },
+                ),
               ),
-              Text(
-                max % 12 == 0
-                    ? '${max ~/ 12} ${max == 12 ? 'year' : 'years'}'
-                    : '$max months',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textTertiary,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Type 1 to $max months',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
                 ),
               ),
             ],

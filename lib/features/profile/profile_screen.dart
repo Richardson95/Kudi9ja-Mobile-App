@@ -21,6 +21,7 @@ import '../legal/legal_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../support/support_screen.dart';
 import 'security_screen.dart';
+import 'privacy_screen.dart';
 import 'signatures_screen.dart';
 import '../../data/models/platform_settings.dart';
 
@@ -212,6 +213,14 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => Navigator.of(
                   context,
                 ).push(slideRoute(const SignaturesScreen())),
+              ),
+              _Row(
+                icon: Icons.lock_outline_rounded,
+                label: 'Privacy and your data',
+                sublabel: 'Download your data or close your account',
+                onTap: () => Navigator.of(
+                  context,
+                ).push(slideRoute(const PrivacyScreen())),
               ),
             ],
           ),
