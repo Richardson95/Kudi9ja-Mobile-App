@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,10 +8,11 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../data/legal/legal_documents.dart';
 import '../../../../state/app_state.dart';
+import '../../../../widgets/key_facts.dart';
 import '../../../../widgets/inputs.dart';
 import '../../../../widgets/primitives.dart';
 import '../../../../widgets/signature_pad.dart';
-import '../../../legal/legal_screen.dart';
+import '../../../legal/legal_document_screen.dart';
 import '../signup_draft.dart';
 import 'step_scaffold.dart';
 
@@ -42,9 +42,15 @@ class _ReviewStepState extends State<ReviewStep> {
   late final _typed = TextEditingController(text: widget.draft.typedName);
   bool _signing = false;
 
+  /// Each agreement has to be read to its end before it can be accepted.
+  final _read = <String, bool>{};
+  final _accepted = <String, bool>{};
+
   @override
   void initState() {
     super.initState();
+    // Accepted on this screen each time, read to the end, as on the website.
+    widget.draft.termsAccepted = false;
     _pad.addListener(_changed);
     // The documents in force, from the server, so the versions accepted are
     // the ones it holds, a bundled copy can be a version behind.
@@ -124,10 +130,13 @@ class _ReviewStepState extends State<ReviewStep> {
           ),
         ),
         const _SecurityChecklist(),
-        const _Agreements(),
-        _TermsBox(
-          accepted: d.termsAccepted,
-          onChanged: (v) => setState(() => d.termsAccepted = v),
+        const KeyFactsCards(),
+        _Agreements(
+          read: _read,
+          accepted: _accepted,
+          onChanged: () => setState(() {
+            d.termsAccepted = _agreementIds.every((id) => _accepted[id] == true);
+          }),
         ),
         _SignatureCard(
           draft: d,
@@ -139,7 +148,7 @@ class _ReviewStepState extends State<ReviewStep> {
         if (!_ready)
           _Checklist(
             items: [
-              (d.termsAccepted, 'Accept the three agreements'),
+              (d.termsAccepted, 'Read and accept all three agreements'),
               (_nameOk, 'Type your full name exactly as on your account'),
               (!_pad.isEmpty, 'Draw your signature'),
               (d.signatureConsent, 'Agree to sign electronically'),
@@ -150,72 +159,159 @@ class _ReviewStepState extends State<ReviewStep> {
   }
 }
 
-/// The three documents, each with the version being accepted.
+const _agreementIds = ['terms', 'privacy', 'lending'];
+
+const _why = {
+  'terms': 'Your account, your wallet, and paying in and out.',
+  'privacy': 'What we collect, why, who sees it, and the rights the NDPA 2023 gives you.',
+  'lending': 'What a loan costs, how you repay it, and the limits we accept when collecting.',
+};
+
+/// The three agreements, each opened and read to its end before its box can
+/// be ticked, as on the website.
 class _Agreements extends StatelessWidget {
-  const _Agreements();
+  const _Agreements({required this.read, required this.accepted, required this.onChanged});
+
+  final Map<String, bool> read;
+  final Map<String, bool> accepted;
+  final VoidCallback onChanged;
+
+  void _open(BuildContext context, LegalDocument doc) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => LegalDocumentScreen(
+        document: doc,
+        alreadyRead: read[doc.id] == true,
+        onRead: () {
+          read[doc.id] = true;
+          onChanged();
+        },
+        onAccept: () {
+          read[doc.id] = true;
+          accepted[doc.id] = true;
+          onChanged();
+        },
+      ),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final docs = allLegalDocuments();
-    return KCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'THE AGREEMENTS',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.6,
-              color: AppColors.textTertiary,
-            ),
+    final docs = {for (final d in allLegalDocuments()) d.id: d};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'THE AGREEMENTS',
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.6,
+            color: AppColors.textTertiary,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final doc in docs)
-            InkWell(
-              onTap: () => openLegalDocument(context, doc.id),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final id in _agreementIds)
+          if (docs[id] case final doc?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: KCard(
+                borderColor: accepted[id] == true ? AppColors.success.withValues(alpha: 0.4) : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.description_outlined, size: 18, color: AppColors.gold),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.description_outlined, size: 20, color: AppColors.gold),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: AppSpacing.sm,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(doc.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                                  Text('v${doc.version}',
+                                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textTertiary)),
+                                  StatusPill(
+                                    label: read[id] == true ? 'Read' : '${doc.readMinutes} min read',
+                                    color: read[id] == true ? AppColors.success : AppColors.textTertiary,
+                                    dense: true,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(_why[id]!,
+                                  style: TextStyle(fontSize: 12.5, height: 1.45, color: AppColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton(
+                        onPressed: () => _open(context, doc),
+                        child: Text(read[id] == true ? 'Read again' : 'Read in full'),
+                      ),
+                    ),
+                    const Divider(height: AppSpacing.xl),
+                    InkWell(
+                      onTap: read[id] == true
+                          ? () {
+                              accepted[id] = !(accepted[id] ?? false);
+                              onChanged();
+                            }
+                          : null,
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            doc.title,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          Checkbox(
+                            value: accepted[id] == true,
+                            onChanged: read[id] == true
+                                ? (v) {
+                                    accepted[id] = v == true;
+                                    onChanged();
+                                  }
+                                : null,
                           ),
-                          Text(
-                            'Version ${doc.version} · ${doc.readMinutes} min read',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textTertiary,
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text.rich(
+                                    TextSpan(
+                                      style: TextStyle(fontSize: 12.5, height: 1.5, color: AppColors.textSecondary),
+                                      children: [
+                                        const TextSpan(text: 'I have read and I accept the '),
+                                        TextSpan(
+                                          text: doc.title,
+                                          style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                                        ),
+                                        TextSpan(text: ' (version ${doc.version}).'),
+                                      ],
+                                    ),
+                                  ),
+                                  if (read[id] != true)
+                                    Text('Open it and read to the end to accept.',
+                                        style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Text(
-                      'Read',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.gold,
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.gold),
                   ],
                 ),
               ),
             ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -478,113 +574,3 @@ class _SecurityChecklist extends StatelessWidget {
   }
 }
 
-/// The acceptance box. Each of the three documents is a live link, a
-/// customer must be able to read what they are agreeing to before they agree
-/// to it, not after.
-class _TermsBox extends StatefulWidget {
-  const _TermsBox({required this.accepted, required this.onChanged});
-
-  final bool accepted;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  State<_TermsBox> createState() => _TermsBoxState();
-}
-
-class _TermsBoxState extends State<_TermsBox> {
-  late final Map<String, TapGestureRecognizer> _links = {
-    for (final id in const ['terms', 'privacy', 'lending'])
-      id: TapGestureRecognizer()
-        ..onTap = () => openLegalDocument(context, id),
-  };
-
-  @override
-  void dispose() {
-    for (final r in _links.values) {
-      r.dispose();
-    }
-    super.dispose();
-  }
-
-  TextSpan _link(String id, String label) => TextSpan(
-    text: label,
-    recognizer: _links[id],
-    style: TextStyle(
-      color: AppColors.gold,
-      fontWeight: FontWeight.w700,
-      decoration: TextDecoration.underline,
-      decorationColor: AppColors.gold,
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      GestureDetector(
-        onTap: () => widget.onChanged(!widget.accepted),
-        behavior: HitTestBehavior.opaque,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              margin: const EdgeInsets.only(top: 2),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: widget.accepted ? AppColors.gold : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: widget.accepted
-                      ? AppColors.gold
-                      : AppColors.surfaceHigh,
-                  width: 1.6,
-                ),
-              ),
-              child: widget.accepted
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 15,
-                      color: AppColors.textOnGold,
-                    )
-                  : null,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    height: 1.55,
-                    color: AppColors.textSecondary,
-                  ),
-                  children: [
-                    const TextSpan(
-                      text:
-                          'I confirm the details above are mine and I accept '
-                          'the ',
-                    ),
-                    _link('terms', 'Terms of Service'),
-                    const TextSpan(text: ', '),
-                    _link('privacy', 'Privacy Policy'),
-                    const TextSpan(text: ' and '),
-                    _link('lending', 'Lending Agreement'),
-                    const TextSpan(text: '.'),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      Padding(
-        padding: EdgeInsets.only(left: 34, top: AppSpacing.sm),
-        child: Text(
-          'Tap any of the three to read it in full before you accept.',
-          style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
-        ),
-      ),
-    ],
-  );
-}

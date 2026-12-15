@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 
 import '../../core/constants/app_config.dart';
+import '../../core/utils/formatters.dart' show decodeServerJson;
 import 'api_exception.dart';
 import 'token_store.dart';
 
@@ -500,7 +501,7 @@ class ApiClient {
 
     dynamic body;
     try {
-      body = jsonDecode(utf8.decode(response.bodyBytes));
+      body = decodeServerJson(utf8.decode(response.bodyBytes));
     } catch (_) {
       // Not JSON. Almost always an infrastructure page rather than the
       // application, a proxy's 502, or Render's own error while the service
@@ -519,7 +520,7 @@ class ApiClient {
 
   ApiException _errorFrom(http.Response response) {
     try {
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final body = decodeServerJson(utf8.decode(response.bodyBytes));
       if (body is Map<String, dynamic>) {
         return ApiException.fromBody(body, status: response.statusCode);
       }

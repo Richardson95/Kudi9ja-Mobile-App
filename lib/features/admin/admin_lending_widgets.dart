@@ -346,6 +346,50 @@ Future<bool> confirmAction(
   return ok == true;
 }
 
+/// Asks for the reason behind something that is logged; null when cancelled.
+Future<String?> askReason(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirm,
+  bool danger = false,
+}) async {
+  final controller = TextEditingController();
+  final reason = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, style: TextStyle(color: AppColors.textSecondary, height: 1.5)),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 500,
+            decoration: const InputDecoration(hintText: 'Why, kept on the audit log'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+          child: Text(confirm, style: TextStyle(color: danger ? AppColors.danger : AppColors.gold)),
+        ),
+      ],
+    ),
+  );
+  controller.dispose();
+  if (reason == null || !context.mounted) return null;
+  if (reason.isEmpty) {
+    showToast(context, 'Say why.', error: true);
+    return null;
+  }
+  return reason;
+}
+
 /// Who looks after a borrower: at least one officer, one of them leading.
 ///
 /// For a customer with an account, or, before they sign up, for the paper

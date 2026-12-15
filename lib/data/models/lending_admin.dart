@@ -838,21 +838,32 @@ extension ExportReportNameX on ExportReportName {
   String get label => switch (this) {
     ExportReportName.customers => 'Customers',
     ExportReportName.loans => 'Loans',
-    ExportReportName.repayments => 'Repayments',
-    ExportReportName.transactions => 'Transactions',
+    ExportReportName.repayments => 'Loan repayments',
+    ExportReportName.transactions => 'Wallet transactions',
     ExportReportName.paystack => 'Paystack payments',
     ExportReportName.withdrawals => 'Withdrawals',
     ExportReportName.applications => 'Loan applications',
   };
 
   String get blurb => switch (this) {
-    ExportReportName.customers => 'Every account, its status and balances',
-    ExportReportName.loans => 'The lending book, running and closed',
-    ExportReportName.repayments => 'Every repayment, however it came in',
-    ExportReportName.transactions => 'The ledger: every wallet movement',
-    ExportReportName.paystack => 'Card, transfer and USSD payments',
-    ExportReportName.withdrawals => 'Payouts requested and sent',
-    ExportReportName.applications => 'Applications to borrow and their outcome',
+    ExportReportName.customers => 'Everyone with an account: contact details, status, loan group, lead officer and wallet balance.',
+    ExportReportName.loans => 'Every loan: amount, term, weekly or monthly, fees, paid out, total to repay, repaid and outstanding.',
+    ExportReportName.repayments => 'Every repayment, from the wallet, through Paystack, or recorded by hand.',
+    ExportReportName.transactions => 'The full ledger: every naira in and out of every wallet, with the balance after.',
+    ExportReportName.paystack => 'Pay-ins and repayments through Paystack, with channel, fee and status.',
+    ExportReportName.withdrawals => 'Every withdrawal request, who decided it, and whether it was paid out.',
+    ExportReportName.applications => 'Every application, its decision, and the reason given when declined.',
+  };
+
+  /// What the period filters on.
+  String get dated => switch (this) {
+    ExportReportName.customers => 'joined',
+    ExportReportName.loans => 'paid out',
+    ExportReportName.repayments => 'paid',
+    ExportReportName.transactions => 'happened',
+    ExportReportName.paystack => 'started',
+    ExportReportName.withdrawals => 'requested',
+    ExportReportName.applications => 'submitted',
   };
 }
 

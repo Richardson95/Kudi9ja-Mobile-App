@@ -5,11 +5,13 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../data/api/api_exception.dart';
 import '../../data/models/admin.dart';
 import '../../data/models/models.dart';
 import '../../data/models/platform_settings.dart';
 import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
+import 'admin_lending_widgets.dart' show askReason;
 import 'admin_loan_applications_section.dart';
 import 'admin_loan_records_screen.dart';
 import 'admin_new_offline_loan_screen.dart';
@@ -27,12 +29,13 @@ class AdminLoansScreen extends StatefulWidget {
 
 class _AdminLoansScreenState extends State<AdminLoansScreen> {
   String _filter = 'All';
-  static const _filters = ['All', 'Active', 'Overdue', 'Repaid'];
+  static const _filters = ['All', 'Active', 'Overdue', 'Repaid', 'Written off'];
 
   bool _matches(BookLoan l) => switch (_filter) {
     'Active' => l.status == LoanStatus.active,
     'Overdue' => l.status == LoanStatus.overdue,
     'Repaid' => l.status == LoanStatus.repaid,
+    'Written off' => l.status == LoanStatus.writtenOff,
     _ => true,
   };
 
@@ -559,6 +562,32 @@ class _AdminLoanTile extends StatelessWidget {
                             : (app.lastError ??
                                   'That reminder could not be sent'),
                       );
+                    },
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: GhostButton(
+                    label: 'Write off',
+                    danger: true,
+                    onPressed: () async {
+                      final reason = await askReason(
+                        context,
+                        title: 'Write off this loan',
+                        message: '${loan.outstanding.asNaira} stops being collected through the app. This is recorded and cannot be undone here.',
+                        confirm: 'Write off',
+                        danger: true,
+                      );
+                      if (reason == null || !context.mounted) return;
+                      final admin = app.adminApi;
+                      if (admin == null) return;
+                      try {
+                        await admin.writeOffLoan(loan.id, reason: reason);
+                        await app.refreshAdminPanel();
+                        if (context.mounted) showToast(context, 'Written off');
+                      } on ApiException catch (e) {
+                        if (context.mounted) showToast(context, e.message, error: true);
+                      }
                     },
                   ),
                 ),

@@ -170,6 +170,8 @@ class WalletSnapshot {
     required this.netWorth,
     required this.pendingWithdrawals,
     this.customerRef = '',
+    this.totalDeposited = 0,
+    this.disclosure = '',
   });
 
   final double balance;
@@ -178,12 +180,20 @@ class WalletSnapshot {
   final double pendingWithdrawals;
   final String customerRef;
 
+  /// Everything paid in, all time.
+  final double totalDeposited;
+
+  /// The server's line about what the wallet is and is not.
+  final String disclosure;
+
   static WalletSnapshot fromApi(Map<String, dynamic> j) => WalletSnapshot(
         balance: _money(j['balance']),
         totalOwed: _money(j['totalOwed']),
         netWorth: _money(j['netWorth']),
         pendingWithdrawals: _money(j['pendingWithdrawals']),
         customerRef: _str(j['customerRef']),
+        totalDeposited: _money(j['totalDeposited']),
+        disclosure: _str(j['disclosure']),
       );
 }
 

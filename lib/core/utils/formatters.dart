@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -149,3 +151,18 @@ String initialsOf(String name) {
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
   return (parts.first[0] + parts.last[0]).toUpperCase();
 }
+
+/// Adds thousands separators to naira amounts inside server-written text, so
+/// entries saved before the server grouped its figures read the same as new
+/// ones: "₦200000.00" → "₦200,000.00", "₦-1500.00" → "-₦1,500.00".
+String groupNairaInText(String text) {
+  if (!text.contains('₦')) return text;
+  return text.replaceAllMapped(RegExp(r'₦(-?)(\d+)(?![\d,])'), (m) {
+    final whole = m[2]!.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+    return '${m[1]}₦$whole';
+  });
+}
+
+/// Decodes server JSON with every string's naira amounts grouped.
+Object? decodeServerJson(String source) =>
+    jsonDecode(source, reviver: (_, v) => v is String ? groupNairaInText(v) : v);

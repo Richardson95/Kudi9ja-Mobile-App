@@ -59,6 +59,15 @@ class ProfileScreen extends StatelessWidget {
                 value: app.hideBalance,
                 onChanged: (_) => app.toggleHideBalance(),
               ),
+              _SwitchRow(
+                icon: Icons.autorenew_rounded,
+                label: 'Auto-debit repayments',
+                value: app.autoDebit,
+                onChanged: (on) async {
+                  await app.setAutoDebit(on);
+                  if (context.mounted) showToast(context, on ? 'Auto-debit on' : 'Auto-debit off');
+                },
+              ),
             ],
           ),
           _Group(

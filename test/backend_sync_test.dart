@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -14,7 +15,8 @@ import 'package:kudi9ja/data/models/models.dart';
 import 'package:kudi9ja/data/models/platform_settings.dart';
 import 'package:kudi9ja/data/models/support.dart';
 import 'package:kudi9ja/data/services/storage_service.dart';
-import 'package:kudi9ja/features/admin/admin_reports_screen.dart';
+import 'package:kudi9ja/core/utils/formatters.dart' show groupNairaInText;
+import 'package:kudi9ja/data/reports/report_files.dart';
 import 'package:kudi9ja/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -409,26 +411,45 @@ void main() {
       expect(RepaymentMethod.bankTransfer.wire, 'BANK_TRANSFER');
     });
 
-    test('a report becomes a spreadsheet, quoting where it must', () {
-      final csv = toCsv(ExportReport.fromApi({
-        'title': 'Loans',
-        'period': 'All time',
-        'generatedAt': '2026-10-26T10:00:00Z',
-        'generatedBy': 'Ada',
-        'company': 'Q',
-        'columns': [
-          {'label': 'Name', 'type': 'TEXT'},
-          {'label': 'Amount', 'type': 'MONEY'},
-        ],
-        'rows': [
-          ['Okafor, Ngozi', 125000],
-          ['Said "hi"', null],
-        ],
-      }));
-      final lines = const LineSplitter().convert(csv);
-      expect(lines[3], 'Name,Amount');
-      expect(lines[4], '"Okafor, Ngozi",125000');
-      expect(lines[5], '"Said ""hi""",');
+    final report = ExportReport.fromApi({
+      'title': 'Loans',
+      'period': 'All time',
+      'generatedAt': '2026-10-26T10:00:00Z',
+      'generatedBy': 'Ada',
+      'company': 'Q',
+      'columns': [
+        {'label': 'Name', 'type': 'TEXT'},
+        {'label': 'Amount', 'type': 'MONEY'},
+      ],
+      'rows': [
+        ['Okafor, Ngozi', 125000],
+        ['Said "hi"', null],
+      ],
+    });
+
+    test('a report becomes an Excel workbook with a totals row', () {
+      final book = Excel.decodeBytes(reportExcel(report));
+      final sheet = book['Loans'];
+      expect(sheet.cell(CellIndex.indexByString('A1')).value.toString(), 'Kudi9ja, Loans');
+      expect(sheet.cell(CellIndex.indexByString('A5')).value.toString(), 'Name');
+      expect(sheet.cell(CellIndex.indexByString('A6')).value.toString(), 'Okafor, Ngozi');
+      expect(sheet.cell(CellIndex.indexByString('B6')).value.toString(), '125000');
+      expect(sheet.cell(CellIndex.indexByString('A8')).value.toString(), 'Total');
+      expect(sheet.cell(CellIndex.indexByString('B8')).value.toString(), '125000');
+    });
+
+    test('a report becomes a PDF', () async {
+      final bytes = await reportPdf(report);
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    });
+
+    test('older server text gets thousands separators', () {
+      expect(groupNairaInText('Ada applied to borrow ₦200000.00 over 3 months.'),
+          'Ada applied to borrow ₦200,000.00 over 3 months.');
+      expect(groupNairaInText('Fee: ₦2000 → ₦15000'), 'Fee: ₦2,000 → ₦15,000');
+      expect(groupNairaInText('Balance ₦-1500.00'), 'Balance -₦1,500.00');
+      expect(groupNairaInText('₦200,000.00 and ₦950.00'), '₦200,000.00 and ₦950.00');
+      expect(groupNairaInText('Reference 123456789, 12 weeks'), 'Reference 123456789, 12 weeks');
     });
   });
 }

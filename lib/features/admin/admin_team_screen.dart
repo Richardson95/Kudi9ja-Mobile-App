@@ -9,6 +9,7 @@ import '../../data/models/admin.dart';
 import '../../state/app_state.dart';
 import '../../widgets/inputs.dart';
 import '../../widgets/primitives.dart';
+import 'admin_officer_book_screen.dart';
 import 'admin_shell.dart';
 
 /// Who has access to this panel, and at what level.
@@ -316,6 +317,26 @@ class _AdminTile extends StatelessWidget {
                     color: AppColors.textTertiary,
                   ),
                 ),
+                if (admin.active)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => AdminOfficerBookScreen(officerId: admin.id, name: admin.name),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.work_outline_rounded, size: 14, color: AppColors.gold),
+                          const SizedBox(width: 4),
+                          Text('Borrowers',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold)),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

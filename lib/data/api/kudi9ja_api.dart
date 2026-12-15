@@ -1,9 +1,9 @@
-import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_config.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart' show decodeServerJson;
 import '../legal/legal_models.dart';
 import '../models/admin.dart';
 import '../models/app_review.dart';
@@ -24,7 +24,7 @@ import 'mappers.dart';
 SupportEvent? supportEventFrom(ServerEvent e) {
   Object? data;
   try {
-    data = jsonDecode(e.data);
+    data = decodeServerJson(e.data);
   } catch (_) {
     return null;
   }
@@ -758,12 +758,14 @@ class Kudi9jaApi {
 
   Future<void> clearNotifications() => _client.delete('/notifications');
 
-  Future<Map<String, dynamic>> notificationPreferences() async =>
-      _asMap(await _client.get('/notifications/preferences'));
+  /// Which kinds of notification the customer gets, each with whether it can
+  /// be switched off.
+  Future<List<Map<String, dynamic>>> notificationPreferences() async =>
+      _asList(await _client.get('/notifications/preferences'));
 
-  Future<Map<String, dynamic>> setNotificationPreferences(
-          Map<String, dynamic> preferences) async =>
-      _asMap(await _client.patch('/notifications/preferences', body: preferences));
+  /// Switches one kind on or off; returns the whole list as it now stands.
+  Future<List<Map<String, dynamic>>> setNotificationPreference(String kind, bool enabled) async =>
+      _asList(await _client.patch('/notifications/preferences', body: {'kind': kind, 'enabled': enabled}));
 
   /// Registers this handset for push.
   ///

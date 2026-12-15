@@ -11,6 +11,7 @@ import '../../widgets/passcode.dart';
 import '../../widgets/primitives.dart';
 import '../auth/signup/steps/passcode_step.dart';
 import 'change_password_screen.dart';
+import 'signed_in_devices.dart';
 
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
@@ -165,6 +166,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   ],
                 ),
               ),
+
+              const SizedBox(height: AppSpacing.md),
+              const SignedInDevices(),
 
               const SizedBox(height: AppSpacing.xxl),
               Text(

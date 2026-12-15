@@ -265,10 +265,15 @@ class AdminApi {
     String? status,
     int page = 0,
     int size = 50,
+    String? customerId,
   }) async =>
       Page.fromApi(
-        await _client.get('/admin/payins/paystack',
-            query: {'status': status, 'page': page, 'size': size}),
+        await _client.get('/admin/payins/paystack', query: {
+          'status': status,
+          'page': page,
+          'size': size,
+          if (customerId != null) 'customerId': customerId,
+        }),
         PaystackPayment.fromApi,
       );
 
@@ -693,8 +698,8 @@ class AdminApi {
 
   /// Writes a loan off. The reason is required and permanent, it is the record
   /// of why the business stopped expecting this money.
-  Future<void> writeOffLoan(String loanId, {required String note}) =>
-      _client.post('/admin/loans/$loanId/writeoff', body: {'note': note});
+  Future<void> writeOffLoan(String loanId, {required String reason}) =>
+      _client.post('/admin/loans/$loanId/writeoff', body: {'reason': reason});
 
   // ═══════════════════════════════════════════════════════════════════════════
   // The team
@@ -746,9 +751,15 @@ class AdminApi {
       _obj(await _client.put('/admin/settings',
           body: {'expectedVersion': expectedVersion, 'settings': settings}));
 
-  Future<Page<AuditEntry>> audit({int page = 0, int size = 100}) async =>
+  Future<Page<AuditEntry>> audit({int page = 0, int size = 100, AuditCategory? category, String query = ''}) async =>
       Page.fromApi(
-        await _client.get('/admin/audit', query: {'page': page, 'size': size}),
+        await _client.get('/admin/audit', query: {
+          'page': page,
+          'size': size,
+          if (category != null)
+            'category': category.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]}').toUpperCase(),
+          if (query.trim().isNotEmpty) 'query': query.trim(),
+        }),
         auditRowFromApi,
       );
 

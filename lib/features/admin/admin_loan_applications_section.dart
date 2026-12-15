@@ -1058,7 +1058,7 @@ class _AdminAllApplicationsScreenState extends State<AdminAllApplicationsScreen>
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Page ${data.page + 1} of ${data.totalPages} · ${data.totalElements} applications',
+                      child: Text('Page ${data.page + 1} of ${data.totalPages} · ${data.totalElements.asPlain} applications',
                           style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
                     ),
                     TextButton(

@@ -16,9 +16,22 @@ import '../../widgets/primitives.dart';
 /// numbered, keyed and reachable from a contents list at the top, and the
 /// document ends with the contacts a customer would need to act on it.
 class LegalDocumentScreen extends StatefulWidget {
-  const LegalDocumentScreen({super.key, required this.document});
+  const LegalDocumentScreen({
+    super.key,
+    required this.document,
+    this.onRead,
+    this.onAccept,
+    this.alreadyRead = false,
+  });
 
   final LegalDocument document;
+
+  /// At signup: called once the reader reaches the end. With [onAccept] set,
+  /// a reading bar shows how far they are, and "I have read it, accept"
+  /// unlocks only at the end, as on the website.
+  final VoidCallback? onRead;
+  final VoidCallback? onAccept;
+  final bool alreadyRead;
 
   @override
   State<LegalDocumentScreen> createState() => _LegalDocumentScreenState();
@@ -27,6 +40,39 @@ class LegalDocumentScreen extends StatefulWidget {
 class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
   final _sectionKeys = <int, GlobalKey>{};
   bool _contentsOpen = false;
+  final _scroll = ScrollController();
+  late double _progress = widget.alreadyRead ? 1 : 0;
+  late bool _reached = widget.alreadyRead;
+
+  bool get _reading => widget.onAccept != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_reading) {
+      _scroll.addListener(_track);
+      // A document shorter than the screen is read as soon as it is open.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _track());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _track() {
+    if (!_scroll.hasClients || !mounted) return;
+    final max = _scroll.position.maxScrollExtent;
+    final p = max <= 0 ? 1.0 : _scroll.position.pixels / max;
+    final next = (p >= 0.985 ? 1.0 : p).clamp(_progress, 1.0).toDouble();
+    if (next != _progress) setState(() => _progress = next);
+    if (next >= 1 && !_reached) {
+      _reached = true;
+      widget.onRead?.call();
+    }
+  }
 
   GlobalKey _keyFor(int i) => _sectionKeys.putIfAbsent(i, GlobalKey.new);
 
@@ -76,6 +122,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
         child: SafeArea(
           top: false,
           child: ListView(
+            controller: _scroll,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xl,
@@ -101,10 +148,61 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                 ),
               const SizedBox(height: AppSpacing.sm),
               const _ContactFooter(),
+              if (_reading) ...[
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'End of the ${doc.title}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textTertiary),
+                ),
+              ],
             ],
           ),
         ),
       ),
+      bottomNavigationBar: !_reading
+          ? null
+          : SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(top: BorderSide(color: AppColors.stroke)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: _progress,
+                        minHeight: 6,
+                        backgroundColor: AppColors.stroke,
+                        color: _progress >= 1 ? AppColors.success : AppColors.gold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _progress >= 1
+                          ? 'You have reached the end.'
+                          : '${(_progress * 100).round()}% read, scroll to the end to accept.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    GoldButton(
+                      label: 'I have read it, accept',
+                      onPressed: _progress >= 1
+                          ? () {
+                              widget.onAccept!();
+                              Navigator.of(context).pop();
+                            }
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }

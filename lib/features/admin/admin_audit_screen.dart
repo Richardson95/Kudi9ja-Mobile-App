@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../data/api/api_exception.dart';
 import '../../data/models/admin.dart';
 import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -19,13 +22,43 @@ class AdminAuditScreen extends StatefulWidget {
 
 class _AdminAuditScreenState extends State<AdminAuditScreen> {
   AuditCategory? _filter;
+  final _query = TextEditingController();
+  Timer? _debounce;
+  List<AuditEntry>? _entries;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  /// Asks the server, so the filter and search cover the whole log, not just
+  /// the latest page.
+  Future<void> _load() async {
+    final admin = context.read<AppState>().adminApi;
+    if (admin == null) return;
+    final category = _filter;
+    final query = _query.text;
+    try {
+      final page = await admin.audit(category: category, query: query);
+      if (mounted && category == _filter && query == _query.text) setState(() => _entries = page.items);
+    } on ApiException catch (e) {
+      if (mounted) showToast(context, e.message, error: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final all = context.watch<AppState>().auditLog;
-    final entries = _filter == null
-        ? all
-        : all.where((e) => e.category == _filter).toList();
+    final cached = context.watch<AppState>().auditLog;
+    final entries = _entries ??
+        (_filter == null ? cached : cached.where((e) => e.category == _filter).toList());
 
     return Scaffold(
       appBar: AppBar(title: const Text('Audit log')),
@@ -36,9 +69,33 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
           child: Column(
             children: [
               Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Every action on the panel and every automatic one, as it happened. Nothing here can be edited.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _query,
+                      decoration: const InputDecoration(
+                        hintText: 'Search actions, people or references',
+                        prefixIcon: Icon(Icons.search_rounded),
+                      ),
+                      onChanged: (_) {
+                        _debounce?.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 350), _load);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl,
-                  AppSpacing.lg,
+                  AppSpacing.md,
                   AppSpacing.xl,
                   AppSpacing.md,
                 ),
@@ -50,14 +107,20 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
                       _Chip(
                         label: 'Everything',
                         selected: _filter == null,
-                        onTap: () => setState(() => _filter = null),
+                        onTap: () {
+                          setState(() => _filter = null);
+                          _load();
+                        },
                       ),
                       for (final c in AuditCategory.values) ...[
                         const SizedBox(width: AppSpacing.sm),
                         _Chip(
                           label: c.label,
                           selected: _filter == c,
-                          onTap: () => setState(() => _filter = c),
+                          onTap: () {
+                            setState(() => _filter = c);
+                            _load();
+                          },
                         ),
                       ],
                     ],

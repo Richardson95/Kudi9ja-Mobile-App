@@ -6,7 +6,11 @@ import '../../app.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../data/api/api_exception.dart';
+import '../../data/api/mappers.dart' as wire show Page, WalletSnapshot;
+import '../../data/models/deposit.dart';
 import '../../data/models/models.dart';
+import '../../data/models/paystack.dart';
 import '../../data/models/withdrawal.dart';
 import '../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -23,8 +27,41 @@ class WalletScreen extends StatefulWidget {
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
+enum _Tab { activity, payins, withdrawals }
+
 class _WalletScreenState extends State<WalletScreen> {
   TxFilter _filter = TxFilter.all;
+  _Tab _tab = _Tab.activity;
+  wire.WalletSnapshot? _wallet;
+  List<PaystackPayment>? _payins;
+  List<DepositClaim> _claims = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final api = context.read<AppState>().api;
+    api?.wallet().then((w) {
+      if (mounted) setState(() => _wallet = w);
+    }).catchError((_) {});
+  }
+
+  Future<void> _loadPayins() async {
+    final api = context.read<AppState>().api;
+    if (api == null) return;
+    try {
+      final results = await Future.wait([api.paystackPayments(size: 50), api.claims(size: 50)]);
+      if (!mounted) return;
+      setState(() {
+        _payins = (results[0] as wire.Page<PaystackPayment>).items;
+        _claims = (results[1] as wire.Page<DepositClaim>).items;
+      });
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() => _payins = const []);
+        showToast(context, e.message, error: true);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +86,41 @@ class _WalletScreenState extends State<WalletScreen> {
             child: TabHeader(title: 'Wallet', subtitle: 'Every naira, accounted for'),
           ),
           SliverToBoxAdapter(child: _BalanceStrip(app: app)),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+          SliverToBoxAdapter(child: _Figures(wallet: _wallet, hidden: app.hideBalance)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              child: SegmentedButton<_Tab>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: _Tab.activity, label: Text('Activity')),
+                  ButtonSegment(value: _Tab.payins, label: Text('Payments in')),
+                  ButtonSegment(value: _Tab.withdrawals, label: Text('Withdrawals')),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (v) {
+                  setState(() => _tab = v.first);
+                  if (_tab == _Tab.payins && _payins == null) _loadPayins();
+                },
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+          if (_tab == _Tab.payins)
+            SliverToBoxAdapter(child: _PayIns(payins: _payins, claims: _claims))
+          else if (_tab == _Tab.withdrawals)
+            SliverToBoxAdapter(
+              child: app.myWithdrawals.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.north_east_rounded,
+                      title: 'No withdrawals',
+                      message: 'Money you send to your bank appears here.',
+                    )
+                  : _Payouts(items: app.myWithdrawals),
+            )
+          else ...[
           SliverToBoxAdapter(
             child: SizedBox(
               height: 38,
@@ -152,6 +223,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 ).animate(delay: (40 * i).ms).fadeIn().slideY(begin: 0.08);
               },
             ),
+          ],
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.huge)),
         ],
       ),
@@ -178,6 +250,194 @@ class _WalletScreenState extends State<WalletScreen> {
 }
 
 /// Withdrawals and where each payout has got to.
+/// "Paid in, all time" and "Net worth", what is waiting to be paid out, and
+/// the server's line about what the wallet is.
+class _Figures extends StatelessWidget {
+  const _Figures({required this.wallet, required this.hidden});
+  final wire.WalletSnapshot? wallet;
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = wallet;
+    if (w == null) return const SizedBox.shrink();
+    String money(double v) => hidden ? '₦ ••••' : v.asNaira;
+    Widget tile(String label, String value, String? foot, Color color) => Expanded(
+      child: KCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+            const SizedBox(height: 4),
+            Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color)),
+            if (foot != null) Text(foot, style: TextStyle(fontSize: 11, color: AppColors.textTertiary)),
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              tile('Paid in, all time', money(w.totalDeposited), null, AppColors.success),
+              const SizedBox(width: AppSpacing.md),
+              tile('Net worth', money(w.netWorth), 'Wallet − loans', AppColors.textPrimary),
+            ],
+          ),
+          if (w.pendingWithdrawals > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text('${money(w.pendingWithdrawals)} waiting to be paid out',
+                style: TextStyle(fontSize: 12.5, color: AppColors.textTertiary)),
+          ],
+          if (w.disclosure.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(w.disclosure, style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textTertiary)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Paystack payments in, then any bank-transfer claims from before Paystack.
+class _PayIns extends StatelessWidget {
+  const _PayIns({required this.payins, required this.claims});
+  final List<PaystackPayment>? payins;
+  final List<DepositClaim> claims;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = payins;
+    if (items == null) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.xl),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    Color paystackColor(PaystackStatus s) => switch (s) {
+      PaystackStatus.successful => AppColors.success,
+      PaystackStatus.initialized => AppColors.gold,
+      _ => AppColors.danger,
+    };
+    Color claimColor(DepositStatus s) => switch (s) {
+      DepositStatus.pending => AppColors.gold,
+      DepositStatus.confirmed => AppColors.success,
+      DepositStatus.rejected => AppColors.danger,
+    };
+    Widget row({
+      required IconData? icon,
+      required Color color,
+      required String title,
+      required String sub,
+      String? note,
+      required double amount,
+      required String status,
+    }) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                IconBadge(icon: icon, color: color, size: 40),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(sub, style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+                    if (note != null && note.isNotEmpty)
+                      Text(note, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(amount.asNaira, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  StatusPill(label: status, color: color, dense: true),
+                ],
+              ),
+            ],
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (items.isEmpty)
+            EmptyState(
+              icon: Icons.credit_card_rounded,
+              title: 'No payments yet',
+              message: 'Pay in by card, bank transfer or USSD through Paystack.',
+              action: GoldButton(
+                label: 'Add money',
+                onPressed: () => Navigator.of(context).push(slideRoute(const AddMoneyScreen())),
+              ),
+            )
+          else
+            KCard(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+              child: Column(
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const HairLine(indent: 52),
+                    row(
+                      icon: Icons.credit_card_rounded,
+                      color: paystackColor(items[i].status),
+                      title: '${items[i].purposeLabel}${items[i].cardLast4.isNotEmpty ? ' · ${items[i].cardType.isEmpty ? 'Card' : items[i].cardType} ${items[i].cardLast4}' : items[i].channel.isNotEmpty ? ' · ${items[i].channel}' : ''}',
+                      sub: '${(items[i].paidAt ?? items[i].createdAt).asDayTime} · ${items[i].reference}',
+                      amount: items[i].amount,
+                      status: items[i].status == PaystackStatus.initialized ? 'Not completed' : items[i].statusLabel,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          if (claims.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xl),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                'EARLIER BANK-TRANSFER CLAIMS',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.textTertiary),
+              ),
+            ),
+            KCard(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+              child: Column(
+                children: [
+                  for (var i = 0; i < claims.length; i++) ...[
+                    if (i > 0) const HairLine(),
+                    row(
+                      icon: null,
+                      color: claimColor(claims[i].status),
+                      title: claims[i].purpose.label,
+                      sub: '${claims[i].claimedAt.asDayTime} · ${claims[i].reference}',
+                      note: claims[i].note,
+                      amount: claims[i].amount,
+                      status: claims[i].status.label,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Payouts extends StatelessWidget {
   const _Payouts({required this.items});
   final List<WithdrawalRequest> items;

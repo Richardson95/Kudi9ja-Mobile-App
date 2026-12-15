@@ -14,7 +14,7 @@ import 'legal_models.dart';
 
 /// The built-in PDF font has no naira sign or curly quotes, so those are
 /// spelled out rather than printed as boxes.
-String _pdfText(String s) => s
+String pdfText(String s) => s
     .replaceAll('**', '')
     .replaceAll('\u20a6', 'NGN ')
     .replaceAll(' \u2014 ', ', ')
@@ -30,7 +30,7 @@ String _day(DateTime d) => DateFormat('d MMM yyyy, h:mm a').format(d.toLocal());
 List<pw.Widget> _document(LegalDocument doc) {
   pw.Widget text(String t, {double size = 10, bool bold = false, double indent = 0}) => pw.Padding(
         padding: pw.EdgeInsets.only(left: indent, bottom: 4),
-        child: pw.Text(_pdfText(t),
+        child: pw.Text(pdfText(t),
             style: pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, lineSpacing: 2)),
       );
   final out = <pw.Widget>[
@@ -70,7 +70,7 @@ List<pw.Widget> _document(LegalDocument doc) {
 pw.Widget _footer(pw.Context c, String left) => pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Text(_pdfText(left), style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
+        pw.Text(pdfText(left), style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
         pw.Text('Page ${c.pageNumber} of ${c.pagesCount}',
             style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
       ],
@@ -84,7 +84,7 @@ Future<Uint8List> legalDocumentPdf(LegalDocument doc) {
     margin: const pw.EdgeInsets.all(48),
     footer: (c) => _footer(c, '${AppConfig.legalEntity} · ${doc.title} · version ${doc.version}'),
     build: (_) => [
-      pw.Text(_pdfText('${AppConfig.legalEntity} (${AppConfig.rcNumber})'), style: const pw.TextStyle(fontSize: 9)),
+      pw.Text(pdfText('${AppConfig.legalEntity} (${AppConfig.rcNumber})'), style: const pw.TextStyle(fontSize: 9)),
       pw.SizedBox(height: 8),
       ..._document(doc),
     ],
@@ -107,7 +107,7 @@ Future<Uint8List> signedAgreementsPdf({
   final footer = '${AppConfig.legalEntity} · $customerName';
   pw.Widget line(String t, {double size = 10, bool bold = false}) => pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 4),
-        child: pw.Text(_pdfText(t),
+        child: pw.Text(pdfText(t),
             style: pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
       );
 
@@ -158,17 +158,27 @@ Future<Uint8List> signedAgreementsPdf({
 }
 
 /// Saves a PDF to the phone and opens it with whatever reads PDFs there.
-Future<void> savePdfAndOpen(BuildContext context, Uint8List bytes, String filename) async {
+Future<void> savePdfAndOpen(BuildContext context, Uint8List bytes, String filename) =>
+    saveFileAndOpen(context, bytes, filename, mime: 'application/pdf', kind: 'PDF');
+
+/// Saves a file to the phone and opens it with whatever reads that type there.
+Future<void> saveFileAndOpen(
+  BuildContext context,
+  Uint8List bytes,
+  String filename, {
+  required String mime,
+  required String kind,
+}) async {
   final dir = await getApplicationDocumentsDirectory();
   final file = File('${dir.path}/$filename');
   await file.writeAsBytes(bytes, flush: true);
-  final result = await OpenFilex.open(file.path, type: 'application/pdf');
+  final result = await OpenFilex.open(file.path, type: mime);
   if (result.type != ResultType.done && context.mounted) {
     showToast(
       context,
       result.type == ResultType.noAppToOpen
-          ? 'Saved to ${file.path}. No app on this phone opens PDF files.'
-          : 'The PDF was saved but could not be opened.',
+          ? 'Saved to ${file.path}. No app on this phone opens $kind files.'
+          : 'The $kind was saved but could not be opened.',
       error: true,
     );
   }

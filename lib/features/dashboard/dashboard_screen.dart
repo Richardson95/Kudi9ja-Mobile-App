@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/admin.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
+import '../../widgets/santa_hat.dart';
 import '../../widgets/application_banner.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/review_widgets.dart';
@@ -134,20 +135,23 @@ class _Greeting extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.goldGradient,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initialsOf(user.fullName),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textOnGold,
+          WithSantaHat(
+            size: 46,
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: AppColors.goldGradient,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initialsOf(user.fullName),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textOnGold,
+                ),
               ),
             ),
           ),

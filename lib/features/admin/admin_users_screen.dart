@@ -9,10 +9,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 
+import '../../data/api/api_exception.dart';
 import '../../data/models/admin.dart';
 import '../../data/models/deposit.dart';
 import '../../data/models/loan_application.dart';
 import '../../data/models/models.dart';
+import '../../data/models/paystack.dart';
+import '../../data/models/withdrawal.dart';
 import '../loans/application_detail_screen.dart' show applicationColor;
 import 'admin_loan_applications_section.dart' show openAdminApplication;
 import '../wallet/transaction_list.dart';
@@ -293,6 +296,8 @@ class _AdminCustomerDetailScreenState
   List<LoanApplication> _applications = const [];
   List<Transaction> _ledger = const [];
   List<DepositClaim> _payIns = const [];
+  List<PaystackPayment> _paystack = const [];
+  List<WithdrawalRequest> _withdrawals = const [];
   bool _loaded = false;
 
   /// The full BVN and NIN, once an admin has tapped Show. Fetched once for
@@ -385,12 +390,21 @@ class _AdminCustomerDetailScreenState
     final applications = await app.loadCustomerApplications(id);
     final ledger = await app.loadCustomerTransactions(id);
     final payIns = await app.loadCustomerPayIns(id);
+    final withdrawals = await app.loadCustomerWithdrawals(id);
+    var paystack = const <PaystackPayment>[];
+    try {
+      paystack = (await app.adminApi?.paystackPayments(customerId: id))?.items ?? const [];
+    } on ApiException {
+      // The rest of the record still shows.
+    }
     if (!mounted) return;
     setState(() {
       _loans = loans;
       _applications = applications;
       _ledger = ledger;
       _payIns = payIns;
+      _paystack = paystack;
+      _withdrawals = withdrawals;
       _loaded = true;
     });
   }
@@ -510,9 +524,45 @@ class _AdminCustomerDetailScreenState
               // only account whose records the panel held, so an admin
               // opening a real borrower saw no loans, no pay-ins and an empty
               // ledger, and nothing said why.
+              if (_loaded) ...[
+                const SizedBox(height: AppSpacing.xl),
+                const AdminSectionLabel('PAID IN THROUGH PAYSTACK'),
+                _MoneyList(
+                  rows: [
+                    for (final p in _paystack)
+                      (
+                        '${p.amount.asNaira} · ${p.purposeLabel}',
+                        '${(p.paidAt ?? p.createdAt).asDayTime} · ${p.reference}${p.channel.isNotEmpty ? ' · ${p.channel}' : ''}${p.fees > 0 ? ' · fee ${p.fees.asNaira}' : ''}',
+                        p.statusLabel,
+                        switch (p.status) {
+                          PaystackStatus.successful => AppColors.success,
+                          PaystackStatus.initialized => AppColors.gold,
+                          _ => AppColors.danger,
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                const AdminSectionLabel('WITHDRAWALS'),
+                _MoneyList(
+                  rows: [
+                    for (final w in _withdrawals)
+                      (
+                        '${w.amount.asNaira} to ${w.bank} ••${w.destinationAccount.length > 4 ? w.destinationAccount.substring(w.destinationAccount.length - 4) : w.destinationAccount}',
+                        '${w.requestedAt.asDayTime} · ${w.reference}${w.payoutFailure.isNotEmpty ? ' · ${w.payoutFailure}' : ''}',
+                        w.stateLabel,
+                        w.bounced || w.status == WithdrawalStatus.declined
+                            ? AppColors.danger
+                            : w.isPending || w.isSending
+                                ? AppColors.gold
+                                : AppColors.success,
+                      ),
+                  ],
+                ),
+              ],
               if (payIns.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
-                const AdminSectionLabel('PAY-INS'),
+                const AdminSectionLabel('EARLIER RECEIPT CLAIMS'),
                 _PayIns(claims: payIns),
               ],
               if (_loans.isNotEmpty || !_loaded) ...[
@@ -755,6 +805,45 @@ class _Header extends StatelessWidget {
 /// Every deposit carries its own K9 reference, so an admin reading a
 /// narration off the bank statement can match it to exactly one claim, and
 /// see straight away whether it is still waiting on them.
+/// A plain list of money rows: what, when and reference, and a status pill.
+class _MoneyList extends StatelessWidget {
+  const _MoneyList({required this.rows});
+  final List<(String, String, String, Color)> rows;
+
+  @override
+  Widget build(BuildContext context) => KCard(
+    child: rows.isEmpty
+        ? Text('None.', style: TextStyle(fontSize: 12.5, color: AppColors.textTertiary))
+        : Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: HairLine(),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(rows[i].$1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 2),
+                          Text(rows[i].$2, style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    StatusPill(label: rows[i].$3, color: rows[i].$4, dense: true),
+                  ],
+                ),
+              ],
+            ],
+          ),
+  );
+}
+
 class _PayIns extends StatelessWidget {
   const _PayIns({required this.claims});
 
@@ -1032,6 +1121,29 @@ class _Actions extends StatelessWidget {
           },
         ),
         const SizedBox(height: AppSpacing.md),
+        if (customer.accountStatus == 'FLAGGED' && app.isOnline)
+          _ActionRow(
+            icon: Icons.verified_user_outlined,
+            label: 'Clear flag',
+            tint: AppColors.success,
+            onTap: !canAct
+                ? null
+                : () async {
+                    final done = await changeCustomerStatus(
+                      context,
+                      customer: customer,
+                      status: 'ACTIVE',
+                      title: 'Clear flag',
+                      message: 'Recorded in the audit log, and the customer is told.',
+                      confirm: 'Clear flag',
+                    );
+                    if (done && context.mounted) {
+                      showToast(context, 'Status updated');
+                      await onChanged();
+                    }
+                  },
+          )
+        else
         _ActionRow(
           icon: Icons.flag_outlined,
           label: 'Flag for compliance review',

@@ -207,12 +207,23 @@ class _GroupSheetState extends State<_GroupSheet> {
   late final _area = TextEditingController(text: widget.group?.area ?? '');
   late final _description = TextEditingController(text: widget.group?.description ?? '');
   late String? _officerId = widget.group?.officerId;
+  final _number = TextEditingController();
   List<OfficerOption> _options = [];
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
+    if (widget.group == null) {
+      unawaited(() async {
+        try {
+          final n = await context.read<AppState>().adminApi?.nextGroupNumber();
+          if (mounted && n != null && _number.text.isEmpty) setState(() => _number.text = '$n');
+        } on ApiException {
+          // The server numbers it anyway when none is given.
+        }
+      }());
+    }
     unawaited(() async {
       try {
         final o = await context.read<AppState>().adminApi?.officerOptions();
@@ -226,6 +237,7 @@ class _GroupSheetState extends State<_GroupSheet> {
   @override
   void dispose() {
     _name.dispose();
+    _number.dispose();
     _area.dispose();
     _description.dispose();
     super.dispose();
@@ -239,6 +251,7 @@ class _GroupSheetState extends State<_GroupSheet> {
       final g = widget.group;
       final detail = g == null
           ? await admin.createGroup(
+              number: int.tryParse(_number.text.trim()),
               name: _name.text.trim(),
               area: _area.text,
               description: _description.text,
@@ -274,16 +287,25 @@ class _GroupSheetState extends State<_GroupSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.group == null ? 'Open a group' : 'Edit the group', style: Theme.of(context).textTheme.titleLarge),
+            Text(widget.group == null ? 'Open a loan group' : 'Edit group', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: AppSpacing.lg),
-            KField(label: 'Name, the market it is in, say', controller: _name, onChanged: (_) => setState(() {})),
+            if (widget.group == null) ...[
+              KField(
+                label: 'Group number',
+                controller: _number,
+                keyboardType: TextInputType.number,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            KField(label: 'Group name', hint: 'e.g. Oja Oba market traders', controller: _name, onChanged: (_) => setState(() {})),
             const SizedBox(height: AppSpacing.md),
-            KField(label: 'Area (optional)', controller: _area),
+            KField(label: 'Area or market (optional)', hint: 'e.g. Akure, Ondo State', controller: _area),
             const SizedBox(height: AppSpacing.md),
-            KField(label: 'Description (optional)', controller: _description),
+            KField(label: 'Notes (optional)', controller: _description),
             const SizedBox(height: AppSpacing.md),
             KPickerField(
-              label: 'Loan officer',
+              label: 'Loan officer for this group',
               value: officer?.name ?? (widget.group?.officerName),
               hint: 'Choose',
               onTap: () async {
@@ -306,11 +328,20 @@ class _GroupSheetState extends State<_GroupSheet> {
                 if (picked != null) setState(() => _officerId = picked);
               },
             ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'They run the group: adding borrowers and their details. Every borrower in it gets them as lead loan officer.',
+              style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
+            ),
             const SizedBox(height: AppSpacing.xl),
             GoldButton(
-              label: widget.group == null ? 'Open the group' : 'Save',
+              label: widget.group == null ? 'Open Group ${_number.text.trim().isEmpty ? '…' : _number.text.trim()}' : 'Save',
               loading: _busy,
-              onPressed: _name.text.trim().isNotEmpty && _officerId != null ? _save : null,
+              onPressed: _name.text.trim().isNotEmpty &&
+                      _officerId != null &&
+                      (widget.group != null || (int.tryParse(_number.text.trim()) ?? 0) > 0)
+                  ? _save
+                  : null,
             ),
           ],
         ),
