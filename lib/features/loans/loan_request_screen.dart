@@ -16,6 +16,7 @@ import '../../data/models/platform_settings.dart';
 
 const _purposes = <(IconData, String)>[
   (Icons.storefront_outlined, 'Business'),
+  (Icons.agriculture_outlined, 'Agric'),
   (Icons.school_outlined, 'Education'),
   (Icons.medical_services_outlined, 'Medical'),
   (Icons.home_work_outlined, 'Rent'),
